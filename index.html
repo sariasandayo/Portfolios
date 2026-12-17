@@ -685,7 +685,8 @@ function motif(now){
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
 const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,1]};let rest=null;
-function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp&&kp[1]!=null?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
+function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;/* 途中で別の作品に切り替わった時は、実際に表示している作品の絵を残す */
+  const f=ci>=0?ALL[ci].fx:null,k2=KEEP[f];rest=k2&&k2[1]!=null?{fn:FX[f],t:k2[1],s:f===name&&s?s:{lib:1,rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
 /* 背景の切り替え演出を、いまのパステル配色になじませる（描いた所だけ白と背景色を重ねる） */
 function pastel(){
