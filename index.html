@@ -63,7 +63,7 @@ img#mini{height:42px;image-rendering:pixelated}
 @media(hover:hover){.btn:not(.off):hover{transform:translate(-2px,-4px)}}.btn:focus-visible{transform:translate(-2px,-4px)}
 .btn:not(.off):active{transform:scale(.96)}
 .btn:focus-visible{outline:3px dashed var(--wacc);outline-offset:8px}
-.swap .info{animation:pop .5s steps(4) both}
+.info.ipop{animation:pop .3s steps(3) both}
 @keyframes pop{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){
  :root{--D:min(88vw,50vh)}
@@ -506,23 +506,28 @@ function springStep(now){
  if(Math.abs(rotT-rot)<.05&&Math.abs(rotV)<1){spring=false;rotV=0;setRot(rotT)}
 }
 addEventListener('resize',()=>place());
+/* 説明の文字だけは、ダイヤルの正面が変わったらすぐ追いかける */
+function infoSet(i){
+ if(info.dataset.i===String(i))return;info.dataset.i=i;const w=ALL[i];let acts;
+ if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
+ else if(w.soon)acts='';
+ else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
+ info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
+ info.classList.remove('ipop');void info.offsetWidth;info.classList.add('ipop');
+}
 function paint(i){
  const w=ALL[i];ci=i;const pw=look(w);
  lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
- let acts;
- if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
- else if(w.soon)acts='';
- else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
- info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
+ infoSet(i);
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
  wallMk(pw);pinDraw(pw.acc);place();sigFor(w);snsPaint(mix(pw.chip,'#ffffff',.35))
 }
 let goTok=0;
 async function go(i,how){
- i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);const tok=++goTok;
+ i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);infoSet(i);const tok=++goTok;
  if(how==='focus')tiles[i].focus({preventScroll:true});
  if(i===ci||cur&&cur.lib)return;
  if(reduce||ci<0){paint(i);return}
@@ -538,7 +543,7 @@ async function go(i,how){
 /* 回す：指を離した勢いでしばらく回り、項目を通るたびに針がカチッと揺れ、最後に一番近い項目で止まる */
 let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
-function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
+function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;infoSet(i);tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
 const ang=e=>{const r=dial.getBoundingClientRect(),k=.55;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
 dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
