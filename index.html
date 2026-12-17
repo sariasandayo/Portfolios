@@ -486,6 +486,11 @@ function sigSpot(){
  for(const f of[.7,.6,.5,.42,.35,.29,.24,.2]){const h=Math.min(f*innerHeight,innerHeight-m*2,680),w=h*ar;if(h<120)break;
   for(let n=0;n<90;n++){const x=m+Math.random()*Math.max(0,innerWidth-w-m*2),y=m+Math.random()*Math.max(0,innerHeight-h-m*2);
    if(nz.every(a=>!ov(x,y,w,h,a)))return{x,y,w,h}}}
+ /* スマホなど空きが無いとき：説明文の後ろには薄く出してよい（パレット・ボタン・ロゴ・SNSには重ねない） */
+ const hz=[dz,...[...info.querySelectorAll('.acts>*'),$('#mini'),...document.querySelectorAll('#snsbar a')].filter(Boolean).map(e=>{const r=e.getBoundingClientRect();return[r.left-10,r.top-8,r.right+10,r.bottom+8]})];
+ for(const f of[.5,.42,.35,.29,.24]){const h=Math.min(f*innerHeight,680),w=h*ar;
+  for(let n=0;n<90;n++){const x=m+Math.random()*Math.max(0,innerWidth-w-m*2),y=m+Math.random()*Math.max(0,innerHeight-h-m*2);
+   if(hz.every(a=>!ov(x,y,w,h,a)))return{x,y,w,h,dim:1}}}
  return null;
 }
 function sigStart(now){
@@ -499,7 +504,7 @@ function sigStart(now){
  /* 光る四角のマス目：マスごとに出る順番と消える順番を決めておく */
  const C=pw>110?5:4,nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
  for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const r1=Math.random(),r2=Math.random();cells.push({x:k*C,y:j*C,din:r1*.42+j/ny*.16,dout:r2*.4+(1-j/ny)*.12,dr:(Math.random()-.5)*3})}
- SG.pan={c,x:Math.round(b.x/SS),y:Math.round(b.y/SS),w:pw,h:ph,C,cells,t0:now,out:0,gl:0};
+ SG.pan={c,x:Math.round(b.x/SS),y:Math.round(b.y/SS),w:pw,h:ph,C,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
 }
 function sigDraw(now){
  sx.clearRect(0,0,SW,SHh);
@@ -514,15 +519,15 @@ function sigDraw(now){
  const full=!P2.out&&tin>=IN;
  /* 枠と四隅のかぎ（出はじめと消えぎわは薄く） */
  const fa=P2.out?cl(1-tout/.5,0,1):cl(tin/.3,0,1);
- if(full){sx.fillStyle=w.ink;sx.fillRect(X0-1,Y0-1,P2.w+2,P2.h+2);sx.globalAlpha=.9;sx.drawImage(P2.c,X0,Y0);sx.globalAlpha=1}
+ if(full){sx.fillStyle=w.ink;sx.globalAlpha=P2.al;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.globalAlpha=1}
  else for(const e of P2.cells){
   /* 出るとき：マスが白く光ってから画面になる。消えるとき：マスが光って、少し浮きながら小さく消える */
   let u,cw2=C,ox=0,oy=0,a=1,lit=0,img=0;
   if(!P2.out){u=(tin-e.din)/.2;if(u<0)continue;if(u<.55){lit=1;cw2=Math.max(1,Math.round(C*(.45+u)));a=.5+u}else{img=1;lit=cl(1-(u-.55)/.45,0,1)*.8}}
   else{u=(tout-e.dout)/.3;if(u<0){img=1}else if(u<1){lit=1;cw2=Math.max(1,Math.round(C*(1-u*.7)));oy=-Math.round(u*u*6);ox=Math.round(e.dr*u);a=1-u*u}else continue}
   const ex=X0+e.x,ey=Y0+e.y;
-  if(img){sx.globalAlpha=.9;sx.drawImage(P2.c,e.x,e.y,C,C,ex,ey,C,C);if(lit>0){sx.globalAlpha=lit;sx.fillStyle=glow;sx.fillRect(ex,ey,C,C)}sx.globalAlpha=1}
-  else if(lit){const d=(C-cw2)>>1;sx.globalAlpha=a;sx.fillStyle=(e.x+e.y)%(C*3)?glow:'#ffffff';sx.fillRect(ex+d+ox,ey+d+oy,cw2,cw2);sx.globalAlpha=1}
+  if(img){sx.globalAlpha=P2.al;sx.drawImage(P2.c,e.x,e.y,C,C,ex,ey,C,C);if(lit>0){sx.globalAlpha=lit*P2.al/.9;sx.fillStyle=glow;sx.fillRect(ex,ey,C,C)}sx.globalAlpha=1}
+  else if(lit){const d=(C-cw2)>>1;sx.globalAlpha=a*P2.al/.9;sx.fillStyle=(e.x+e.y)%(C*3)?glow:'#ffffff';sx.fillRect(ex+d+ox,ey+d+oy,cw2,cw2);sx.globalAlpha=1}
  }
  /* ときどき横にずれるノイズ */
  if(full&&!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
