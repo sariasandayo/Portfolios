@@ -626,12 +626,13 @@ function loadLogo(){
 }
 let IS=null;
 function introDraw(now){
- if(!IS)return;const t=(now-IS.t0)/1000,w=curW;X=g;g.imageSmoothingEnabled=false;
+ if(!IS)return;if(!IS.t0)IS.t0=now;const t=(now-IS.t0)/1000,w=curW;X=g;g.imageSmoothingEnabled=false;
  const r=dial.getBoundingClientRect(),cx=(r.left+r.width/2)/P,cy=(r.top+r.height*.62)/P;
  const mk=LOGO.mark||IS.stub,ms=Math.max(1,Math.round(Math.min(W,H)*.4/mk.width)),mw=mk.width*ms;
  if(!IS.split){
   /* 重力で落ちて、跳ね返るたびに勢いが落ちる。空中では縦にのび、着地の瞬間は下を支点につぶれる */
-  const h0=cy+mw,t1=.5,G=2*h0/(t1*t1),v1=G*t1,E=.45;let h=0,v=0,sq=0,tt=t;
+  /* 画面の上の外（ロゴ2つ分上）から落とす */
+  const h0=cy+mw*2.2,t1=.75,G=2*h0/(t1*t1),v1=G*t1,E=.45;if(t>t1*(1+2*E+2*E*E)+.25&&IS.land){IS.land();IS.land=null}let h=0,v=0,sq=0,tt=t;
   if(tt<t1){h=h0-G*tt*tt/2;v=G*tt}else{tt-=t1;let vb=v1*E,since=tt;sq=Math.max(0,1-tt/.09);
    for(let n=0;n<2;n++){const d=2*vb/G;if(since<d){h=vb*since-G*since*since/2;v=-(vb-G*since);break}since-=d;sq=Math.max(0,1-since/.09)*E**(n+1);vb*=E;h=0;v=0}}
   /* ドット絵がちらつかないよう、つぶれは3段階だけ・高さは整数に */
@@ -647,8 +648,8 @@ async function intro(){
  if(reduce)return;lib.classList.add('intro');ip=0;place();
  let skipped=false,res;const skip=new Promise(r=>res=r);const W8=ms=>Promise.race([wait(ms),skip]);
  const sk=()=>{if(skipped)return;skipped=true;res()};addEventListener('pointerdown',sk);addEventListener('keydown',sk);
- IS={t0:performance.now(),stub:markStub()};
- await W8(1300);if(!skipped){IS.split=performance.now();gatherIn(360);await W8(1000)}
+ const landed=new Promise(r=>IS={t0:0,stub:markStub(),land:r});
+ await Promise.race([landed,skip]);if(!skipped){IS.split=performance.now();gatherIn(360);await W8(1000)}
  /* 終わり（飛ばしたときも同じ形に整える） */
  IS=null;g.clearRect(0,0,W,H);
  if(skipped){ipA=null;spring=false;rotV=0;setRot(-ci*STEP)}
