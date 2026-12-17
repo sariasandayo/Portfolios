@@ -193,7 +193,7 @@ const SP={
  '...tt..tt...','.tttTttTttt.','tttttTTttttt','ttTttttttTtt','.T.tttttt.T.','...tttxtt...','...nnnnnn...','...tttttt...','...tttttt...','...TTTTTT...']},
  soon:{p:{q:'#fff3df',Q:'#8d75a8'},g:[
  '...qqqqq....','..qqQQQqq...','..qq...qq...','.......qq...','......qqQ...','.....qqQ....','.....qq.....','.....QQ.....','............','.....qq.....','.....QQ.....']},
- hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',c:'#6b8fd6',g:'#c7f0a0',y:'#ffffff'},g:[]},
+ hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',f:'#ffffff',G:'#4ade80',H:'#bbf7d0',d:'#3b4252'},g:[]},
 };
 /* 人のキャラ（仮）：横向き、止まる・歩く2コマ。右向きを描いて、左は反転 */
 const BODY=['....hhhh....','..hhhhhhhh..','.hhhhhhhhhh.','.hhhhsshhhh.','.hhhsssshss.','.hhsssssess.','..hsssssss..','...ssssss...','....ssss....','...wwwwww...','..wwwwwwwww.','..wwwswwwww.','..wwwswwwww.','..wwwsswwww.','...cccccc...','...pppppp...'];
@@ -271,7 +271,7 @@ const IA={};
  /* 外形はそのまま、中の柄（帯とボタン）だけを傾けて、ボールが左右に揺れて見えるようにする */
  /* 後ろに電卓、手前に小さめのボール。ボールの柄だけを傾けて揺らす */
  const ball=(deg,dx)=>{const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),o=[];for(let y=0;y<12;y++){let r='';for(let x=0;x<12;x++){
-   let ch='.';if(x>=4&&x<=11&&y<=9){ch='c';if(y>=1&&y<=2&&x>=5&&x<=10)ch='g';if((y===4||y===6||y===8)&&(x===9||x===11-1+0&&false||x===7||x===5))ch='y'}
+   let ch='.';if(x>=2&&x<=11&&y>=0&&y<=4){ch=(y===0||y===4||x===2||x===11)?'f':(x<=7?(y===1?'H':'G'):'d')}
    const X0=x-dx-4,Y0=y-7;if(Math.hypot(X0,Y0)<=4.3){const u=c*X0+sn*Y0,v=-sn*X0+c*Y0,d=Math.hypot(u,v);
     ch=d<1?'w':d<1.7&&Math.abs(v)<1.4?'k':Math.abs(v)<.8?'k':v<0?((u<-1.2&&v<-2)?'h':'r'):((u>1.5&&v>2.2)?'s':'w')}
    r+=ch}o.push(r)}return o};
@@ -304,7 +304,7 @@ function rect(c,x,y,w,h){if(w<=0||h<=0)return;X.fillStyle=c;X.fillRect(Math.roun
 function disc(cx,cy,r,c){r=Math.max(1,Math.round(r));X.fillStyle=c;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));X.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
 function star(x,y,c){rect(c,x,y-2,1,5);rect(c,x-2,y,5,1)}
 const tc={};
-const GL={S:'.####|#....|#....|.###.|....#|....#|####.',A:'.###.|#...#|#...#|#####|#...#|#...#|#...#',R:'####.|#...#|#...#|####.|#.#..|#..#.|#...#',I:'###|.#.|.#.|.#.|.#.|.#.|###',B:'####.|#...#|#...#|####.|#...#|#...#|####.',L:'#....|#....|#....|#....|#....|#....|#####',C:'.####|#....|#....|#....|#....|#....|.####',K:'#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#',W:'#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#',N:'#...#|##..#|#.#.#|#..##|#...#|#...#|#...#','-':'....|....|....|####|....|....|....','1':'.#.|##.|.#.|.#.|.#.|.#.|###','4':'...#.|..##.|.#.#.|#..#.|#####|...#.|...#.','!':'##|##|##|##|##|..|##',' ':'...|...|...|...|...|...|...'};
+const GL={H:'#...#|#...#|#...#|#####|#...#|#...#|#...#',P:'####.|#...#|#...#|####.|#....|#....|#....',S:'.####|#....|#....|.###.|....#|....#|####.',A:'.###.|#...#|#...#|#####|#...#|#...#|#...#',R:'####.|#...#|#...#|####.|#.#..|#..#.|#...#',I:'###|.#.|.#.|.#.|.#.|.#.|###',B:'####.|#...#|#...#|####.|#...#|#...#|####.',L:'#....|#....|#....|#....|#....|#....|#####',C:'.####|#....|#....|#....|#....|#....|.####',K:'#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#',W:'#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#',N:'#...#|##..#|#.#.#|#..##|#...#|#...#|#...#','-':'....|....|....|####|....|....|....','1':'.#.|##.|.#.|.#.|.#.|.#.|###','4':'...#.|..##.|.#.#.|#..#.|#####|...#.|...#.','!':'##|##|##|##|##|..|##',' ':'...|...|...|...|...|...|...'};
 /* 英字と数字は自前の点の字（書体の読み込みに左右されない） */
 function bits(text,size){const k=Math.max(1,Math.round(size/8)),a=[];let ox=0;for(const ch of text){const gl=(GL[ch]||GL[' ']).split('|');gl.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')for(let i=0;i<k;i++)for(let j=0;j<k;j++)a.push([(ox+x)*k+i,y*k+j])}));ox+=gl[0].length+1}return{a,w:(ox-1)*k,h:7*k}}
 function pts(text,size,font){
@@ -375,7 +375,7 @@ const FX={
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
   const pics=k=>{const cy=Math.round(H*(lw?.8:.75)); // k: 0→1 で左右から中央へ
    const sz=Math.round(lw?Math.min(W*.07,H*.15):Math.min(W*.2,H*.22)),gap=Math.round(sz*1.25),q=ease(k);
-   const ax=Math.round((lw?W*.09:W/2-gap)-(1-q)*W*.7),bx=Math.round((lw?W*.91:W/2+gap)+(1-q)*W*.7);
+   const ax=Math.round((lw?W*.09:W*.24)-(1-q)*W*.7),bx=Math.round((lw?W*.85:W*.68)+(1-q)*W*.7);
    /* 種族値の六角チャート：外枠・軸・塗った形 */
    const R0=sz,V=[],S=[];for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180,r=[.95,.6,.85,.5,.9,.7][i];V.push([Math.cos(a),Math.sin(a)]);S.push([Math.cos(a)*r,Math.sin(a)*r])}
    const inP=(x,y,P)=>{let o=false;for(let i=0,j=5;i<6;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o}return o};
@@ -384,13 +384,14 @@ const FX={
     else if(inP(u,v,V.map(([a,b])=>[a*1,b*1]))&&!inP(u,v,V.map(([a,b])=>[a*(1-1.6/R0),b*(1-1.6/R0)])))rect('#ffffff',ax+x,cy+y,1,1)}
    for(const[a,b]of V)for(let k2=0;k2<R0;k2+=2)rect(P2.lt,ax+Math.round(a*k2),cy+Math.round(b*k2),1,1);
    for(let i=0;i<6;i++)rect('#ffffff',ax+Math.round(S[i][0]*R0)-1,cy+Math.round(S[i][1]*R0)-1,2,2);
-   /* 電卓：本体・画面に数字・キー */
-   const cw=Math.round(sz*1.3),ch=Math.round(sz*1.8),x0=bx-(cw>>1),y0=Math.round(cy-ch/2);
-   rect('#ffffff',x0-1,y0-1,cw+2,ch+2);rect(P2.bg,x0,y0,cw,ch);rect(P2.dk,x0,y0+ch-2,cw,2);
-   const sh=Math.max(5,Math.round(ch*.24));rect(P2.cover,x0+2,y0+2,cw-4,sh);
-   const kk=Math.max(1,Math.floor((sh-2)/7));word(pts('114',8),x0+cw-3-pts('114',8).w*kk/2,y0+2+sh/2,kk,P2.acc);
-   const kw=Math.max(2,Math.floor((cw-4-3)/4)),kh=Math.max(2,Math.floor((ch-sh-7-3)/4));
-   for(let j=0;j<4;j++)for(let i=0;i<4;i++)rect(i===3?P2.acc:'#ffffff',x0+2+i*(kw+1),y0+sh+4+j*(kh+1),kw,kh);
+   /* HPゲージ：白い札に「HP」と、ダメージで減ったゲージ */
+   const fr=1-.62*q,u=1,bw2=Math.round(sz*(lw?2:1.4)),bh2=u*4,lab=bits('HP',8),lw2=lab.w*u;
+   const pw=lw2+bw2+u*7,ph=bh2+u*6,x0=bx-(pw>>1),y0=Math.round(cy-ph/2);
+   rect('#ffffff',x0+u,y0,pw-2*u,ph);rect('#ffffff',x0,y0+u,pw,ph-2*u);rect(P2.lt,x0+u,y0+ph-u,pw-2*u,u);
+   X.fillStyle=P2.cover;for(const[a,b]of lab.a)X.fillRect(x0+u*2+a*u,y0+Math.round((ph-7*u)/2)+b*u,u,u);
+   const gx=x0+u*4+lw2,gy=y0+u*3;rect(P2.cover,gx-u,gy-u,bw2+2*u,bh2+2*u);rect('#3b4252',gx,gy,bw2,bh2);
+   const fw=Math.round(bw2*fr),fc=fr>.5?['#4ade80','#bbf7d0']:fr>.2?['#facc15','#fef08a']:['#ef4444','#fca5a5'];
+   rect(fc[0],gx,gy,fw,bh2);rect(fc[1],gx,gy,fw,u);
   };
   if(t<.5){const u=t/.5,n=8,bh=Math.ceil(H/n);
    for(let i=0;i<n;i++){const f=ease(cl(u*1.6-i*.05,0,1));if(!f)continue;const w=Math.ceil(W*f),y=i*bh;
