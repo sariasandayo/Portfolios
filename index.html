@@ -391,6 +391,9 @@ function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600;
  if(!s.bb)s.bb=Array.from({length:Math.round(60+W*H/260)},(_,i)=>({ts:.24+hash(i,81)*1.2,x:hash(i,82),r:1+Math.floor(hash(i,83)*4),v:1.2+hash(i,84)*1.2,ph:hash(i,85)*6.28}));
  for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=H+6-a*o.v*H;if(y<-8)continue;const x=o.x*W+Math.sin(a*8+o.ph)*3,r=o.r;
   for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));rect('#fff6dc',x-w,y+yy,1,1);rect('#fff6dc',x+w,y+yy,1,1)}rect('#fff6dc',x-r+1,y-r,Math.max(1,r*2-1),1);rect('#fff6dc',x-r+1,y+r,Math.max(1,r*2-1),1);if(r>1)rect('#ffffff',x-r+1,y-r+1,1,1)}}
+/* 揚がった肉：泡の最後尾を追って、下からゆっくり浮かび上がる（演出のあとも続く） */
+function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1600,lw=W>H,k=lw?2:4,im=spr('kaFry'),w=im.width*k,h=im.height*k,cx=Math.round(W*(lw?.74:.5));
+ const y=H+h*.7-Math.max(0,T-1.25)*1.1*H;if(y<-h){s.risen=1;return}X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(cx-w/2+Math.sin(T*5)*2),Math.round(y-h/2),w,h)}
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
  board(t){ // 盤のマスがめくれて並び、石が落ちてくる
@@ -409,19 +412,21 @@ const FX={
    const front=Math.round(H*(1-ease(cl((t-.26)/.6,0,1))));
    if(t>.26){for(let x=0;x<W;x+=2){const y=front+Math.round(Math.sin(x*.18+t*24)*2);rect(P2.bg,x,y,2,H-y+2)}}
    bubbles(s);
-   if(t>=.2&&t<.5)for(let i=0;i<34;i++){const q=(t-.2)/.3,a=Math.PI*(.1+hash(i,61)*.8),sp=30+hash(i,62)*H*.35,x=bx+Math.cos(a)*sp*q*(lw?.8:.5),y=H-Math.sin(a)*sp*q+q*q*H*.35;rect('#fff2c8',x,y,2,2)}
-   const y=t<.2?-h+(H-h*.25+h)*(t/.2)**2:t<.4?H-h*.25+(t-.2)/.2*h*1.2:front+h*.9+Math.sin(t*20)*2;
-   X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(bx-w/2),Math.round(y-h/2),w,h);
+   /* 落ちた瞬間のしぶき：油の冠と飛び散る粒 */
+   if(t>=.18&&t<.52){const q=(t-.18)/.34;for(let i=0;i<60;i++){const a=Math.PI*(.08+hash(i,61)*.84),sp=H*(.12+hash(i,62)*.4),x=bx+Math.cos(a)*sp*q*(lw?1:.7),y=H-Math.sin(a)*sp*q*2+q*q*H*.7,z=hash(i,63)<.4?3:2;if(y<H)rect(i%3?'#fff2c8':P2.bg,x,y,z,z)}
+    const ch=Math.round(Math.sin(Math.min(1,q*1.6)*Math.PI)*h*.9);for(let x=-w*.7;x<=w*.7;x+=2){const e=Math.abs(x)/(w*.7);rect(P2.bg,bx+x,H-ch*(1-e*e)*(1+(Math.abs(Math.round(x/2))%3===0?.3:0)),2,H)}}
+   X.imageSmoothingEnabled=false;
+   if(t<.3){const y=t<.2?-h+(H-h*.25+h)*(t/.2)**2:H-h*.25+(t-.2)/.1*h;X.drawImage(im,Math.round(bx-w/2),Math.round(y-h/2),w,h)}else meatRise(s);
    return}
   /* 皿にキャベツとからあげとレモン（1ドット、白い線と淡い色） */
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
-  const px=Math.round(W*(lw?.8:.62)),py=Math.round(H*(lw?.86:.85)),pr=lw?22:24,Wh='#ffffff';
+  const px=Math.round(W*(lw?.84:.7)),py=Math.round(H*(lw?.86:.85)),pr=lw?22:24,Wh='#ffffff';
   if(ap(0)){for(let x=-pr;x<=pr;x++){const yy=Math.round(Math.sqrt(1-(x/pr)**2)*9);rect(Wh,px+x,py+yy,1,1);rect(Wh,px+x,py-yy,1,1);if(yy>0)rect(mix('#ffffff',P2.bg,.35),px+x,py-yy+1,1,yy*2-1)}
    rect(mix('#ffffff',P2.bg,.55),px-pr+5,py+4,pr*2-10,1);for(let x=-pr+3;x<=pr-3;x++)rect(Wh,px+x,py+Math.round(Math.sqrt(1-(x/(pr-3))**2)*6),1,1)}
   if(ap(1)){const dy=-hop(1);for(let i=0;i<46;i++){const x=px-pr*.85+hash(i,71)*pr*.75,y=py-8+hash(i,72)*8+dy,l=3+Math.floor(hash(i,73)*4);for(let j=0;j<l;j++)rect(mix(j%2?'#dff2b0':'#b8e08a',P2.bg,.15),x+j,y-(j>>1),1,1)}}
   X.imageSmoothingEnabled=false;[[-4,-15,2],[6,-16,3],[-9,-10,4],[2,-9,5]].forEach(([ox,oy,i])=>{if(ap(i)){rect(mix('#b8641e',P2.bg,.6),px+ox+2,py+oy+10,8,1);X.drawImage(spr('kaP'),px+ox,py+oy-hop(i))}});
   if(ap(6)){const lx=px+pr-6,ly=py+1-hop(6),rd='#e8b830';for(let x=-4;x<=4;x++){const h=Math.round(Math.sqrt(16-x*x)*.9);rect(rd,lx+x,ly-h,1,1);if(h>0)rect('#fff07a',lx+x,ly-h+1,1,h);}rect(rd,lx-4,ly,9,1);rect('#fffbe0',lx-1,ly-2,1,2);rect('#fffbe0',lx+1,ly-2,1,2)}
-  bubbles(s);
+  bubbles(s);meatRise(s);
  },
  pudding(t,s){ // プリンが皿にぷるんと落ち、スプーンでひと口ずつ食べられる。そのあと作中のデザートが並ぶ
   const P2=ALL.find(w=>w.fx==='pudding').pal,lw=W>H;
