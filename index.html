@@ -258,7 +258,7 @@ const IA={};
  IA.cloche=[['0',2200],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
  /* BLACK SWAN：奥で折れ線チャートが少しずつ動き、手前に銃（16×15で細かく） */
  /* BLACK SWAN：奥に大きく上下する折れ線、手前の銃がときどき反動で動く（線・火花は輪郭なし） */
- const GUN=['.m.....m..','wwwwwwwwwq','mdmdmmmmmm','dddddddddd','.nddddddd.','.nnccccd..','.nNcctcd..','nNn.dddd..','nNn.......','nnn.......'];
+ const GUN=['.m.....m..','wwwwwwwwwq','mdmdmmmmmm','dddddddddd','.nddddddd.','.nnctcd...','.nNncdd...','nNn.......','nNn.......','nnn.......'];
  const CH=[[0,4],[2,1],[4,3],[6,0],[8,3],[10,1],[12,13],[13,9],[15,3]];
  const swF=(f)=>{const a=Array.from({length:15},()=>[...'................']);
   for(let k=1;k<CH.length;k++){const[x0,y0]=CH[k-1],[x1,y1]=CH[k],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let j=0;j<=n;j++)a[Math.round(y0+(y1-y0)*j/n)][Math.round(x0+(x1-x0)*j/n)]='L'}
