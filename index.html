@@ -75,7 +75,35 @@ img#mini{height:42px;image-rendering:pixelated}
 /* ---- パレット案 ---- */
 :root{--it:calc(var(--D)*.16)}
 .dial::before{display:none}
-.tile{background:var(--chip) center/100% 100% no-repeat;image-rendering:pixelated;box-shadow:none;--inset:2px}
+.tile{background:none;box-shadow:none;--inset:2px}
+.tile::before{content:'';position:absolute;inset:0;background:var(--chip) center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 90%}
+/* 選んだ作品のアイコンの動き（fx の名前ごと。選んだ瞬間に1回、その後はときどき繰り返す） */
+.tile[aria-selected=true]::before{animation:ia-def 3.6s steps(3) infinite}
+.tile[aria-selected=true][data-fx=board]::before{animation-name:ia-board}
+.tile[aria-selected=true][data-fx=fry]::before{animation-name:ia-fry;animation-timing-function:steps(1)}
+.tile[aria-selected=true][data-fx=pudding]::before{animation-name:ia-pudding}
+.tile[aria-selected=true][data-fx=cloche]::before{animation-name:ia-cloche}
+.tile[aria-selected=true][data-fx=chart]::before{animation-name:ia-chart;animation-timing-function:steps(2)}
+.tile[aria-selected=true][data-fx=page]::before{animation-name:ia-page}
+.tile[aria-selected=true][data-fx=hp]::before{animation-name:ia-hp;animation-timing-function:steps(1)}
+.tile[aria-selected=true][data-fx=soon]::before{animation-name:ia-soon;transform-origin:50% 50%}
+@keyframes ia-def{0%,24%,100%{transform:none}6%{transform:translateY(-14%) scale(.94,1.08)}14%{transform:scale(1.1,.9)}19%{transform:translateY(-5%)}}
+/* 盤：駒のように桂馬跳びして戻り、コトッと置かれる */
+@keyframes ia-board{0%,30%,100%{transform:none}5%{transform:translate(0,-22%)}10%{transform:translate(22%,-34%)}15%{transform:translate(22%,-10%) scale(1.08,.92)}20%{transform:translate(0,-16%)}25%{transform:scale(1.14,.86)}}
+/* からあげ：油の中でジュワッと小刻みに震える */
+@keyframes ia-fry{0%,26%,100%{transform:none}2%{transform:translate(-3%,-2%) rotate(-3deg)}4%{transform:translate(3%,0) rotate(2deg)}6%{transform:translate(-2%,-3%) rotate(3deg)}8%{transform:translate(2%,-1%) rotate(-2deg)}10%{transform:translate(-3%,0) rotate(2deg)}12%{transform:translate(3%,-3%) rotate(-3deg)}14%{transform:translate(-1%,-1%) rotate(1deg)}16%{transform:translate(2%,-2%) rotate(-2deg)}18%{transform:translate(-2%,0) rotate(2deg)}20%{transform:translate(1%,-1%)}22%{transform:translateY(-8%)}24%{transform:none}}
+/* プリン：ぷるんと伸び縮みして揺れが残る */
+@keyframes ia-pudding{0%,30%,100%{transform:none}4%{transform:scale(1.22,.8)}9%{transform:scale(.86,1.18)}14%{transform:scale(1.14,.88) skewX(-6deg)}19%{transform:scale(.94,1.08) skewX(5deg)}24%{transform:scale(1.05,.96) skewX(-2deg)}}
+/* クロッシュ：ふたを持ち上げるように浮いて傾き、すっと戻る */
+@keyframes ia-cloche{0%,28%,100%{transform:none}6%{transform:translateY(-20%) rotate(-8deg)}12%{transform:translateY(-24%) rotate(6deg)}18%{transform:translateY(-20%) rotate(-3deg)}23%{transform:translateY(2%) scale(1.08,.92)}}
+/* BLACK SWAN：値動きのように上下し、最後に急落して戻る */
+@keyframes ia-chart{0%,30%,100%{transform:none}4%{transform:translateY(-8%)}8%{transform:translateY(-3%)}12%{transform:translateY(-14%)}16%{transform:translateY(-9%)}19%{transform:translateY(-18%)}22%{transform:translateY(16%) rotate(9deg)}26%{transform:translateY(4%) rotate(-3deg)}}
+/* あの服：雑誌のページのように横にくるりと裏返る */
+@keyframes ia-page{0%,28%,100%{transform:none}4%{transform:scaleX(.55) skewY(-6deg)}8%{transform:scaleX(.08) skewY(-10deg)}12%{transform:scaleX(-.6) skewY(6deg)}16%{transform:scaleX(-.08)}20%{transform:scaleX(.6) skewY(-4deg)}24%{transform:translateY(-6%)}}
+/* だめけー：ダメージを受けたように揺れて点滅する */
+@keyframes ia-hp{0%,24%,100%{transform:none;opacity:1}3%{transform:translateX(-12%);opacity:.25}6%{transform:translateX(10%);opacity:1}9%{transform:translateX(-7%);opacity:.25}12%{transform:translateX(5%);opacity:1}15%{transform:translateX(-3%);opacity:.4}18%{transform:none;opacity:1}21%{transform:translateY(-8%)}}
+/* 制作中：くるっと回って首をかしげる */
+@keyframes ia-soon{0%,30%,100%{transform:none}6%{transform:translateY(-12%) rotate(-90deg)}12%{transform:translateY(-16%) rotate(-200deg)}18%{transform:translateY(-6%) rotate(-360deg)}24%{transform:rotate(-12deg)}}
 .tile canvas{display:none}
 .tile:focus-visible{outline:none}
 
@@ -376,7 +404,7 @@ if(!reduce)setInterval(()=>{if(document.hidden||$('#lib').classList.contains('in
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 const br=t=>t.split('/').map(x=>`<span class="ph">${x}</span>`).join('<wbr>'),brS=t=>t.split(/(?<=。)\//).map(x=>`<span class="sn">${br(x)}</span>`).join('<wbr>');
-ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--chip:url(${chip(pop(w).chip,w.icon)})" aria-selected="false" aria-current="false" aria-label="${w.title.replaceAll('/','')}"><canvas data-s="${w.icon}"></canvas></button>`).join('');
+ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--chip:url(${chip(pop(w).chip,w.icon)})" data-fx="${w.fx||(w.soon?'soon':'')}" aria-selected="false" aria-current="false" aria-label="${w.title.replaceAll('/','')}"><canvas data-s="${w.icon}"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
 /* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
 let rotT=0,rotV=0,spring=false,lastS=0;
