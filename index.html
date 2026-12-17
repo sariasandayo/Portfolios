@@ -20,7 +20,7 @@ button{font:inherit;color:inherit}
 
 /* ダイヤル */
 #lib{position:fixed;inset:0;overflow:hidden;background:var(--wbg);color:var(--wink)}
-#wall,#bfx{position:absolute;left:0;top:0;pointer-events:none}
+#wall,#sig,#bfx{position:absolute;left:0;top:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);z-index:2}
 #mini{height:26px;width:auto}
 img#mini{height:42px;image-rendering:pixelated}
@@ -132,6 +132,7 @@ img#mini{height:42px;image-rendering:pixelated}
 <body>
 <section id="lib" aria-label="作品のたな">
   <canvas id="wall" aria-hidden="true"></canvas>
+  <canvas id="sig" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
   <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><span id="count" class="count"></span></header>
   <div id="stage" class="stage">
@@ -157,15 +158,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ===== 作品の一覧：1件足すと棚に1つ並ぶ =====
    id: アドレスの # に使う英数字、bg: 画面の色、acc: ボタンの色、icon: 12×12のドット絵
-   fx: 選んだときの切り替え演出（省くと共通の演出） */
+   fx: 選んだときの切り替え演出（省くと共通の演出）
+   shots: 実際の画面の枚数（shots/<id>-1.webp, -2.webp … を置く。縦390×844） */
 const WORKS=[
- {id:'banbanyugi',title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム集',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の盤上遊戯が、ひとつの場所に集まるゲーム集。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'board'},
- {id:'karaage',title:'金賞じゃないからあげってあるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしすぎると金賞をとってしまう。ほどほどのからあげを揚げつづける料理ゲーム。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry'},
- {id:'purin',title:'「プリン」は絶対食べるなよ！！',short:'プリン',tag:'冷蔵庫ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹のプリンだけは食べずに、おなかいっぱいになるまで冷蔵庫を漁るゲーム。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding'},
- {id:'grandmaison',title:'ありあわせのグランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'バイト初日の高級レストランでワンオペ。ありあわせの食材でコースを出しきる。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'cloche'},
- {id:'blackswan',title:'BLACK SWAN',short:'BLACK SWAN',tag:'FXバトル',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'相場の荒波を読みきって戦う、FXバトルゲーム。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart'},
- {id:'anohuku',title:'あの日見た服の名前を僕達はまだ知らない。',short:'あの服',tag:'服のゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'雑誌をめくるように遊ぶ、服の名前のゲーム。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
- {id:'dameke',title:'だめけー Web',short:'だめけー',tag:'ツール',url:'https://sariasandayo.github.io/dameke/',desc:'対戦のダメージ計算・調整・分析ができるツール。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp'},
+ {id:'banbanyugi',shots:2,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム集',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の盤上遊戯が、ひとつの場所に集まるゲーム集。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'board'},
+ {id:'karaage',shots:2,title:'金賞じゃないからあげってあるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしすぎると金賞をとってしまう。ほどほどのからあげを揚げつづける料理ゲーム。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry'},
+ {id:'purin',shots:2,title:'「プリン」は絶対食べるなよ！！',short:'プリン',tag:'冷蔵庫ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹のプリンだけは食べずに、おなかいっぱいになるまで冷蔵庫を漁るゲーム。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding'},
+ {id:'grandmaison',shots:2,title:'ありあわせのグランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'バイト初日の高級レストランでワンオペ。ありあわせの食材でコースを出しきる。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'cloche'},
+ {id:'blackswan',shots:2,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FXバトル',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'相場の荒波を読みきって戦う、FXバトルゲーム。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart'},
+ {id:'anohuku',shots:2,title:'あの日見た服の名前を僕達はまだ知らない。',short:'あの服',tag:'服のゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'雑誌をめくるように遊ぶ、服の名前のゲーム。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
+ {id:'dameke',shots:1,title:'だめけー Web',short:'だめけー',tag:'ツール',url:'https://sariasandayo.github.io/dameke/',desc:'対戦のダメージ計算・調整・分析ができるツール。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp'},
 ];
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
@@ -404,7 +406,7 @@ function paint(i){
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${w.title}</span></h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns||w.soon?'':'<p class="note">絵と説明文は仮です</p>'}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
- wallMk(pw);pinDraw(pw.acc);place()
+ wallMk(pw);pinDraw(pw.acc);place();sigFor(w)
 }
 async function go(i,how){
  i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);
@@ -460,6 +462,68 @@ function wallDraw(now){
  }
 }
 
+/* ===== 背景のサイネージ：選んでいる作品の実際の画面が、ときどき映っては消える ===== */
+/* 画面は2倍の粗さのドットで映す。ブラウン管のように線から開いて、線に縮んで消える */
+const sig=$('#sig'),sx=sig.getContext('2d'),SS=2;let SW=0,SHh=0;
+const SHOT={};
+function shot(src){if(!SHOT[src]){const im=new Image();im.decoding='async';im.src=src;SHOT[src]=im}return SHOT[src]}
+function sigSize(){SW=Math.ceil(innerWidth/SS);SHh=Math.ceil(innerHeight/SS);sig.width=SW;sig.height=SHh;sig.style.width=SW*SS+'px';sig.style.height=SHh*SS+'px';if(SG.pan)SG.pan.out=SG.pan.out||performance.now()}
+const SG={w:null,k:0,pan:null,next:0};
+function sigFor(w){
+ if(SG.w===w)return;SG.w=w;SG.k=0;const now=performance.now();
+ if(SG.pan&&!SG.pan.out)SG.pan.out=now;SG.next=now+700;
+ for(let k=1;k<=(w.shots||0);k++)shot(`shots/${w.id}-${k}.webp`);
+}
+/* 文字やダイヤルになるべく重ならない場所と大きさを探す */
+function sigSpot(){
+ const R=(e,q=0)=>{const r=e.getBoundingClientRect();return[r.left-q,r.top-q,r.right+q,r.bottom+q]},av=[R(dial),R(info,18)],wt=[.8,3];
+ const top=innerWidth<761?52:70,bot=innerHeight-62,m=12,ar=390/844;let best=null;
+ for(const f of[.66,.54,.44,.34,.26,.21]){const h=Math.min(f*innerHeight,(bot-top)*.95,640),w=h*ar;
+  for(let n=0;n<60;n++){const x=m+Math.random()*Math.max(0,innerWidth-w-m*2),y=top+Math.random()*Math.max(0,bot-top-h);
+   let o=0;av.forEach((a,j)=>{const ox=Math.max(0,Math.min(x+w,a[2])-Math.max(x,a[0])),oy=Math.max(0,Math.min(y+h,a[3])-Math.max(y,a[1]));o+=ox*oy*wt[j]});o/=w*h;
+   if(!best||o<best.o)best={x,y,w,h,o}}
+  if(best.o<.1)break}
+ return best;
+}
+function sigStart(now){
+ const w=SG.w;if(!w||!w.shots)return;const im=shot(`shots/${w.id}-${SG.k%w.shots+1}.webp`);
+ if(!im.complete||!im.naturalWidth){SG.next=now+400;return}
+ SG.k++;const b=sigSpot(),pw=Math.round(b.w/SS),ph=Math.round(b.h/SS);
+ const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,pw,ph);
+ /* 走査線：1行おきに少し暗く */
+ x.fillStyle='rgba(0,0,0,.13)';for(let y=1;y<ph;y+=2)x.fillRect(0,y,pw,1);
+ SG.pan={c,x:Math.round(b.x/SS),y:Math.round(b.y/SS),w:pw,h:ph,t0:now,out:0,gl:0};
+}
+function sigDraw(now){
+ sx.clearRect(0,0,SW,SHh);
+ if(lib.classList.contains('intro'))return;
+ const P2=SG.pan,w=curW;
+ if(!P2){if(SG.w&&SG.w.shots&&now>=SG.next)sigStart(now);return}
+ const tin=reduce?1:(now-P2.t0)/1000,HOLD=4.2;
+ if(!P2.out&&tin>HOLD)P2.out=now;
+ const tout=P2.out?(reduce?1:(now-P2.out)/1000):0;
+ if(tout>=.42){SG.pan=null;SG.next=now+(reduce?2500:1300+Math.random()*900);return}
+ /* 開くとき：まず横の光の線がのびて、次に上下へ広がる。消えるときはその逆 */
+ const ease2=u=>1-(1-cl(u,0,1))**3;let fx2,fy2;
+ if(P2.out){fx2=1-ease2((tout-.24)/.18);fy2=1-ease2(tout/.24)}else{fx2=ease2(tin/.16);fy2=ease2((tin-.14)/.3)}
+ const cxp=P2.x+P2.w/2,cyp=P2.y+P2.h/2,dw=Math.max(1,Math.round(P2.w*fx2)),dh=Math.max(1,Math.round(P2.h*fy2));
+ const X0=Math.round(cxp-dw/2),Y0=Math.round(cyp-dh/2);
+ sx.imageSmoothingEnabled=false;
+ if(dh<=2){sx.fillStyle='#ffffff';sx.globalAlpha=.9;sx.fillRect(X0,Y0,dw,dh);sx.globalAlpha=1;return}
+ /* 枠：作品の濃い色の線と、四隅のかぎ */
+ sx.fillStyle=w.ink;sx.fillRect(X0-1,Y0-1,dw+2,dh+2);
+ sx.globalAlpha=.9;sx.drawImage(P2.c,X0,Y0,dw,dh);sx.globalAlpha=1;
+ /* ときどき横にずれるノイズ */
+ if(!reduce&&!P2.out&&tin>.5){if(!P2.gl&&Math.random()<.006)P2.gl=now;
+  if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(dh-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
+   sx.drawImage(P2.c,0,Math.round(by*P2.h/dh),P2.w,bh,X0+off,Y0+by,dw,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35;sx.fillRect(X0,Y0+by,dw,1);sx.globalAlpha=1}}}
+ /* 開いた直後に白く光って落ち着く */
+ if(!P2.out&&tin<.6){sx.fillStyle='#ffffff';sx.globalAlpha=cl(1-(tin-.3)/.3,0,1)*.6;sx.fillRect(X0,Y0,dw,dh);sx.globalAlpha=1}
+ const L=Math.min(8,dw>>2),o=3;sx.fillStyle=w.acc;
+ for(const[ax,ay,dx,dy]of[[X0-o,Y0-o,1,1],[X0+dw+o-1,Y0-o,-1,1],[X0-o,Y0+dh+o-1,1,-1],[X0+dw+o-1,Y0+dh+o-1,-1,-1]]){
+  sx.fillRect(dx>0?ax:ax-L+1,ay,L,1);sx.fillRect(ax,dy>0?ay:ay-L+1,1,L)}
+}
+
 /* ===== 描画ループ ===== */
 let cur=null;
 function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
@@ -474,7 +538,7 @@ function pastel(){
 }
 function loop(now){
  if(ipA){ip=cl((now-ipA.t0)/ipA.d,0,1);place();if(ip>=1)ipA=null}
- springStep(now);scatterStep(now);wallDraw(now);guide(now);
+ springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
  if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(cur.lib)pastel();if(t>=1){const r=cur.res;cur=null;r()}}
  introDraw(now);
@@ -551,7 +615,7 @@ async function intro(){
 function size(){
  P=innerWidth<520?3:Math.max(4,Math.round(Math.min(innerWidth,innerHeight)/115));W=Math.ceil(innerWidth/P);H=Math.ceil(innerHeight/P);
  for(const c of[fx,bfx]){c.width=W;c.height=H;c.style.width=W*P+'px';c.style.height=H*P+'px'}
- wallSize();
+ wallSize();sigSize();
 }
 function mini(){const o=pts('SARIA',8),c=$('#mini');c.width=o.w+2;c.height=o.h+2;const x=c.getContext('2d');x.fillStyle='#120a1a';for(const[a,y]of o.a)x.fillRect(a+1,y+1,1,1);x.fillStyle='#f6b042';for(const[a,y]of o.a)x.fillRect(a,y,1,1)}
 async function boot(data){
