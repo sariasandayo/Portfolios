@@ -104,8 +104,8 @@ button{font:inherit;color:inherit}
 [data-look=palette] .dial{perspective:calc(var(--D)*1.5)}
 [data-look=palette] .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
 [data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
-[data-look=palette] .deck{inset:0 auto 0 -12.5%;width:125%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
-[data-look=palette] .sh{position:absolute;left:50%;top:50%;width:calc(var(--it)*.9);height:calc(var(--it)*.9);margin:calc(var(--it)*-.45) 0 0 calc(var(--it)*-.45);border-radius:50%;background:rgba(0,0,0,.22);pointer-events:none}
+[data-look=palette] .deck{inset:0 auto auto -12.5%;width:125%;height:120%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
+[data-look=palette] .sh{position:absolute;left:50%;top:50%;width:calc(var(--it)*.9);height:calc(var(--it)*.9);margin:calc(var(--it)*-.45) 0 0 calc(var(--it)*-.45);border-radius:50%;background:color-mix(in srgb,var(--wink) 22%,transparent);pointer-events:none}
 [data-look=palette] .ring{transform:none;transform-style:preserve-3d}
 [data-look=palette] .tile{transition:none}
 [data-look=palette] .tile{transform-style:preserve-3d}
@@ -118,6 +118,12 @@ button{font:inherit;color:inherit}
 [data-look=palette]{--D:min(74vh,560px,50vw)}
 [data-look=palette] .dial{margin:0 calc(var(--D)*.125)}
 @media(max-width:760px){[data-look=palette]{--D:min(78vw,50vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
+[data-look=palette] .btn{border-radius:999px;background:var(--wacc);color:#fff;font-weight:700;letter-spacing:.06em;padding:10px 30px;box-shadow:0 0 0 3px var(--wink),0 6px 0 3px var(--wink);text-shadow:2px 2px 0 var(--wink)}
+[data-look=palette] .btn:not(.off):hover,[data-look=palette] .btn:focus-visible{transform:translateY(-3px)}
+[data-look=palette] .tag{justify-self:start;background:#fff;color:var(--wink);border-radius:999px;padding:0 12px;box-shadow:0 0 0 2px var(--wink)}
+[data-look=palette] .info h1{color:var(--wink)}
+[data-look=palette] .info h1 span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--wacc) 45%,#fff) 60% 92%,transparent 92%)}
+@media(max-width:760px){[data-look=palette] .tag{justify-self:center}}
 /* ---- 作業台案 ---- */
 [data-look=desk] #lib{background:#3a2618}
 [data-look=desk] .dial::before{display:none}
@@ -237,7 +243,7 @@ SP.mail={p:{w:'#fff6e6',l:'#2c5592',r:'#d8433a'},g:['wwwwwwwwwwww','wlwwwwwwwwlw
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
  const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]];
- c.fillStyle=s.o||'#1a0f22';
+ c.fillStyle=s.o||'#4a2d5e';
  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)if(!on(x,y)&&(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-1)))c.fillRect(x+1,y+1,1,1);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=s.p[G[y][x]];if(col){c.fillStyle=col;c.fillRect(x+1,y+1,1,1)}}
  return cv;
@@ -335,22 +341,30 @@ const FX={
 
 
 /* ===== 見た目の案ごとの絵 ===== */
+/* 作品の色から、ポップな配色を自動で作る（色相は作品のまま、明るさと鮮やかさをそろえる） */
+function hsl(h){let[r,g2,b2]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const mx=Math.max(r,g2,b2),mn=Math.min(r,g2,b2),l=(mx+mn)/2;let hh=0,ss=0;
+ if(mx!==mn){const d=mx-mn;ss=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?(g2-b2)/d+(g2<b2?6:0):mx===g2?(b2-r)/d+2:(r-g2)/d+4;hh/=6}return[hh,ss,l]}
+function hex(h,s2,l){const f=n=>{const k=(n+h*12)%12,a=s2*Math.min(l,1-l);return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+const POPC={};
+function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]=hsl(w.acc);if(s2<.15){h=ah;s2=as}
+ return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:hex(h,Math.max(.6,s2),.72)}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
 function chip(col){
- const S=24,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
- const inR=(px,py,k)=>{const m=2+k,r=5-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
+ /* シール風：白いふち、やわらかい紫の線、丸み、大きめのつや */
+ const S=28,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ const inR=(px,py,k)=>{const m=1+k,r=8-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
  for(let y=0;y<S;y++)for(let X2=0;X2<S;X2++){
-  if(!inR(X2,y,-1))continue;
-  if(!inR(X2,y,0)){x.fillStyle='rgba(20,10,30,.8)';x.fillRect(X2,y,1,1);continue}
-  x.fillStyle=!inR(X2,y,2)?(X2+y<S?shade(col,.28):shade(col,-.3)):col;x.fillRect(X2,y,1,1)}
- x.fillStyle='rgba(255,255,255,.8)';x.fillRect(5,4,4,1);x.fillRect(4,5,1,3);
+  if(!inR(X2,y,0))continue;let f;
+  if(!inR(X2,y,2))f='#ffffff';else if(!inR(X2,y,3.5))f='#4a2d5e';else if(!inR(X2,y,5.5))f=(X2+y<S-2)?shade(col,.35):shade(col,-.18);else f=col;
+  x.fillStyle=f;x.fillRect(X2,y,1,1)}
+ x.fillStyle='rgba(255,255,255,.9)';x.fillRect(7,6,5,2);x.fillRect(6,8,2,3);x.fillRect(19,19,2,2);
  return c.toDataURL();
 }
 function deckDraw(){
  const cv=$('#deck'),S=120,c=cv.getContext('2d');cv.width=cv.height=S;const C=S/2,R=S/2-1;
  const img=c.createImageData(S,S),d=img.data,put=(x,y,h)=>{const o=(y*S+x)*4;d[o]=parseInt(h.slice(1,3),16);d[o+1]=parseInt(h.slice(3,5),16);d[o+2]=parseInt(h.slice(5,7),16);d[o+3]=255};
- if(LOOK==='palette'){cv.width=150;cv.height=120;return
+ if(LOOK==='palette'){cv.width=150;cv.height=144;return
  }else{
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
    const dx=x-C+.5,dy=y-C+.5,r=Math.hypot(dx,dy);if(r>R)continue;const a=Math.atan2(dy,dx);
@@ -366,7 +380,7 @@ function deckDraw(){
 let guideRot=null,guideT=0,settled=0;
 function guide(now){
  if(LOOK!=='palette'||view!=='lib'||!curW)return;const t=now/1000;
- const cv=$('#deck'),c=cv.getContext('2d'),w=curW;c.clearRect(0,0,150,120);
+ const cv=$('#deck'),c=cv.getContext('2d'),w=curW;c.clearRect(0,0,150,144);
  const ex=75,ey=60,Rx=60.3,Ry=49.4,ph=(rot+180+(reduce?0:t*6))*Math.PI/180;
  c.fillStyle=w.ink;c.globalAlpha=.6;
  const n=64;for(let k=0;k<n;k++){const th=k/n*Math.PI*2+ph;const x=ex+Math.sin(th)*Rx,y=ey-Math.cos(th)*Ry;c.fillRect(Math.round(x),Math.round(y),k%4?1:2,k%4?1:2)}
@@ -397,7 +411,7 @@ const EXTRA=[
 const ALL=WORKS.concat(EXTRA);
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
-ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(w.bg)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
+ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(pop(w).chip)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
 /* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
 let rotT=0,rotV=0,spring=false,lastS=0;
@@ -430,8 +444,8 @@ function springStep(now){
 }
 addEventListener('resize',()=>place());
 function paint(i){
- const w=ALL[i];ci=i;
- lib.style.setProperty('--wbg',w.bg);lib.style.setProperty('--wink',w.ink);lib.style.setProperty('--wacc',w.acc);
+ const w=ALL[i];ci=i;const pw=LOOK==='palette'?pop(w):w;
+ lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  $('#count').textContent=i<WORKS.length?`${i+1} / ${WORKS.length}`:'';
  let acts;
@@ -442,7 +456,7 @@ function paint(i){
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${w.title}</span></h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns||w.soon?'':'<p class="note">絵と説明文は仮です</p>'}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
- wallMk(w);pinDraw(w.acc);if(LOOK==='palette'){deckDraw();deckEdge();place()}
+ wallMk(pw);pinDraw(pw.acc);if(LOOK==='palette'){deckDraw();deckEdge();place()}
 }
 async function go(i,how){
  i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);
@@ -521,10 +535,11 @@ function wallMk(w){
 function wallDraw(now){
  if(view!=='lib'||!wallW)return;const t=now/1000;wc.drawImage(wallW,0,0);if(reduce)return;
  if(LOOK==='palette'){
-  /* ドットがふくらんでしぼむ流れ */
-  const C=9,w=curW,a=shade(w.bg,w.ink>'#8'?.13:-.13),a2=mix(w.bg,w.acc,.35);
-  for(let cy=0;cy<WH+C;cy+=C)for(let cx=0;cx<WW+C;cx+=C){const v=Math.sin(cx*.045+cy*.028+t*.9)+Math.sin(cx*.021-cy*.05+t*.55);const z=Math.round((v+2)/4*6)-2;
-   if(z<1)continue;wc.fillStyle=hash(cx,cy)>.93?a2:a;wc.fillRect(cx+((C-z)>>1),cy+((C-z)>>1),z,z)}
+  /* 水玉がふくらんでしぼむ。ところどころ星がきらっと光る */
+  const C=14,w=curW,a=mix(w.bg,'#ffffff',.45),a2=mix(w.bg,w.acc,.3);
+  for(let cy=0;cy<WH+C;cy+=C)for(let cx=(cy/C&1)*C/2-C;cx<WW+C;cx+=C){const v=Math.sin(cx*.04+cy*.025+t*.9)+Math.sin(cx*.02-cy*.045+t*.5);const r=(v+2)/4*4.2;
+   if(r<1)continue;wc.fillStyle=hash(cx,cy)>.9?a2:a;const R2=Math.round(r);for(let yy=-R2;yy<=R2;yy++){const ww=Math.floor(Math.sqrt(Math.max(0,r*r-yy*yy)+.3));if(ww>=0)wc.fillRect(cx-ww,cy+yy,ww*2+1,1)}}
+  for(let k=0;k<14;k++){const ph=(t*.7+hash(k,100))%1;if(ph>.35)continue;const sx=hash(k,101)*WW|0,sy=hash(k,102)*WH|0,L=ph<.17?2:1;wc.fillStyle=k%3?'#ffffff':w.acc;wc.fillRect(sx-L,sy,L*2+1,1);wc.fillRect(sx,sy-L,1,L*2+1)}
  }else{
   /* 光の中を舞うほこり */
   wc.fillStyle='rgba(255,240,200,.7)';for(let i=0;i<26;i++){const x=(hash(i,80)*WW*.7+Math.sin(t*.3+i)*8)|0,y=((hash(i,81)*WH-t*(2+hash(i,82)*3))%WH+WH)%WH|0;if(Math.sin(t*1.3+i*2)>-.2)wc.fillRect(x,y,1,1)}
