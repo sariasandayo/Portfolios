@@ -171,7 +171,7 @@ const WORKS=[
  {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'cloche'},
  {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart'},
  {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
- {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
+ {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',btn:'つかう',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
 ];
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
@@ -385,7 +385,7 @@ const FX={
    for(const[a,b]of V)for(let k2=0;k2<R0;k2+=2)rect(P2.lt,ax+Math.round(a*k2),cy+Math.round(b*k2),1,1);
    for(let i=0;i<6;i++)rect('#ffffff',ax+Math.round(S[i][0]*R0)-1,cy+Math.round(S[i][1]*R0)-1,2,2);
    /* HPゲージ：チャートと同じ1ドットの細かさ。白い枠、淡い地、淡い色のゲージが減る（文字なし） */
-   const fr=1-.6*q,gw=Math.round(sz*1.8),gh=Math.max(5,Math.round(sz*.28)),x0=bx-(gw>>1),y0=Math.round(cy-gh/2);
+   const fr=1-.6*q,gw=Math.round(sz*1.8),gh=Math.max(5,Math.round(sz*.28)),x0=bx-(gw>>1),y0=Math.round(cy-gh/2+sz*.45);
    rect('#ffffff',x0+1,y0,gw-2,gh);rect('#ffffff',x0,y0+1,gw,gh-2);rect(P2.lt,x0+1,y0+1,gw-2,gh-2);
    const fw=Math.round((gw-2)*fr),fc=fr>.5?['#a8ecc4','#e3fbec']:fr>.25?['#ffe08a','#fff6cf']:['#ffb0b0','#ffe0e0'];
    rect(fc[0],x0+1,y0+1,fw,gh-2);rect(fc[1],x0+1,y0+1,fw,1);
@@ -511,7 +511,7 @@ function paint(i){
  let acts;
  if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
  else if(w.soon)acts='';
- else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">あそぶ ▶</a>`;
+ else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
