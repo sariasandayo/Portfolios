@@ -107,7 +107,7 @@ img#mini{height:42px;image-rendering:pixelated}
 :root{--D:min(74vh,560px,50vw,100vw - 500px)}
 .dial{margin:0 calc(var(--D)*.125)}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){:root{--D:min(78vw,50vh)}.stage{gap:0}.dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
-.btn{border-radius:999px;background:var(--wacc);color:#fff;font-weight:700;letter-spacing:.06em;padding:8px 30px 12px;box-shadow:0 0 0 3px var(--wink),0 6px 0 3px var(--wink);text-shadow:2px 2px 0 var(--wink)}
+.btn{border-radius:999px;background:var(--wacc);color:#fff;font-weight:700;letter-spacing:.06em;padding:8px 30px 12px;box-shadow:0 0 0 3px var(--wink),0 6px 0 3px var(--wink);text-shadow:2px 2px 0 var(--wtsh,var(--wink))}
 @media(hover:hover){.btn:not(.off):hover{transform:translateY(-3px)}}.btn:focus-visible{transform:translateY(-3px)}
 .tag{justify-self:start;background:var(--wink);color:var(--wbg);border-radius:999px;padding:0 12px}
 /* 横長の画面：文の列の幅に合わせて文字の大きさを決め、文節がはみ出さないようにする */
@@ -260,14 +260,14 @@ const IA={};
  const GUN=['k.........k','kkkkkkkkkkk','kwwwwwwwwwk','ksksssssssq','kkkkkkkkkkk','.kbbkkkkk..','.kbBk.t.k..','kbBk..kk...','kbbk.......','kkk........'];
  const swF=f=>{const a=Array.from({length:15},()=>[...'................']);
     const SER=[2,2,3,3,2,1,1,2,3,3,4,3,2,2,3,4,4,3],v=[];for(let x=2;x<16;x++)v.push(SER[(x-2+f*2)%SER.length]+(x>12?1:0));
-  for(let j=0;j<v.length;j++){const x=2+j,y=6-v[j];a[y+1][x]='f';a[y][x]='L';if(j){const p2=6-v[j-1];for(let yy=Math.min(p2,y)+1;yy<Math.max(p2,y);yy++)a[yy][x]='L'}}
+  for(let j=0;j<v.length;j++){const x=2+j,y=6-v[j];a[y][x]='L';if(j){const p2=6-v[j-1];for(let yy=Math.min(p2,y)+1;yy<Math.max(p2,y);yy++)a[yy][x]='L'}}
   a[6-v[v.length-1]][15]='P';
   GUN.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')a[y+5][x]=c}));
   const gn=(x,y)=>y>=5&&y<15&&x>=0&&x<11&&GUN[y-5][x]!=='.';
   return a.map((r,y)=>r.map((c,x)=>c!=='.'&&!gn(x,y)&&(gn(x-1,y)||gn(x+1,y)||gn(x,y-1)||gn(x,y+1))?'o':c).join(''))};
- const SWP={k:'#2b2838',w:'#c9c4dd',s:'#6b6688',q:'#15131c',b:'#a8743a',B:'#7a5126',t:'#15131c',l:'#b9b2d4',L:'#2f6fe0',f:'#bcd3ff',P:'#ef4f5a',o:'#4a2d5e'};
- SP.swan={p:SWP,g:swF(0)};
- [0,1,2,3].forEach(i=>{SP['swan#'+i]={p:SWP,g:swF(i),oy:0}});
+ const SWP={k:'#2b2838',w:'#c9c4dd',s:'#6b6688',q:'#15131c',b:'#3a3648',B:'#24212e',t:'#15131c',l:'#b9b2d4',L:'#2f6fe0',f:'#bcd3ff',P:'#ef4f5a',o:'#4a2d5e'};
+ SP.swan={p:SWP,g:swF(0),no:'LP'};
+ [0,1,2,3].forEach(i=>{SP['swan#'+i]={p:SWP,g:swF(i),oy:0,no:'LP'}});
  IA.swan=[['0',800],['1',800],['2',800],['3',800]];
  /* あの服：ハンガーにかかって、すそが左右にゆれる */
  B=SP.shirt.g;
@@ -298,7 +298,7 @@ const IA={};
  [0,40,90,140].forEach((d,i)=>{SP['feather'+i]={o:'#110f17',p:{k:'#16141d',v:'#2c2838',L:'#6f6890',h:'#a9a2c6'},g:d?gRot(F,d,0):F}})})();
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
- const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]];
+ const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]]&&!(s.no&&s.no.includes(G[y][x]));
  c.fillStyle=s.o||'#4a2d5e';
  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)if(!on(x,y)&&(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-1)))c.fillRect(x+1,y+1,1,1);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=s.p[G[y][x]];if(col){c.fillStyle=col;c.fillRect(x+1,y+1,1,1)}}
@@ -373,12 +373,12 @@ const FX={
  chart(t,s){ // 黒い羽根の群れが画面を横切り、通ったあとに色が変わる。そのあとローソク足が伸びて、よい所で止まる
   const P2=ALL.find(w=>w.fx==='chart').pal,lw=W>H;
   if(t<1){
-   if(t<.5)rect(P2.bg,0,0,Math.round(W*ease(t*2)),H);
-   const N=Math.round(W*H/26);
-   if(!s.f)s.f=Array.from({length:N},(_,i)=>({d:hash(i,31)*.42,y:hash(i,32)*1.4-.3,sp:.85+hash(i,33)*.45,ph:hash(i,34)*6.28,sc:hash(i,35)<.25?2:1}));
+   rect(P2.bg,0,0,Math.round(W*cl((t-.2)/.62,0,1)),H);
+   const N=Math.round(W*H/650);
+   if(!s.f)s.f=Array.from({length:N},(_,i)=>({d:hash(i,31)*.22,y:hash(i,32)*1.4-.3,sp:.85+hash(i,33)*.3,ph:hash(i,34)*6.28,sc:hash(i,35)<.35?3:2}));
    X.imageSmoothingEnabled=false;
-   for(const o of s.f){const p=(t-o.d)/.58;if(p<0||p>1)continue;const x=-W*.3+p*W*1.7*o.sp,y=o.y*H+p*H*.25+Math.sin(t*18+o.ph)*3;
-    const fe=spr('feather'+(Math.floor(t*7+o.ph)&3)),w=fe.width*o.sc,h=fe.height*o.sc;X.drawImage(fe,Math.round(x-w/2),Math.round(y-h/2),w,h)}
+   for(const o of s.f){const p=(t-o.d)/.78;if(p<0||p>1)continue;const x=-W*.3+p*W*1.6*o.sp,y=o.y*H+p*H*.2+Math.sin(t*7+o.ph)*o.sc*3;
+    const fe=spr('feather'+(Math.floor(t*3.5+o.ph)&3)),w=fe.width*o.sc,h=fe.height*o.sc;X.drawImage(fe,Math.round(x-w/2),Math.round(y-h/2),w,h)}
    return}
   /* ローソク足：1ドットの細かさ、白と金の淡い色。羽根のあとに左から順に伸びる */
   if(!s.t0)s.t0=performance.now();
@@ -539,7 +539,7 @@ function infoSet(i){
 }
 function paint(i){
  const w=ALL[i];ci=i;const pw=look(w);
- lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);
+ lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);{const L=h=>[1,3,5].reduce((a,k,j)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][j],0);lib.style.setProperty('--wtsh',L(pw.ink)>L(pw.bg)?mix(pw.acc,'#000000',.45):pw.ink)}
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  infoSet(i);
