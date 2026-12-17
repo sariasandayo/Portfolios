@@ -193,8 +193,7 @@ const SP={
  '...tt..tt...','.tttTttTttt.','tttttTTttttt','ttTttttttTtt','.T.tttttt.T.','...tttxtt...','...nnnnnn...','...tttttt...','...tttttt...','...TTTTTT...']},
  soon:{p:{q:'#fff3df',Q:'#8d75a8'},g:[
  '...qqqqq....','..qqQQQqq...','..qq...qq...','.......qq...','......qqQ...','.....qqQ....','.....qq.....','.....QQ.....','............','.....qq.....','.....QQ.....']},
- hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1'},g:[
- '....rrrr....','..rrrrrrrr..','.rrhhrrrrrr.','.rhrrrrrrrr.','rrrrkkkkrrrr','kkkkwwwwkkkk','kkkkwwwwkkkk','wwwwkkkkwwww','.wwwwwwwwww.','.wwwwwwwwsw.','..wwwwwwss..','....ssss....']},
+ hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',c:'#6b8fd6',g:'#c7f0a0',y:'#ffffff'},g:[]},
 };
 /* 人のキャラ（仮）：横向き、止まる・歩く2コマ。右向きを描いて、左は反転 */
 const BODY=['....hhhh....','..hhhhhhhh..','.hhhhhhhhhh.','.hhhhsshhhh.','.hhhsssshss.','.hhsssssess.','..hsssssss..','...ssssss...','....ssss....','...wwwwww...','..wwwwwwwww.','..wwwswwwww.','..wwwswwwww.','..wwwsswwww.','...cccccc...','...pppppp...'];
@@ -270,9 +269,13 @@ const IA={};
  /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
  B=SP.hp.g;
  /* 外形はそのまま、中の柄（帯とボタン）だけを傾けて、ボールが左右に揺れて見えるようにする */
- const ball=(deg,dx)=>{const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),o=[];for(let y=0;y<12;y++){let r='';for(let x=0;x<12;x++){const sx=x-dx;if(sx<0||sx>11||B[y][sx]==='.'){r+='.';continue}
-   const X0=sx-5.5,Y0=y-5.5,u=c*X0+sn*Y0,v=-sn*X0+c*Y0,d=Math.hypot(u,v);
-   r+=d<1.6?'w':d<2.6?'k':Math.abs(v)<1.05?'k':v<0?((u<-1.5&&v<-2.5)?'h':'r'):((u>2&&v>3)?'s':'w')}o.push(r)}return o};
+ /* 後ろに電卓、手前に小さめのボール。ボールの柄だけを傾けて揺らす */
+ const ball=(deg,dx)=>{const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),o=[];for(let y=0;y<12;y++){let r='';for(let x=0;x<12;x++){
+   let ch='.';if(x>=4&&x<=11&&y<=9){ch='c';if(y>=1&&y<=2&&x>=5&&x<=10)ch='g';if((y===4||y===6||y===8)&&(x===9||x===11-1+0&&false||x===7||x===5))ch='y'}
+   const X0=x-dx-4,Y0=y-7;if(Math.hypot(X0,Y0)<=4.3){const u=c*X0+sn*Y0,v=-sn*X0+c*Y0,d=Math.hypot(u,v);
+    ch=d<1?'w':d<1.7&&Math.abs(v)<1.4?'k':Math.abs(v)<.8?'k':v<0?((u<-1.2&&v<-2)?'h':'r'):((u>1.5&&v>2.2)?'s':'w')}
+   r+=ch}o.push(r)}return o};
+ SP.hp.g=ball(0,0);
  mkF('hp','0',ball(0,0),0);mkF('hp','l',ball(-14,0),0);mkF('hp','L',ball(-28,-1),0);mkF('hp','r',ball(14,0),0);mkF('hp','R',ball(28,1),0);
  IA.hp=[['0',1800],['l',120],['L',260],['l',120],['0',160],['r',120],['R',260],['r',120],['0',160],['l',120],['0',1400]];
  /* 制作中：「？」の点がはずんで、首をかしげる */
@@ -370,9 +373,9 @@ const FX={
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
-  const pics=k=>{ // k: 0→1 で左右から中央へ
-   const sz=Math.round(Math.min(W*(lw?.16:.2),H*.22)),gap=Math.round(sz*1.25),q=ease(k);
-   const ax=Math.round(W/2-gap-(1-q)*W*.7),bx=Math.round(W/2+gap+(1-q)*W*.7);
+  const pics=k=>{const cy=Math.round(H*(lw?.8:.75)); // k: 0→1 で左右から中央へ
+   const sz=Math.round(lw?Math.min(W*.07,H*.15):Math.min(W*.2,H*.22)),gap=Math.round(sz*1.25),q=ease(k);
+   const ax=Math.round((lw?W*.09:W/2-gap)-(1-q)*W*.7),bx=Math.round((lw?W*.91:W/2+gap)+(1-q)*W*.7);
    /* 種族値の六角チャート：外枠・軸・塗った形 */
    const R0=sz,V=[],S=[];for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180,r=[.95,.6,.85,.5,.9,.7][i];V.push([Math.cos(a),Math.sin(a)]);S.push([Math.cos(a)*r,Math.sin(a)*r])}
    const inP=(x,y,P)=>{let o=false;for(let i=0,j=5;i<6;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o}return o};
@@ -394,10 +397,11 @@ const FX={
     if(i%2){rect(P2.cover,W-w,y,w,bh);rect('#ffffff',W-w,y,1,bh)}else{rect(P2.cover,0,y,w,bh);rect('#ffffff',w-1,y,1,bh)}}
    if(u>.55)pics((u-.55)/.45);return}
   if(t<.68){rect(P2.cover,0,0,W,H);pics(1);return}
-  if(t>=1)return;
+  if(t>=1){pics(1);return}
   const R=ease((t-.68)/.32)*Math.hypot(W,H)*.62,cx=W/2;
   for(let y=0;y<H;y++){const dy=Math.abs(y-cy),hw=dy>R?-1:Math.floor(Math.min(R*.866,(R-dy)*1.732));
    if(hw<0){rect(P2.cover,0,y,W,1);continue}rect(P2.cover,0,y,cx-hw,1);rect(P2.cover,cx+hw,y,W,1);rect('#ffffff',cx-hw-1,y,1,1);rect('#ffffff',cx+hw,y,1,1)}
+  pics(1);
  },
 };
 
@@ -680,7 +684,7 @@ function motif(now){
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,null]};let rest=null;
+const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,1]};let rest=null;
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp&&kp[1]!=null?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
 /* 背景の切り替え演出を、いまのパステル配色になじませる（描いた所だけ白と背景色を重ねる） */
