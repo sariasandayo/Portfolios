@@ -517,11 +517,8 @@ function sigStart(now){
   return'#'+[r,g,b2].map(v=>Math.round(v/Math.max(1,n)).toString(16).padStart(2,'0')).join('')};
  /* 出るとき：マス（背景のドット2粒ほど）が順に光ってから画面になる */
  const C=Math.max(2,Math.round(WS/SS*2)),nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
- for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const p0=proj(k*C,j*C),p1=proj(k*C+C,j*C+C);cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16,px:Math.round(p0[0]),py:Math.round(p0[1]),pw:Math.max(1,Math.round(p1[0])-Math.round(p0[0])),ph:Math.max(1,Math.round(p1[1])-Math.round(p0[1])),col:avg(k*C,j*C,C)})}
- /* 消えるとき：画面は一気に消え、画面の色の四角がいくつか残って、縦にのびて消える */
- const rem=[];for(let n=0;n<12+(Math.random()*7|0);n++){const u=Math.random()*pw,v=Math.random()*ph,p0=proj(u,v),sz=2+(Math.random()*2|0);
-  rem.push({px:Math.round(p0[0]),py:Math.round(p0[1]),s:sz,d:Math.random()*3|0,up:Math.random()<.5,col:avg(Math.max(0,(u|0)-3),Math.max(0,(v|0)-3),7)})}
- SG.pan={c,x:M,y:M,w:pw,h:ph,C,cells,rem,t0:now,out:0,gl:0,al:b.dim?.38:.9};
+ for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const p0=proj(k*C,j*C),p1=proj(k*C+C,j*C+C);cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16,kp:Math.random(),dl:Math.random()*3|0,px:Math.round(p0[0]),py:Math.round(p0[1]),pw:Math.max(1,Math.round(p1[0])-Math.round(p0[0])),ph:Math.max(1,Math.round(p1[1])-Math.round(p0[1])),col:avg(k*C,j*C,C)})}
+ SG.pan={c,x:M,y:M,w:pw,h:ph,C,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
 }
 function sigDraw(now){
  const P2=SG.pan,w=curW;
@@ -545,16 +542,18 @@ function sigDraw(now){
     if(u<.55){sd.fillStyle=u<.3?mix(e.col,'#ffffff',.65):mix(e.col,'#ffffff',.3);sd.globalAlpha=P2.al/.9;sd.fillRect(e.px,e.py,e.pw,e.ph);sd.globalAlpha=1}
     else{sx.globalAlpha=P2.al;sx.drawImage(P2.c,e.x,e.y,P2.C,P2.C,X0+e.x,Y0+e.y,P2.C,P2.C);sx.globalAlpha=1}}}
  }else{
-  /* 一瞬白く光って画面が消える */
-  if(tout<.07){frame();sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.fillStyle=glow;sx.globalAlpha=tout/.07*.9*AL;sx.fillRect(X0,Y0,P2.w,P2.h);sx.globalAlpha=1}
-  /* 残った四角（画面の色）が、ドットのコマ送りで細く縦にのびて消える */
-  const k0=Math.floor(tout*14);
-  /* 四角は画面が消える瞬間から出ていて、そのまま途切れずにのびる（のび始めは少しずつずらす） */
-  for(const r of P2.rem){const k=k0<2+r.d?Math.min(k0,1):k0-r.d;let w2,h2,dash=0;
-   if(k<2){w2=r.s;h2=r.s}else if(k<3){w2=Math.max(1,r.s-1);h2=r.s+2}else if(k<7){w2=1;h2=r.s+2+(k-2)*3}else if(k<9){w2=1;h2=r.s+2+(k-2)*3;dash=1}else continue;
-   const x0=r.px+((r.s-w2)>>1),y0=r.up?r.py+r.s-h2:r.py+((r.s-h2)>>1);sd.globalAlpha=P2.al/.9;
-   for(let yy=0;yy<h2;yy++){if(dash&&(yy+k)%2)continue;sd.fillStyle=(yy===0&&r.up)||(k>=3&&(yy===0||yy===h2-1))?mix(r.col,'#ffffff',.5):r.col;sd.fillRect(x0,y0+yy,w2,1)}
-   sd.globalAlpha=1}
+  /* 消えるとき：画面がそのままマス目に崩れ、大半のマスは一気に消える。
+     残った一部のマス（画面の色のまま）が、ドットのコマ送りで細く縦にのびて消える */
+  const k=Math.floor(tout*14),al=P2.al/.9;sd.globalAlpha=al;
+  for(const e of P2.cells){
+   if(k<3){if(k===1&&e.kp<.6||k===2&&e.kp<.93)continue;sd.fillStyle=e.col;sd.fillRect(e.px,e.py,e.pw,e.ph);continue}
+   if(e.kp<.96)continue;const q=k-3-e.dl;
+   if(q<0){sd.fillStyle=e.col;sd.fillRect(e.px,e.py,e.pw,e.ph);continue}
+   if(q>=7)continue;const s2=Math.max(e.pw,e.ph),w2=q<1?Math.max(1,s2-1):1,h2=s2+2+q*3,dash=q>=5,up=e.kp>.98;
+   const x0=e.px+((e.pw-w2)>>1),y0=up?e.py+e.ph-h2:e.py+((e.ph-h2)>>1);
+   for(let yy=0;yy<h2;yy++){if(dash&&(yy+q)%2)continue;sd.fillStyle=(yy===0||yy===h2-1)?mix(e.col,'#ffffff',.5):e.col;sd.fillRect(x0,y0+yy,w2,1)}
+  }
+  sd.globalAlpha=1;
  }
  /* 四隅のかぎ（出はじめと消えぎわは薄く） */
  const fa=P2.out?cl(1-tout/.3,0,1):cl(tin/.3,0,1),L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
