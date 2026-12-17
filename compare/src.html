@@ -99,8 +99,9 @@ button{font:inherit;color:inherit}
 .plane{position:absolute;inset:0}
 .pinw{position:absolute;inset:0;pointer-events:none}
 .stand{display:grid;place-items:center;width:100%}
-[data-look=palette]{--tx:50deg}
-[data-look=palette] .dial{perspective:calc(var(--D)*2.6)}
+[data-look=palette]{--tx:58deg}
+[data-look=palette] .hub,[data-look=palette] .pinw{display:none}
+[data-look=palette] .dial{perspective:calc(var(--D)*1.5)}
 [data-look=palette] .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
 [data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
 [data-look=palette] .deck{inset:0 auto 0 -12.5%;width:125%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
@@ -367,11 +368,11 @@ let guideRot=null,guideT=0;
 function guide(now){
  if(LOOK!=='palette'||view!=='lib'||!curW)return;const t=now/1000;
  const cv=$('#deck'),c=cv.getContext('2d'),w=curW;c.clearRect(0,0,150,120);
- const ex=75,ey=60,Rx=60.3,Ry=49.4,ph=(rot+(reduce?0:t*6))*Math.PI/180;
+ const ex=75,ey=60,Rx=60.3,Ry=49.4,ph=(rot+180+(reduce?0:t*6))*Math.PI/180;
  c.fillStyle=w.ink;c.globalAlpha=.6;
  const n=64;for(let k=0;k<n;k++){const th=k/n*Math.PI*2+ph;const x=ex+Math.sin(th)*Rx,y=ey-Math.cos(th)*Ry;c.fillRect(Math.round(x),Math.round(y),k%4?1:2,k%4?1:2)}
  c.globalAlpha=1;c.fillStyle=w.acc;
- for(const a of[90,180,270]){const th=a*Math.PI/180,px=ex+Math.sin(th)*(Rx+7),py=ey-Math.cos(th)*(Ry+7);
+ for(const a of[0,90,270]){const th=a*Math.PI/180,px=ex+Math.sin(th)*(Rx+7),py=ey-Math.cos(th)*(Ry+7);
   let tx=-Math.cos(th)*Rx,ty=-Math.sin(th)*Ry;const L=Math.hypot(tx,ty);tx/=L;ty/=L;const nx=-ty,ny=tx,bob=reduce?0:Math.round((Math.sin(t*4+a)+1)*.8);
   for(let k=-4;k<=4;k++)for(let q=0;q<3;q++){const x=px+tx*(bob-Math.abs(k)+q)+nx*k,y=py+ty*(bob-Math.abs(k)+q)+ny*k;c.fillRect(Math.round(x),Math.round(y),1,1)}}
 }
@@ -399,10 +400,13 @@ const tiles=[...ring.querySelectorAll('.tile')];
 let rotT=0,rotV=0,spring=false,lastS=0;
 const SH=LOOK==='palette'?tiles.map(()=>{const d=document.createElement('i');d.className='sh';ring.prepend(d);return d}):[];
 function place(){
- if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=50;
- tiles.forEach((t,i)=>{const th=(i*STEP+rot)*Math.PI/180,x=Math.sin(th)*Rx,y=-Math.cos(th)*Ry;
-  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*.4).toFixed(1)}px) translateY(var(--lift,0px))`;
-  SH[i].style.transform=`translate(${x.toFixed(1)}px,${(y+it*.1).toFixed(1)}px) scaleY(.8)`});
+ if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
+ tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,x=Math.sin(th)*Rx,y=-Math.cos(th)*Ry;
+  /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
+  const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
+  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+  t.style.opacity=(.35+.65*near).toFixed(2);t.style.zIndex=Math.round(near*100);
+  SH[i].style.transform=`translate(${x.toFixed(1)}px,${(y+it*.1).toFixed(1)}px) scale(${(sc*(1-.3*f)).toFixed(3)},${(sc*.8*(1-.3*f)).toFixed(3)})`;SH[i].style.opacity=(.3+.7*near).toFixed(2)});
 }
 function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(LOOK!=='palette'||reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
