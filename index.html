@@ -258,14 +258,14 @@ const IA={};
  IA.cloche=[['0',2200],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
  /* BLACK SWAN：奥で折れ線チャートが少しずつ動き、手前に銃（16×15で細かく） */
  /* BLACK SWAN：奥に大きく上下する折れ線、手前の銃がときどき反動で動く（線・火花は輪郭なし） */
- const GUN=['.m.....m..','wwwwwwwwwq','mdmdmmmmmm','dddddddddd','.nddddddd.','.nnctcd...','.nNncdd...','nNn.......','nNn.......','nnn.......'];
- const CH=[[0,4],[2,1],[4,3],[6,0],[8,3],[10,1],[12,13],[13,9],[15,3]];
+ const GUN=['.m.........m..','wwwwwwwwwwwwww','mdmdmmmmmmmmmq','dddddddddddddd','.nnnnnnnnnd...','.nNntcd.......','.nNndd........','nNn...........','nnn...........'];
+ const CH=[[0,5],[2,2],[4,4],[6,1],[8,3],[10,0],[12,2],[13,1],[15,14]];
  const swF=(f)=>{const a=Array.from({length:15},()=>[...'................']);
   for(let k=1;k<CH.length;k++){const[x0,y0]=CH[k-1],[x1,y1]=CH[k],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let j=0;j<=n;j++)a[Math.round(y0+(y1-y0)*j/n)][Math.round(x0+(x1-x0)*j/n)]='L'}
-  a[3][15]='P';a[2][15]='P';a[3][14]='P';
-  const gy=5,back=f===1?1:0;
+  a[14][15]='P';a[13][15]='P';a[14][14]='P';
+  const gy=6,back=f===1?1:0;
   GUN.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.')return;const xx=y<4?x-back:x;if(xx>=0)a[y+gy][xx]=c}));
-  if(f===1){a[gy+1][10]='F';a[gy][11]='F';a[gy+2][11]='F';a[gy+1][11]='Y'}
+  if(f===1){a[gy+2][14]='Y';a[gy+1][15]='F';a[gy+3][15]='F';a[gy+2][15]='F'}
   return a.map(r=>r.join(''))};
  const SWP={w:'#e4e0f0',m:'#a8a3c0',d:'#6b6688',q:'#2b2838',n:'#2b2838',N:'#4a4560',t:'#2b2838',c:'#e6e1f2',L:'#2f6fe0',P:'#ef4f5a',F:'#ffb42e',Y:'#fff2a8'};
  SP.swan={p:SWP,g:swF(0),no:'LPFYc'};
@@ -350,6 +350,10 @@ function word(o,cx,cy,k,c,sh){
 function mix(a,b2,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b2);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 
 /* ===== 作品ごとの切り替え演出 ===== */
+/* 払いでこぼれた小さな羽根：左右に揺れ、向きを変えながら、ゆっくり下へ舞い落ちる */
+function fall(s,now){for(const o of s.f){if(!o.t0)continue;const a=(now-o.t0)/1000,y=o.y0+a*H*.09*o.sp+Math.sin(a*1.6+o.ph)*H*.015;if(y-60>H)continue;
+ const x=o.x0+a*W*.03+Math.sin(a*1.3+o.ph)*W*.06,sf=spr('fth'+o.sz+'_'+((o.ai+Math.round(Math.sin(a*1.3+o.ph+.8)*2)+16)&15));
+ X.drawImage(sf,Math.round(x-sf.width),Math.round(y-sf.height),sf.width*2,sf.height*2)}}
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
  board(t){ // 盤のマスがめくれて並び、石が落ちてくる
@@ -396,12 +400,12 @@ const FX={
    else{const q=cl((t-.4)/.45,0,1);fx=startX+(endX-startX)*q*q*(3-2*q);fy=H/2-q*H*.04}
    if(t>.4)rect(P2.bg,0,0,Math.max(0,Math.round(fx)),H);
    X.imageSmoothingEnabled=false;
-   if(t>.4){if(!s.f)s.f=Array.from({length:Math.round(10+W*H/40000)},(_,i)=>({y:hash(i,32),d:.42+hash(i,31)*.32,sz:Math.floor(hash(i,35)*2),ai:Math.floor(hash(i,36)*16),ph:hash(i,34)*6.28}));
-    for(const o of s.f){if(t<o.d)continue;const q=cl((o.d-.4)/.45,0,1),x0=startX+(endX-startX)*q*q*(3-2*q),age=t-o.d,x=x0+age*W*.25,y=o.y*H+age*H*.35+Math.sin(t*6+o.ph)*6;
-     const sf=spr('fth'+o.sz+'_'+((o.ai+Math.round(Math.sin(t*5+o.ph)*1.4)+16)&15));X.drawImage(sf,Math.round(x-sf.width),Math.round(y-sf.height),sf.width*2,sf.height*2)}}
+   if(t>.4){if(!s.f)s.f=Array.from({length:Math.round(10+W*H/40000)},(_,i)=>({y:hash(i,32)*.75,d:.42+hash(i,31)*.32,sz:Math.floor(hash(i,35)*2),ai:Math.floor(hash(i,36)*16),ph:hash(i,34)*6.28,sp:.7+hash(i,37)*.6}));
+    const now=performance.now();for(const o of s.f)if(t>=o.d&&!o.t0){o.t0=now;o.x0=fx;o.y0=o.y*H}
+    fall(s,now)}
    X.drawImage(fe,Math.round(fx-fw/2),Math.round(fy-fh/2),fw,fh);
    return}
-  /* ローソク足：1ドットの細かさ、白と金の淡い色。羽根のあとに左から順に伸びる */
+  /* ローソク足：1ドットの細かさ、淡い赤と青。羽根のあとに左から順に伸びる */
   if(!s.t0)s.t0=performance.now();
   const x0=Math.round(W*(lw?.56:.06)),x1=Math.round(W*(lw?.96:.94)),y0=Math.round(H*(lw?.66:.64)),y1=Math.round(H*(lw?.9:.9)),cw=4,n=Math.floor((x1-x0)/cw);
   if(!s.cd||s.cd.length!==n){let v=.45;const a=[];for(let i=0;i<n;i++){const o=v;v+=(hash(i,41)-.5)*.22+(i>n-6?.09:0);v=cl(v,.05,.95);a.push({o,c:v,hi:Math.max(o,v)+hash(i,42)*.08,lo:Math.min(o,v)-hash(i,43)*.08})}s.cd=a}
@@ -409,6 +413,7 @@ const FX={
   for(let x=x0;x<x1;x+=6)for(let y=y0;y<=y1;y+=6)rect(P2.lt,x,y,1,1);
   for(let i=0;i<shown;i++){const c=s.cd[i],x=x0+i*cw,up=c.c>=c.o,col=up?'#e9a3ad':'#9bb8e6';rect(col,x+1,Y(c.hi),1,Y(c.lo)-Y(c.hi)+1);
    const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));rect(col,x,a,3,Math.max(1,b-a+1))}
+  if(s.f){X.imageSmoothingEnabled=false;fall(s,performance.now())}
  },
  page(t,s){ // 雑誌のページをめくる
   const cv=t<.5,q=ease(cv?t*2:(t-.5)*2),k=Math.max(1,Math.floor(Math.min(H*.07,W*.045)/12)),lw=W>H;
