@@ -177,7 +177,7 @@ const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/s
 
 /* ===== ドット絵（仮） ===== */
 /* からあげの形（アイコン・演出・背景の絵で共通）。生の肉・揚げた衣・背景用の淡い版 */
-const KAG=['..ggg.ggg..','.gyyggyygg.','ggyggoggyog','gygggggoggg','ggogyggggog','gggggogyggo','.gogggggog.','..oggoggo..','...ooooo...'];
+const KAG=['...gggg....','.ggyyggg...','gyygggoggg.','ggggoggyygg','gogggggggog','ggyggoggggg','gggggggoggg','.gogggyggo.','..ooooooo..'];
 const SP={
  mascot:{p:{m:'#ff8fab',M:'#d9607f',k:'#2a1838',w:'#ffffff',c:'#ffc2d1'},g:[
  '..m......m..','.mmm....mmm.','.mcmmmmmmcm.','mmmmmmmmmmmm','mmwkmmmmwkmm','mmkkmmmmkkmm','mcmmmMMmmmcm','mmmmmmmmmmmm','.mmmmmmmmmm.','.MmmmmmmmmM.','..MM....MM..']},
@@ -387,9 +387,9 @@ const DES=(()=>{const W1='#ffffff',pl=(c,P2)=>mix(c,P2.bg,.12);
 /* 流れ落ちる食材：演出が終わっても、画面の下まで流れ切るまで描き続ける */
 function flowIt(s){const T=(performance.now()-s.T0)/1600;let left=0;for(const o of s.it){const a=T-o.ts;if(a<0){left=1;continue}const sz=16*o.sc,y=-sz+a*o.v*H;if(y>H)continue;left=1;const x=o.x*(W+sz)-sz+Math.sin(a*9+o.ph)*3;X.drawImage(spr('ing'+o.k),Math.round(x),Math.round(y),sz,sz)}if(!left)s.it=null}
 /* からあげの泡：肉のまわりから次々と上がり、演出が終わってもしばらく上がり続ける */
-function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600,lw=W>H,cx=W*(lw?.74:.5),cy=H*(lw?.6:.74);
- if(!s.bb)s.bb=Array.from({length:Math.round(60+W*H/350)},(_,i)=>({ts:.24+hash(i,81)*1.3,dx:(hash(i,82)-.5),r:1+Math.floor(hash(i,83)*4),v:.12+hash(i,84)*.25,ph:hash(i,85)*6.28}));
- for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=cy-a*o.v*H*1.4;if(y<-8)continue;const x=cx+o.dx*W*(.18+a*.5)+Math.sin(a*8+o.ph)*3,r=o.r;
+function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600;
+ if(!s.bb)s.bb=Array.from({length:Math.round(60+W*H/260)},(_,i)=>({ts:.24+hash(i,81)*1.2,x:hash(i,82),r:1+Math.floor(hash(i,83)*4),v:1.2+hash(i,84)*1.2,ph:hash(i,85)*6.28}));
+ for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=H+6-a*o.v*H;if(y<-8)continue;const x=o.x*W+Math.sin(a*8+o.ph)*3,r=o.r;
   for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));rect('#fff6dc',x-w,y+yy,1,1);rect('#fff6dc',x+w,y+yy,1,1)}rect('#fff6dc',x-r+1,y-r,Math.max(1,r*2-1),1);rect('#fff6dc',x-r+1,y+r,Math.max(1,r*2-1),1);if(r>1)rect('#ffffff',x-r+1,y-r+1,1,1)}}
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
@@ -404,21 +404,22 @@ const FX={
   if(!SP.kaRaw){SP.kaRaw={o:'#7a3a3a',p:{g:'#f2a0a0',y:'#ffd6d0',o:'#d07070'},g:KAG};SP.kaFry={o:'#5a3418',p:{g:'#e9a23b',y:'#ffd77a',o:'#b8641e'},g:KAG};
    SP.kaP={o:'#ffffff',p:{g:mix('#e9a23b',P2.bg,.45),y:mix('#ffd77a',P2.bg,.3),o:mix('#b8641e',P2.bg,.5)},g:KAG}}
   if(t<1){if(!s.T0)s.T0=performance.now()-t*1600;
-   const k=lw?2:4,im=spr(t<.5?'kaRaw':'kaFry'),w=im.width*k,h=im.height*k;
-   if(t>=.22){const r=Math.hypot(W,H)*ease(cl((t-.22)/.32,0,1));disc(cx,cy,r,P2.bg);
-    if(t<.5)for(let i=0;i<26;i++){const a=hash(i,61)*6.28,q=(t-.22)/.28,d=q*(20+hash(i,62)*W*.4);rect('#fff2c8',cx+Math.cos(a)*d,cy+Math.sin(a)*d-q*(1-q)*30,2,2)}}
-   const y=t<.22?-h+(cy+h)*(t/.22)**2:cy+Math.sin(cl((t-.22)/.2,0,1)*Math.PI)*6;
+   /* 下端まで落ちてしぶき。そのあと泡が下から上まで上がり、泡のあとから新しい色に変わる */
+   const k=lw?2:4,im=spr(t<.5?'kaRaw':'kaFry'),w=im.width*k,h=im.height*k,bx=cx;
+   const front=Math.round(H*(1-ease(cl((t-.26)/.6,0,1))));
+   if(t>.26){for(let x=0;x<W;x+=2){const y=front+Math.round(Math.sin(x*.18+t*24)*2);rect(P2.bg,x,y,2,H-y+2)}}
    bubbles(s);
-   if(t>=.42&&t<.58){X.globalAlpha=(t-.42)/.16;X.drawImage(spr('kaFry'),Math.round(cx-w/2),Math.round(y-h/2),w,h);X.globalAlpha=1;X.drawImage(spr('kaRaw'),0,0,0,0)}
-   X.imageSmoothingEnabled=false;if(!(t>=.42&&t<.58)){X.globalAlpha=t>.82?cl((1-t)/.18,0,1):1;X.drawImage(im,Math.round(cx-w/2),Math.round(y-h/2),w,h);X.globalAlpha=1}
+   if(t>=.2&&t<.5)for(let i=0;i<34;i++){const q=(t-.2)/.3,a=Math.PI*(.1+hash(i,61)*.8),sp=30+hash(i,62)*H*.35,x=bx+Math.cos(a)*sp*q*(lw?.8:.5),y=H-Math.sin(a)*sp*q+q*q*H*.35;rect('#fff2c8',x,y,2,2)}
+   const y=t<.2?-h+(H-h*.25+h)*(t/.2)**2:H-h*.25+Math.min(1,(t-.2)/.4)*h;
+   X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(bx-w/2),Math.round(y-h/2),w,h);
    return}
   /* 皿にキャベツとからあげとレモン（1ドット、白い線と淡い色） */
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
-  const px=Math.round(W*(lw?.76:.5)),py=Math.round(H*(lw?.86:.85)),pr=lw?30:34,Wh='#ffffff';
+  const px=Math.round(W*(lw?.8:.62)),py=Math.round(H*(lw?.86:.85)),pr=lw?30:34,Wh='#ffffff';
   if(ap(0)){for(let x=-pr;x<=pr;x++){const yy=Math.round(Math.sqrt(1-(x/pr)**2)*7);rect(Wh,px+x,py+yy,1,1);rect(Wh,px+x,py-yy,1,1);if(yy>0)rect(mix('#ffffff',P2.bg,.35),px+x,py-yy+1,1,yy*2-1)}
    rect(mix('#ffffff',P2.bg,.55),px-pr+6,py+2,pr*2-12,1)}
-  if(ap(1)){const dy=-hop(1);for(let i=0;i<46;i++){const x=px-pr*.75+hash(i,71)*pr*.9,y=py-10+hash(i,72)*9+dy,l=3+Math.floor(hash(i,73)*4);for(let j=0;j<l;j++)rect(mix(j%2?'#dff2b0':'#b8e08a',P2.bg,.15),x+j,y-(j>>1),1,1)}}
-  X.imageSmoothingEnabled=false;[[-2,-16,2],[9,-14,3],[3,-20,4],[14,-19,5]].forEach(([ox,oy,i])=>{if(ap(i))X.drawImage(spr('kaP'),px+ox,py+oy-hop(i))});
+  if(ap(1)){const dy=-hop(1);for(let i=0;i<46;i++){const x=px-pr*.8+hash(i,71)*pr*.8,y=py-7+hash(i,72)*8+dy,l=3+Math.floor(hash(i,73)*4);for(let j=0;j<l;j++)rect(mix(j%2?'#dff2b0':'#b8e08a',P2.bg,.15),x+j,y-(j>>1),1,1)}}
+  X.imageSmoothingEnabled=false;[[3,-15,2],[13,-14,3],[-3,-10,4],[8,-9,5]].forEach(([ox,oy,i])=>{if(ap(i)){rect(mix('#b8641e',P2.bg,.6),px+ox+2,py+oy+10,8,1);X.drawImage(spr('kaP'),px+ox,py+oy-hop(i))}});
   if(ap(6)){const lx=px+pr-12,ly=py-9-hop(6);for(let j=0;j<6;j++){rect(Wh,lx+j,ly-j,1,1);rect(mix('#fff3a0',P2.bg,.15),lx+j+1,ly-j+1,Math.max(0,7-j*1.2),1)}rect(Wh,lx,ly+1,8,1)}
   bubbles(s);
  },
