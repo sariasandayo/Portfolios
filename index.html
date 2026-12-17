@@ -60,7 +60,7 @@ img#mini{height:42px;image-rendering:pixelated}
  box-shadow:0 -4px var(--wink),0 4px var(--wink),-4px 0 var(--wink),4px 0 var(--wink),8px 8px 0 2px rgba(0,0,0,.3);transition:transform .1s steps(2)}
 .btn.ghost{background:transparent;color:var(--wink);box-shadow:0 -4px var(--wink),0 4px var(--wink),-4px 0 var(--wink),4px 0 var(--wink)}
 .btn.off{opacity:.5;cursor:default}
-.btn:not(.off):hover,.btn:focus-visible{transform:translate(-2px,-4px)}
+@media(hover:hover){.btn:not(.off):hover{transform:translate(-2px,-4px)}}.btn:focus-visible{transform:translate(-2px,-4px)}
 .btn:not(.off):active{transform:scale(.96)}
 .btn:focus-visible{outline:3px dashed var(--wacc);outline-offset:8px}
 .swap .info{animation:pop .5s steps(4) both}
@@ -108,7 +108,7 @@ img#mini{height:42px;image-rendering:pixelated}
 .dial{margin:0 calc(var(--D)*.125)}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){:root{--D:min(78vw,50vh)}.stage{gap:0}.dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
 .btn{border-radius:999px;background:var(--wacc);color:#fff;font-weight:700;letter-spacing:.06em;padding:10px 30px;box-shadow:0 0 0 3px var(--wink),0 6px 0 3px var(--wink);text-shadow:2px 2px 0 var(--wink)}
-.btn:not(.off):hover,.btn:focus-visible{transform:translateY(-3px)}
+@media(hover:hover){.btn:not(.off):hover{transform:translateY(-3px)}}.btn:focus-visible{transform:translateY(-3px)}
 .tag{justify-self:start;background:var(--wink);color:var(--wbg);border-radius:999px;padding:0 12px}
 /* 横長の画面：文の列の幅に合わせて文字の大きさを決め、文節がはみ出さないようにする */
 @media(min-width:761px) and (orientation:landscape),(min-width:1101px){.info{container-type:inline-size}.info h1{font-size:min(48px,4vw,9.4cqi)}.desc{font-size:min(17px,5.6cqi)}}
@@ -173,7 +173,7 @@ const WORKS=[
  {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'cloche'},
  {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart'},
  {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
- {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp'},
+ {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
 ];
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
@@ -195,8 +195,8 @@ const SP={
  '...tt..tt...','.tttTttTttt.','tttttTTttttt','ttTttttttTtt','.T.tttttt.T.','...tttxtt...','...nnnnnn...','...tttttt...','...tttttt...','...TTTTTT...']},
  soon:{p:{q:'#fff3df',Q:'#8d75a8'},g:[
  '...qqqqq....','..qqQQQqq...','..qq...qq...','.......qq...','......qqQ...','.....qqQ....','.....qq.....','.....QQ.....','............','.....qq.....','.....QQ.....']},
- hp:{p:{f:'#f1f5f9',d:'#1f2937',G:'#4ade80',y:'#f2c12e',r:'#ef4444'},g:[
- 'ffffffffffff','fddddddddddf','fdGGGGGyyddf','fdGGGGGyyddf','fddddddddddf','ffffffffffff','............','..r.rrr.rrr.','.rr.r.r.r.r.','..r.rrr.rrr.','..r...r...r.','.rrr..r...r.']},
+ hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1'},g:[
+ '....rrrr....','..rrrrrrrr..','.rrhhrrrrrr.','.rhrrrrrrrr.','rrrrkkkkrrrr','kkkkwwwwkkkk','kkkkwwwwkkkk','wwwwkkkkwwww','.wwwwwwwwww.','.wwwwwwwwsw.','..wwwwwwss..','....ssss....']},
 };
 /* 人のキャラ（仮）：横向き、止まる・歩く2コマ。右向きを描いて、左は反転 */
 const BODY=['....hhhh....','..hhhhhhhh..','.hhhhhhhhhh.','.hhhhsshhhh.','.hhhsssshss.','.hhsssssess.','..hsssssss..','...ssssss...','....ssss....','...wwwwww...','..wwwwwwwww.','..wwwswwwww.','..wwwswwwww.','..wwwsswwww.','...cccccc...','...pppppp...'];
@@ -235,18 +235,18 @@ const IA={};
  mkF('banban','b1',gMv(B,0,3,5,6,0,-1),2);mkF('banban','b2',gMv(B,0,3,5,6,0,-2),2);
  mkF('banban','w1',gMv(B,6,3,11,6,0,-1),2);mkF('banban','w2',gMv(B,6,3,11,6,0,-2),2);
  mkF('banban','hit',gSet(B,[[0,7,'y'],[5,7,'y'],[6,7,'y'],[11,7,'y']]),2,{y:'#fff3a0'});
- IA.banban=[['0',700],['b1',70],['b2',140],['b1',70],['hit',90],['0',300],['w1',70],['w2',140],['w1',70],['hit',90],['0',500]];
+ IA.banban=[['0',1600],['b1',70],['b2',140],['b1',70],['hit',90],['0',300],['w1',70],['w2',140],['w1',70],['hit',90],['0',500]];
  /* からあげ：油がはねて、金メダルがゆれる */
  B=gPad(SP.karaage.g,1);
  const sp=[[[11,2,'s'],[9,1,'s'],[1,8,'s']],[[11,4,'s'],[10,0,'s'],[0,10,'s'],[11,10,'s']],[[10,2,'s'],[2,7,'s']],[]];
  const hl=[[],[[5,6,'g'],[6,7,'y']],[[4,7,'y'],[8,9,'y']],[[5,6,'g'],[9,8,'y']]];
  [0,1,2,3].forEach(i=>{let g=B;if(i===1)g=gMv(g,0,0,5,3,-1,0);if(i===3)g=gMv(g,0,0,5,3,1,0);mkF('karaage',''+i,gSet(g,sp[i].concat(hl[i])),1,{s:'#ffe9a8'})});
- IA.karaage=[['0',130],['1',130],['2',130],['3',130],['2',130],['1',130]];
+ IA.karaage=[['0',900],['1',220],['2',220],['3',220],['0',900],['2',220]];
  /* プリン：ぷるんと縮んで伸び、左右にゆれが残る */
  B=gPad(SP.purin.g,1);
  mkF('purin','0',B,1);mkF('purin','sq',gMv(B,0,1,11,7,0,1),1);{const st=gMv(B,0,1,11,7,0,-1);st[7]=B[7];mkF('purin','st',st,1)}
  mkF('purin','L',gMv(B,0,1,11,4,-1,0),1);mkF('purin','R',gMv(B,0,1,11,4,1,0),1);
- IA.purin=[['0',1100],['sq',110],['st',110],['sq',90],['L',100],['R',100],['L',110],['R',120],['0',300]];
+ IA.purin=[['0',1800],['sq',160],['st',160],['L',180],['R',180],['0',600]];
  /* グランメゾン：ふたが持ち上がって、きらっと料理が見える */
  B=gPad(SP.cloche.g,3);
  const dish=[[3,10,'f'],[4,10,'f'],[5,10,'F'],[6,10,'f'],[7,10,'f'],[8,10,'f'],[4,9,'f'],[5,9,'f'],[6,9,'F'],[7,9,'f'],[5,8,'F']];
@@ -255,26 +255,25 @@ const IA={};
  mkF('cloche','2',gSet(gMv(B,0,3,11,10,0,-2),dish.filter(d=>d[1]>=10)),3,{f:'#e8743b',F:'#7ab648'});
  mkF('cloche','3',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[1,8,'*'],[10,7,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#ffffff'});
  mkF('cloche','4',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[2,7,'*'],[9,9,'*'],[10,6,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#fff3a0'});
- IA.cloche=[['0',1300],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
+ IA.cloche=[['0',2200],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
  /* BLACK SWAN：波にゆられて浮き沈みし、ときどき首をのばす */
  B=gPad(SP.swan.g,1);const wv=g=>gMv(g,0,11,11,11,1,0);
  mkF('swan','a',B,1);mkF('swan','b',wv(gMv(B,0,1,11,10,0,-1)),1);
  mkF('swan','c',wv(gMv(gMv(B,0,1,11,10,0,-1),0,1,4,4,-1,-1)),1);
- IA.swan=[['a',320],['b',320],['a',320],['b',320],['a',320],['c',420],['b',320]];
+ IA.swan=[['a',600],['b',600],['a',600],['b',600],['a',600],['c',700],['b',600]];
  /* あの服：ハンガーにかかって、すそが左右にゆれる */
  B=SP.shirt.g;
  mkF('shirt','0',B,0);mkF('shirt','R',gMv(gMv(B,0,6,11,9,1,0),0,4,11,5,0,0),0);mkF('shirt','L',gMv(B,0,6,11,9,-1,0),0);
  mkF('shirt','R2',gSet(gMv(B,0,6,11,9,1,0),[[6,5,'t'],[7,5,'x']]),0);mkF('shirt','L2',gSet(gMv(B,0,6,11,9,-1,0),[[6,5,'t'],[5,5,'x']]),0);
- IA.shirt=[['0',260],['R',220],['R2',260],['R',220],['0',260],['L',220],['L2',260],['L',220]];
- /* だめけー：HPが削れて数字が点滅し、また満タンに戻る */
- B=SP.hp.g;const lv=n=>{const c=n>4?'G':n>2?'y':'r';const L=[];for(let x=2;x<=8;x++)for(const y of[2,3])L.push([x,y,x-2<n?c:'d']);return L};
- const off=[];for(let y=7;y<=11;y++)for(let x=0;x<12;x++)if(B[y][x]==='r')off.push([x,y,'.']);
- [7,5,3,1].forEach(n=>{mkF('hp','l'+n,gSet(B,lv(n)),0);mkF('hp','o'+n,gSet(B,lv(n).concat(off)),0)});
- IA.hp=[['l7',900],['o5',80],['l5',160],['o3',80],['l3',160],['o1',80],['l1',120],['o1',80],['l1',500],['l3',110],['l5',110],['l7',300]];
+ IA.shirt=[['0',700],['R',380],['R2',500],['R',380],['0',700],['L',380],['L2',500],['L',380]];
+ /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
+ B=SP.hp.g;
+ mkF('hp','0',B,0);mkF('hp','L',gMv(gMv(B,0,0,11,3,-1,0),0,8,11,11,1,0),0);mkF('hp','R',gMv(gMv(B,0,0,11,3,1,0),0,8,11,11,-1,0),0);
+ IA.hp=[['0',1800],['L',220],['0',200],['R',220],['0',200],['L',220],['0',1400]];
  /* 制作中：「？」の点がはずんで、首をかしげる */
  B=SP.soon.g;
  mkF('soon','0',B,0);mkF('soon','d',gMv(B,0,9,11,10,0,-1),0);mkF('soon','L',gMv(B,0,0,11,3,-1,0),0);mkF('soon','R',gMv(B,0,0,11,3,1,0),0);
- IA.soon=[['0',700],['d',110],['0',110],['d',110],['0',200],['L',200],['R',200],['0',600]];
+ IA.soon=[['0',1600],['d',180],['0',180],['L',320],['R',320],['0',900]];
 })();
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
@@ -364,15 +363,33 @@ const FX={
   rect('#ebecea',e0,0,e1-e0,H);rect('#c9cbc6',cv?e0:e1-4,0,4,H);if(cv)rect('#c8322f',e0+10,0,1,H);
   const lines=lw&&s&&s.rest?[]:['あの日見た','服の名前を'];lines.forEach((ln,c)=>[...ln].forEach((ch,i)=>{const x=lw?10*k+(1-c)*14*k:W-10*k-c*14*k,y=H*.06+i*14*k;if(x>e0+8*k&&x<e1-8*k)word(pts(ch,12,'"DotGothic16"'),x,y,k,'#1a1a1a')}));
  },
- hp(t){ // HPゲージが削れて、ダメージの数字が跳ねる
-  const cv=t<.5,q=cv?ease(t*2):(t-.5)*2;
-  if(cv)rect('#111827',0,H/2-H*q/2,W,H*q);else for(let y=0;y<H;y+=6)rect('#111827',0,y,W,6*(1-q));
-  if(t>.2&&t<.62){const lw=W>H,bw=Math.round(W*(lw?.3:.7)),bx=Math.round(lw?W*.62:W*.15),by=Math.round(H*(lw?.86:.7)),bh=Math.max(4,Math.round(H*.04)),r=cl(1-(t-.25)/.3,0,1);
-   rect('#f1f5f9',bx-2,by-2,bw+4,bh+4);rect('#1f2937',bx,by,bw,bh);rect(r>.5?'#4ade80':r>.2?'#f2c12e':'#ef4444',bx,by,bw*r,bh);
-   if(t>.3){const k=Math.max(1,Math.floor(Math.min(W*.35,90)/32)),u=cl((t-.3)/.06,0,1),y=by-bh-H*(lw?.06:.12)-Math.sin(u*Math.PI)*H*.06;word(pts('-114',8),bx+bw/2,y,k,'#ffffff','#ef4444')}}
-  if(t>.5&&t<.54)rect('#ffffff',0,0,W,H);
+ hp(t,s){ // 戦闘に入るときのように画面が光って帯で閉じ、種族値のチャート形に開いて、電卓とチャートの模様が残る
+  const P2=ALL.find(w=>w.fx==='hp').pal;
+  if(t<.5){const u=t/.5;
+   if(u<.08||(u>.16&&u<.24))rect('#ffffff',0,0,W,H);
+   const n=8,bh=Math.ceil(H/n);
+   for(let i=0;i<n;i++){const f=ease(cl((u-.28)/.62*1.35-i*.045,0,1));if(!f)continue;const w=Math.ceil(W*f),y=i*bh;
+    if(i%2){rect(P2.cover,W-w,y,w,bh);rect('#ffffff',W-w,y,1,bh)}else{rect(P2.cover,0,y,w,bh);rect('#ffffff',w-1,y,1,bh)}}
+   return}
+  patDraw(P2);if(t>=1)return;
+  const R=ease((t-.5)*2)*Math.hypot(W,H)*.62,cx=W/2,cy=H*.42;
+  for(let y=0;y<H;y++){const dy=Math.abs(y-cy),hw=dy>R?-1:Math.floor(Math.min(R*.866,(R-dy)*1.732));
+   if(hw<0){rect(P2.cover,0,y,W,1);continue}rect(P2.cover,0,y,cx-hw,1);rect(P2.cover,cx+hw,y,W,1);rect('#ffffff',cx-hw-1,y,1,1);rect('#ffffff',cx+hw,y,1,1)}
  },
 };
+/* だめけーの背景の模様：種族値の六角チャートと電卓のキーを、基本色の濃淡で並べ、ゆっくり流す */
+const PATC={};
+function patTile(P2){if(PATC[P2.bg])return PATC[P2.bg];const T=16,c=document.createElement('canvas');c.width=c.height=T*2;const x=c.getContext('2d');
+ x.fillStyle=P2.bg;x.fillRect(0,0,T*2,T*2);const px=(a,b,col)=>{x.fillStyle=col;x.fillRect(a,b,1,1)};
+ const inPoly=(pt,poly)=>{let o=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[c2,d]=poly[j];if((b>pt[1])!==(d>pt[1])&&pt[0]<(c2-a)*(pt[1]-b)/(d-b)+a)o=!o}return o};
+ const hexT=(ox,oy,k)=>{const cx=ox+7.5,cy=oy+7.5,full=[],st=[];for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180,r=[.85,.6,.75,.5,.8,.65][(i+k)%6];full.push([cx+Math.cos(a)*7.2,cy+Math.sin(a)*7.2]);st.push([cx+Math.cos(a)*7*r,cy+Math.sin(a)*7*r])}
+  for(let b=0;b<T;b++)for(let a=0;a<T;a++){const p2=[ox+a+.5,oy+b+.5];if(inPoly(p2,st))px(ox+a,oy+b,P2.dk);else if(inPoly(p2,full)){const q=[ox+a+.5+1,oy+b+.5],q2=[ox+a+.5-1,oy+b+.5],q3=[ox+a+.5,oy+b+.5+1],q4=[ox+a+.5,oy+b+.5-1];if(!inPoly(q,full)||!inPoly(q2,full)||!inPoly(q3,full)||!inPoly(q4,full))px(ox+a,oy+b,P2.lt)}}};
+ const key=(ox,oy,g)=>{for(let b=3;b<=12;b++)for(let a=3;a<=12;a++){const e=a===3||a===12||b===3||b===12,corner=(a===3||a===12)&&(b===3||b===12);if(e&&!corner)px(ox+a,oy+b,P2.lt)}
+  g.forEach((r,b)=>[...r].forEach((ch,a)=>{if(ch==='#')px(ox+5+a,oy+5+b,'#ffffff')}))};
+ hexT(0,0,0);key(T,0,['..#..','..#..','#####','..#..','..#..']);key(0,T,['#...#','.#.#.','..#..','.#.#.','#...#']);hexT(T,T,3);
+ return PATC[P2.bg]=c}
+function patDraw(P2){const c=patTile(P2),tm=performance.now()/1000,o=Math.floor(tm*3)%32;
+ for(let y=-32+o;y<H;y+=32)for(let x=-32+(o>>1);x<W;x+=32)X.drawImage(c,x,y)}
 
 
 
@@ -383,9 +400,9 @@ function hsl(h){let[r,g2,b2]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);con
 function hex(h,s2,l){const f=n=>{const k=(n+h*12)%12,a=s2*Math.min(l,1-l);return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
 const POPC={};
 function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]=hsl(w.acc);if(s2<.15){h=ah;s2=as}
- return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:hex(h,Math.max(.6,s2),.72)}}
+ return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:(w.pal&&w.pal.chip)||hex(h,Math.max(.6,s2),.72)}}
 /* 演出のあとの配色：作品本来の色（チップだけはパステル） */
-function look(w){const p=pop(w);return{...w,chip:p.chip,dot:mix(w.bg,w.ink,.1),bg:w.bg,ink:w.ink,acc:w.acc}}
+function look(w){const p=pop(w),q=w.pal||w;return{...w,chip:p.chip,dot:mix(q.bg,q.ink,.1),bg:q.bg,ink:q.ink,acc:q.acc}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
 function chip(col,icon){
@@ -432,8 +449,9 @@ const SNSI={X:'sns_x',note:'sns_note',GitHub:'sns_gh',YouTube:'sns_yt',niconico:
 $('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener"><img alt="" data-i="${SNSI[s.n]}"><span>${s.n}</span></a>`).join('');
 const SNSC={};function snsPaint(col){$('#snsbar').querySelectorAll('img').forEach(im=>{const k=col+im.dataset.i;im.src=SNSC[k]||(SNSC[k]=chip(col,im.dataset.i))})}
 function snsHop(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');clearTimeout(a._h);a._h=setTimeout(()=>a.classList.remove('hop'),500)}
-addEventListener('pageshow',()=>document.querySelectorAll('#snsbar a').forEach(a=>{a.classList.remove('hop');a.blur()}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('#snsbar a').forEach(a=>a.blur())});
+addEventListener('pageshow',()=>document.querySelectorAll('#snsbar a,.acts a').forEach(a=>{a.classList.remove('hop');a.blur()}));
+document.addEventListener('click',e=>{const a=e.target.closest('.acts a');if(a)setTimeout(()=>a.blur(),400)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('#snsbar a,.acts a').forEach(a=>a.blur())});
 $('#snsbar').addEventListener('animationend',e=>{const a=e.target.closest('a');a&&a.classList.remove('hop')});
 $('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;setTimeout(()=>a.blur(),400);if(!reduce)snsHop(a)});
 if(!reduce)setInterval(()=>{if(document.hidden||$('#lib').classList.contains('intro'))return;$('#snsbar').querySelectorAll('a').forEach((a,i)=>setTimeout(()=>snsHop(a),i*110))},5200);
@@ -652,7 +670,7 @@ function motif(now){
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[.5,.49]};let rest=null;
+const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,1]};let rest=null;
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
 /* 背景の切り替え演出を、いまのパステル配色になじませる（描いた所だけ白と背景色を重ねる） */
