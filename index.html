@@ -259,7 +259,7 @@ const IA={};
  /* BLACK SWAN：奥で折れ線チャートが少しずつ動き、手前に銃（16×15で細かく） */
  /* BLACK SWAN：奥に大きく上下する折れ線、手前の銃がときどき反動で動く（線・火花は輪郭なし） */
  const GUN=['.m.........m..','wwwwwwwwwwwwww','mdmdmmmmmmmmmq','dddddddddddddd','.nnnnnnnnnd...','.nNntcd.......','.nNndd........','nNn...........','nnn...........'];
- const CH=[[0,5],[2,2],[4,4],[6,1],[8,3],[10,0],[12,2],[13,1],[15,14]];
+ const CH=[[0,3],[1,5],[3,1],[4,4],[5,3],[7,5],[9,0],[10,3],[11,2],[12,4],[13,1],[15,14]];
  const swF=(f)=>{const a=Array.from({length:15},()=>[...'................']);
   for(let k=1;k<CH.length;k++){const[x0,y0]=CH[k-1],[x1,y1]=CH[k],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let j=0;j<=n;j++)a[Math.round(y0+(y1-y0)*j/n)][Math.round(x0+(x1-x0)*j/n)]='L'}
   a[14][15]='P';a[13][15]='P';a[14][14]='P';
