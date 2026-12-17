@@ -193,7 +193,7 @@ const SP={
  '...tt..tt...','.tttTttTttt.','tttttTTttttt','ttTttttttTtt','.T.tttttt.T.','...tttxtt...','...nnnnnn...','...tttttt...','...tttttt...','...TTTTTT...']},
  soon:{p:{q:'#fff3df',Q:'#8d75a8'},g:[
  '...qqqqq....','..qqQQQqq...','..qq...qq...','.......qq...','......qqQ...','.....qqQ....','.....qq.....','.....QQ.....','............','.....qq.....','.....QQ.....']},
- hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',c:'#6b8fd6',g:'#c7f0a0',y:'#ffffff'},g:[]},
+ hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',c:'#6b8fd6',g:'#c7f0a0',y:'#ffffff',o:'#4a2d5e'},g:[]},
 };
 /* 人のキャラ（仮）：横向き、止まる・歩く2コマ。右向きを描いて、左は反転 */
 const BODY=['....hhhh....','..hhhhhhhh..','.hhhhhhhhhh.','.hhhhsshhhh.','.hhhsssshss.','.hhsssssess.','..hsssssss..','...ssssss...','....ssss....','...wwwwww...','..wwwwwwwww.','..wwwswwwww.','..wwwswwwww.','..wwwsswwww.','...cccccc...','...pppppp...'];
@@ -274,7 +274,9 @@ const IA={};
    let ch='.';if(x>=4&&x<=11&&y<=9){ch='c';if(y>=1&&y<=2&&x>=5&&x<=10)ch='g';if((y===4||y===6||y===8)&&(x===9||x===11-1+0&&false||x===7||x===5))ch='y'}
    const X0=x-dx-4,Y0=y-7;if(Math.hypot(X0,Y0)<=4.3){const u=c*X0+sn*Y0,v=-sn*X0+c*Y0,d=Math.hypot(u,v);
     ch=d<1?'w':d<1.7&&Math.abs(v)<1.4?'k':Math.abs(v)<.8?'k':v<0?((u<-1.2&&v<-2)?'h':'r'):((u>1.5&&v>2.2)?'s':'w')}
-   r+=ch}o.push(r)}return o};
+   r+=ch}o.push(r)}/* ボールと電卓の境目に、ボールのすぐ外側1ドットの輪郭線 */
+   const inB=(x,y)=>x>=0&&x<12&&y>=0&&y<12&&Math.hypot(x-dx-4,y-7)<=4.3;
+   return o.map((r,y)=>[...r].map((c,x)=>c!=='.'&&!inB(x,y)&&(inB(x-1,y)||inB(x+1,y)||inB(x,y-1)||inB(x,y+1))?'o':c).join(''))};
  SP.hp.g=ball(0,0);
  mkF('hp','0',ball(0,0),0);mkF('hp','l',ball(-14,0),0);mkF('hp','L',ball(-28,-1),0);mkF('hp','r',ball(14,0),0);mkF('hp','R',ball(28,1),0);
  IA.hp=[['0',1800],['l',120],['L',260],['l',120],['0',160],['r',120],['R',260],['r',120],['0',160],['l',120],['0',1400]];
