@@ -521,7 +521,8 @@ function sigDraw(now){
  if(lib.classList.contains('intro'))return;
  if(!P2){if(SG.w&&SG.w.shots&&now>=SG.next)sigStart(now);return}
  sx.clearRect(0,0,sig.width,sig.height);
- const tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8,OUT=.8;
+ /* SPD：出る・消える演出の速さ（コマの並びはそのままで、全体を速める） */
+ const SPD=1.6,tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8/SPD,OUT=.8/SPD;
  if(!P2.out&&tin>HOLD)P2.out=now;
  const tout=P2.out?(reduce?9:(now-P2.out)/1000):0;
  if(tout>=OUT){SG.pan=null;sx.clearRect(0,0,sig.width,sig.height);SG.next=now+(reduce?2500:1200+Math.random()*900);return}
@@ -534,14 +535,14 @@ function sigDraw(now){
    if(!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
     if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(P2.h-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
      sx.drawImage(P2.c,0,by,P2.w,bh,X0+off,Y0+by,P2.w,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35*AL;sx.fillRect(X0,Y0+by,P2.w,1)}}}}
-  else{const st=Math.floor(tin*15)/15;/* 出るとき：マスが画面の色で白っぽく光ってから画面になる（1秒15コマ） */
+  else{const st=Math.floor(tin*SPD*15)/15;/* 出るとき：マスが画面の色で白っぽく光ってから画面になる（1秒15コマ） */
    for(const e of P2.cells){const u=(st-e.din)/.2;if(u<0)continue;
     if(u<.55){sx.fillStyle=mix(e.col,'#ffffff',u<.3?.65:.3);sx.fillRect(X0+e.x,Y0+e.y,C,C)}
     else sx.drawImage(P2.c,e.x,e.y,C,C,X0+e.x,Y0+e.y,C,C)}}
  }else{
   /* 消えるとき：画面がその場でマス目に崩れ、5コマかけて少しずつ消える。
      残る一部のマスは、崩れはじめと同時に細く縦にのびはじめて消える */
-  const k=Math.floor(tout*14);
+  const k=Math.floor(tout*SPD*14);
   for(const e of P2.cells){const ex=X0+e.x,ey=Y0+e.y;
    /* 残らないマス：5コマかけて少しずつ消える（全部→4分の3→半分→4分の1→1割→なし） */
    if(e.kp<.96){if(e.kp>=[0,.25,.5,.75,.9,2][Math.min(k,5)]){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C)}continue}
@@ -552,7 +553,7 @@ function sigDraw(now){
   }
  }
  /* 四隅のかぎ（出はじめと消えぎわは薄く） */
- const fa=P2.out?cl(1-tout/.3,0,1):cl(tin/.3,0,1),L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
+ const fa=P2.out?cl(1-tout*SPD/.3,0,1):cl(tin*SPD/.3,0,1),L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
  for(const[ax,ay,dx,dy]of[[X0-o,Y0-o,1,1],[X0+P2.w+o-1,Y0-o,-1,1],[X0-o,Y0+P2.h+o-1,1,-1],[X0+P2.w+o-1,Y0+P2.h+o-1,-1,-1]]){
   sx.fillRect(dx>0?ax:ax-L+1,ay,L,1);sx.fillRect(ax,dy>0?ay:ay-L+1,1,L)}
  sx.globalAlpha=1;
