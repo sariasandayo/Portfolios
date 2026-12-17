@@ -20,7 +20,7 @@ button{font:inherit;color:inherit}
 
 /* ダイヤル */
 #lib{position:fixed;inset:0;overflow:hidden;background:var(--wbg);color:var(--wink)}
-#wall,#sig,#sigd,#bfx{position:absolute;left:0;top:0;pointer-events:none}
+#wall,#sig,#bfx{position:absolute;left:0;top:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);z-index:2}
 #mini{height:26px;width:auto}
 img#mini{height:42px;image-rendering:pixelated}
@@ -133,7 +133,6 @@ img#mini{height:42px;image-rendering:pixelated}
 <section id="lib" aria-label="作品のたな">
   <canvas id="wall" aria-hidden="true"></canvas>
   <canvas id="sig" aria-hidden="true"></canvas>
-  <canvas id="sigd" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
   <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><span id="count" class="count"></span></header>
   <div id="stage" class="stage">
@@ -466,11 +465,9 @@ function wallDraw(now){
 /* ===== 背景のサイネージ：選んでいる作品の実際の画面が、ときどき映っては消える ===== */
 /* 画面は2倍の粗さのドットで映す。ブラウン管のように線から開いて、線に縮んで消える */
 const sig=$('#sig'),sx=sig.getContext('2d'),SS=2;
-/* 光る四角と、のびて消える線は、背景と同じ大きさのドットで別の層に描く */
-const sigd=$('#sigd'),sd=sigd.getContext('2d');
 const SHOT={};
 function shot(src){if(!SHOT[src]){const im=new Image();im.decoding='async';im.src=src;SHOT[src]=im}return SHOT[src]}
-function sigSize(){sigd.width=WW;sigd.height=WH;sigd.style.width=WW*WS+'px';sigd.style.height=WH*WS+'px';if(SG.pan&&!SG.pan.out)SG.pan.out=performance.now()}
+function sigSize(){if(SG.pan&&!SG.pan.out)SG.pan.out=performance.now()}
 const SG={w:null,k:0,pan:null,next:0};
 function sigFor(w){
  if(SG.w===w)return;SG.w=w;SG.k=0;const now=performance.now();
@@ -500,60 +497,57 @@ function sigStart(now){
  const w=SG.w;if(!w||!w.shots)return;const im=shot(`shots/${w.id}-${SG.k%w.shots+1}.webp`);
  if(!im.complete||!im.naturalWidth){SG.next=now+400;return}
  const b=sigSpot();if(!b){SG.next=now+1500;return}
- SG.k++;const pw=Math.round(b.w/SS),ph=Math.round(b.h/SS),M=10;
+ /* D：背景のドット1粒が、このキャンバスの何ピクセルか。光る四角・崩れるマス・のびる線はすべてこの粒で描く */
+ SG.k++;const pw=Math.round(b.w/SS),ph=Math.round(b.h/SS),D=Math.max(1,Math.round(WS/SS)),Mx=10,My=D*30;
  const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,pw,ph);
  /* 走査線：1行おきに少し暗く */
  x.fillStyle='rgba(0,0,0,.13)';for(let y=1;y<ph;y+=2)x.fillRect(0,y,pw,1);
- /* 傾けたあとの画面上の位置を計算できるようにする（パネルの中の点 → 背景のドットの位置） */
- const side=(b.x+b.w/2)<innerWidth/2?1:-1,ay=side*26,pp=Math.round(b.h*2.6),L0=Math.round(b.x-M*SS),T0=Math.round(b.y-M*SS),EW=(pw+M*2)*SS,EH=(ph+M*2)*SS,ox=side>0?0:EW,oy=EH/2;
- sig.width=pw+M*2;sig.height=ph+M*2;
- Object.assign(sig.style,{left:L0+'px',top:T0+'px',width:EW+'px',height:EH+'px',transform:`perspective(${pp}px) rotateY(${ay}deg) rotateX(4deg)`,transformOrigin:`${ox}px 50%`});
- const Pm=new DOMMatrix();Pm.m34=-1/pp;
- const MX=new DOMMatrix().translate(L0+ox,T0+oy).multiply(Pm).rotateAxisAngle(0,1,0,ay).rotateAxisAngle(1,0,0,4).translate(-ox,-oy);
- const proj=(u,v)=>{const r=MX.transformPoint(new DOMPoint((u+M)*SS,(v+M)*SS,0,1));return[r.x/r.w/WS,r.y/r.w/WS]};
+ /* 画面ごとに1枚のキャンバスにして、奥へ傾ける（左にあれば右奥へ、右にあれば左奥へ）。
+    演出もすべて同じキャンバスに描くので、画面と四角の位置がずれない */
+ const side=(b.x+b.w/2)<innerWidth/2?1:-1;
+ sig.width=pw+Mx*2;sig.height=ph+My*2;
+ Object.assign(sig.style,{left:Math.round(b.x-Mx*SS)+'px',top:Math.round(b.y-My*SS)+'px',width:(pw+Mx*2)*SS+'px',height:(ph+My*2)*SS+'px',
+  transform:`perspective(${Math.round(b.h*2.6)}px) rotateY(${side*26}deg) rotateX(4deg)`,transformOrigin:`${side>0?0:(pw+Mx*2)*SS}px 50%`});
  /* 画面の色を、マスごとに取り出す */
  let id=null;try{id=x.getImageData(0,0,pw,ph).data}catch{}
- const avg=(x0,y0,s2)=>{if(!id)return SG.w&&curW?curW.acc:'#ffffff';let r=0,g=0,b2=0,n=0;for(let y=y0;y<Math.min(ph,y0+s2);y++)for(let k=x0;k<Math.min(pw,x0+s2);k++){const o=(y*pw+k)*4;r+=id[o];g+=id[o+1];b2+=id[o+2];n++}
+ const avg=(x0,y0,s2)=>{if(!id)return curW?curW.acc:'#ffffff';let r=0,g=0,b2=0,n=0;for(let y=y0;y<Math.min(ph,y0+s2);y++)for(let k=x0;k<Math.min(pw,x0+s2);k++){const o=(y*pw+k)*4;r+=id[o];g+=id[o+1];b2+=id[o+2];n++}
   return'#'+[r,g,b2].map(v=>Math.round(v/Math.max(1,n)).toString(16).padStart(2,'0')).join('')};
- /* 出るとき：マス（背景のドット2粒ほど）が順に光ってから画面になる */
- const C=Math.max(2,Math.round(WS/SS*2)),nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
- for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const p0=proj(k*C,j*C),p1=proj(k*C+C,j*C+C);cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16,kp:Math.random(),dl:Math.random()*3|0,px:Math.round(p0[0]),py:Math.round(p0[1]),pw:Math.max(1,Math.round(p1[0])-Math.round(p0[0])),ph:Math.max(1,Math.round(p1[1])-Math.round(p0[1])),col:avg(k*C,j*C,C)})}
- SG.pan={c,x:M,y:M,w:pw,h:ph,C,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
+ const C=D*2,nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
+ for(let j=0;j<ny;j++)for(let k=0;k<nx;k++)cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16,kp:Math.random(),col:avg(k*C,j*C,C)});
+ SG.pan={c,x:Mx,y:My,w:pw,h:ph,C,D,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
 }
 function sigDraw(now){
  const P2=SG.pan,w=curW;
  if(lib.classList.contains('intro'))return;
  if(!P2){if(SG.w&&SG.w.shots&&now>=SG.next)sigStart(now);return}
- sx.clearRect(0,0,sig.width,sig.height);sd.clearRect(0,0,sigd.width,sigd.height);
- const tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8,OUT=.95;
+ sx.clearRect(0,0,sig.width,sig.height);
+ const tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8,OUT=.8;
  if(!P2.out&&tin>HOLD)P2.out=now;
  const tout=P2.out?(reduce?9:(now-P2.out)/1000):0;
- if(tout>=OUT){SG.pan=null;sx.clearRect(0,0,sig.width,sig.height);sd.clearRect(0,0,sigd.width,sigd.height);SG.next=now+(reduce?2500:1200+Math.random()*900);return}
- sx.imageSmoothingEnabled=false;const X0=P2.x,Y0=P2.y,glow=mix(w.acc,'#ffffff',.2),AL=P2.al/.9;
- const frame=()=>{sx.fillStyle=w.ink;sx.globalAlpha=P2.al;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=1};
+ if(tout>=OUT){SG.pan=null;sx.clearRect(0,0,sig.width,sig.height);SG.next=now+(reduce?2500:1200+Math.random()*900);return}
+ sx.imageSmoothingEnabled=false;const X0=P2.x,Y0=P2.y,C=P2.C,D=P2.D,AL=P2.al;
+ const frame=()=>{sx.fillStyle=w.ink;sx.globalAlpha=AL;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=1};
+ sx.globalAlpha=AL;
  if(!P2.out){
-  if(tin>=IN){frame();sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.globalAlpha=1;
+  if(tin>=IN){sx.globalAlpha=1;frame();sx.globalAlpha=AL;sx.drawImage(P2.c,X0,Y0);
    /* ときどき横にずれるノイズ */
    if(!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
     if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(P2.h-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
-     sx.drawImage(P2.c,0,by,P2.w,bh,X0+off,Y0+by,P2.w,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35;sx.fillRect(X0,Y0+by,P2.w,1);sx.globalAlpha=1}}}}
-  else{const st=Math.floor(tin*15)/15;/* コマ送り（1秒15コマ） */
+     sx.drawImage(P2.c,0,by,P2.w,bh,X0+off,Y0+by,P2.w,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35*AL;sx.fillRect(X0,Y0+by,P2.w,1)}}}}
+  else{const st=Math.floor(tin*15)/15;/* 出るとき：マスが画面の色で白っぽく光ってから画面になる（1秒15コマ） */
    for(const e of P2.cells){const u=(st-e.din)/.2;if(u<0)continue;
-    if(u<.55){sd.fillStyle=u<.3?mix(e.col,'#ffffff',.65):mix(e.col,'#ffffff',.3);sd.globalAlpha=P2.al/.9;sd.fillRect(e.px,e.py,e.pw,e.ph);sd.globalAlpha=1}
-    else{sx.globalAlpha=P2.al;sx.drawImage(P2.c,e.x,e.y,P2.C,P2.C,X0+e.x,Y0+e.y,P2.C,P2.C);sx.globalAlpha=1}}}
+    if(u<.55){sx.fillStyle=mix(e.col,'#ffffff',u<.3?.65:.3);sx.fillRect(X0+e.x,Y0+e.y,C,C)}
+    else sx.drawImage(P2.c,e.x,e.y,C,C,X0+e.x,Y0+e.y,C,C)}}
  }else{
-  /* 消えるとき：画面がそのままマス目に崩れ、大半のマスは一気に消える。
-     残った一部のマス（画面の色のまま）が、ドットのコマ送りで細く縦にのびて消える */
-  const k=Math.floor(tout*14),al=P2.al/.9;sd.globalAlpha=al;
-  for(const e of P2.cells){
-   if(k<3){if(k===1&&e.kp<.6||k===2&&e.kp<.93)continue;sd.fillStyle=e.col;sd.fillRect(e.px,e.py,e.pw,e.ph);continue}
-   if(e.kp<.96)continue;const q=k-3-e.dl;
-   if(q<0){sd.fillStyle=e.col;sd.fillRect(e.px,e.py,e.pw,e.ph);continue}
-   if(q>=7)continue;const s2=Math.max(e.pw,e.ph),w2=q<1?Math.max(1,s2-1):1,h2=s2+2+q*3,dash=q>=5,up=e.kp>.98;
-   const x0=e.px+((e.pw-w2)>>1),y0=up?e.py+e.ph-h2:e.py+((e.ph-h2)>>1);
-   for(let yy=0;yy<h2;yy++){if(dash&&(yy+q)%2)continue;sd.fillStyle=(yy===0||yy===h2-1)?mix(e.col,'#ffffff',.5):e.col;sd.fillRect(x0,y0+yy,w2,1)}
+  /* 消えるとき：画面がその場でマス目に崩れ、大半のマスは2コマで消える。
+     残る一部のマスは、まわりが消えはじめるコマから途切れずに、細く縦にのびて消える */
+  const k=Math.floor(tout*14);
+  for(const e of P2.cells){const ex=X0+e.x,ey=Y0+e.y;
+   if(e.kp<.96){if(k===0||k===1&&e.kp>.5){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C)}continue}
+   const q=k-1;if(q<0){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C);continue}
+   if(q>=8)continue;const n=2+1+q*3,up=e.kp>.98,ww=q<1?C:D,x0=ex+((C-ww)>>1),y0=up?ey+C-n*D:ey+C/2-Math.round(n/2)*D;
+   for(let r=0;r<n;r++){if(q>=6&&(r+q)%2)continue;sx.fillStyle=(r===0||r===n-1)?mix(e.col,'#ffffff',.5):e.col;sx.fillRect(x0,y0+r*D,ww,D)}
   }
-  sd.globalAlpha=1;
  }
  /* 四隅のかぎ（出はじめと消えぎわは薄く） */
  const fa=P2.out?cl(1-tout/.3,0,1):cl(tin/.3,0,1),L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
