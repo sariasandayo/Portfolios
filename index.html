@@ -467,7 +467,7 @@ function wallDraw(now){
 const sig=$('#sig'),sx=sig.getContext('2d'),SS=2;let SW=0,SHh=0;
 const SHOT={};
 function shot(src){if(!SHOT[src]){const im=new Image();im.decoding='async';im.src=src;SHOT[src]=im}return SHOT[src]}
-function sigSize(){SW=Math.ceil(innerWidth/SS);SHh=Math.ceil(innerHeight/SS);sig.width=SW;sig.height=SHh;sig.style.width=SW*SS+'px';sig.style.height=SHh*SS+'px';if(SG.pan)SG.pan.out=SG.pan.out||performance.now()}
+function sigSize(){if(SG.pan&&!SG.pan.out)SG.pan.out=performance.now()}
 const SG={w:null,k:0,pan:null,next:0};
 function sigFor(w){
  if(SG.w===w)return;SG.w=w;SG.k=0;const now=performance.now();
@@ -497,43 +497,54 @@ function sigStart(now){
  const w=SG.w;if(!w||!w.shots)return;const im=shot(`shots/${w.id}-${SG.k%w.shots+1}.webp`);
  if(!im.complete||!im.naturalWidth){SG.next=now+400;return}
  const b=sigSpot();if(!b){SG.next=now+1500;return}
- SG.k++;const pw=Math.round(b.w/SS),ph=Math.round(b.h/SS);
+ SG.k++;const pw=Math.round(b.w/SS),ph=Math.round(b.h/SS),M=10;
  const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,pw,ph);
  /* 走査線：1行おきに少し暗く */
  x.fillStyle='rgba(0,0,0,.13)';for(let y=1;y<ph;y+=2)x.fillRect(0,y,pw,1);
- /* 光る四角のマス目：マスごとに出る順番と消える順番を決めておく */
+ /* 出るとき：光る四角のマスが順に点いて画面になる */
  const C=pw>110?5:4,nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
- for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const r1=Math.random(),r2=Math.random();cells.push({x:k*C,y:j*C,din:r1*.42+j/ny*.16,dout:r2*.4+(1-j/ny)*.12,dr:(Math.random()-.5)*3})}
- SG.pan={c,x:Math.round(b.x/SS),y:Math.round(b.y/SS),w:pw,h:ph,C,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
+ for(let j=0;j<ny;j++)for(let k=0;k<nx;k++)cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16});
+ /* 消えるとき：画面は一気に消え、いくつかの四角だけが残って縦にのびて消える */
+ const rem=[];for(let n=0;n<12+(Math.random()*7|0);n++){const s2=C*(2+(Math.random()*2|0));rem.push({x:Math.floor(Math.random()*(pw-s2)/C)*C,y:Math.floor(Math.random()*(ph-s2)/C)*C,s:s2,d:Math.random()*.16,up:Math.random()<.5})}
+ /* 画面ごとに1枚のキャンバスにして、奥へ傾ける（左にあれば右奥へ、右にあれば左奥へ） */
+ sig.width=pw+M*2;sig.height=ph+M*2;
+ const side=(b.x+b.w/2)<innerWidth/2?1:-1;
+ Object.assign(sig.style,{left:Math.round(b.x-M*SS)+'px',top:Math.round(b.y-M*SS)+'px',width:(pw+M*2)*SS+'px',height:(ph+M*2)*SS+'px',
+  transform:`perspective(${Math.round(b.h*2.6)}px) rotateY(${side*26}deg) rotateX(4deg)`,transformOrigin:side>0?'0 50%':'100% 50%'});
+ SG.pan={c,x:M,y:M,w:pw,h:ph,C,cells,rem,t0:now,out:0,gl:0,al:b.dim?.38:.9};
 }
 function sigDraw(now){
- sx.clearRect(0,0,SW,SHh);
- if(lib.classList.contains('intro'))return;
  const P2=SG.pan,w=curW;
+ if(lib.classList.contains('intro'))return;
  if(!P2){if(SG.w&&SG.w.shots&&now>=SG.next)sigStart(now);return}
- const tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8,OUT=.85;
+ sx.clearRect(0,0,sig.width,sig.height);
+ const tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8,OUT=.75;
  if(!P2.out&&tin>HOLD)P2.out=now;
  const tout=P2.out?(reduce?9:(now-P2.out)/1000):0;
- if(tout>=OUT){SG.pan=null;SG.next=now+(reduce?2500:1200+Math.random()*900);return}
- sx.imageSmoothingEnabled=false;const X0=P2.x,Y0=P2.y,C=P2.C,glow=mix(w.acc,'#ffffff',.2);
- const full=!P2.out&&tin>=IN;
- /* 枠と四隅のかぎ（出はじめと消えぎわは薄く） */
- const fa=P2.out?cl(1-tout/.5,0,1):cl(tin/.3,0,1);
- if(full){sx.fillStyle=w.ink;sx.globalAlpha=P2.al;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.globalAlpha=1}
- else for(const e of P2.cells){
-  /* 出るとき：マスが白く光ってから画面になる。消えるとき：マスが光って、少し浮きながら小さく消える */
-  let u,cw2=C,ox=0,oy=0,a=1,lit=0,img=0;
-  if(!P2.out){u=(tin-e.din)/.2;if(u<0)continue;if(u<.55){lit=1;cw2=Math.max(1,Math.round(C*(.45+u)));a=.5+u}else{img=1;lit=cl(1-(u-.55)/.45,0,1)*.8}}
-  else{u=(tout-e.dout)/.3;if(u<0){img=1}else if(u<1){lit=1;cw2=Math.max(1,Math.round(C*(1-u*.7)));oy=-Math.round(u*u*6);ox=Math.round(e.dr*u);a=1-u*u}else continue}
-  const ex=X0+e.x,ey=Y0+e.y;
-  if(img){sx.globalAlpha=P2.al;sx.drawImage(P2.c,e.x,e.y,C,C,ex,ey,C,C);if(lit>0){sx.globalAlpha=lit*P2.al/.9;sx.fillStyle=glow;sx.fillRect(ex,ey,C,C)}sx.globalAlpha=1}
-  else if(lit){const d=(C-cw2)>>1;sx.globalAlpha=a*P2.al/.9;sx.fillStyle=(e.x+e.y)%(C*3)?glow:'#ffffff';sx.fillRect(ex+d+ox,ey+d+oy,cw2,cw2);sx.globalAlpha=1}
+ if(tout>=OUT){SG.pan=null;sx.clearRect(0,0,sig.width,sig.height);SG.next=now+(reduce?2500:1200+Math.random()*900);return}
+ sx.imageSmoothingEnabled=false;const X0=P2.x,Y0=P2.y,C=P2.C,glow=mix(w.acc,'#ffffff',.2),AL=P2.al/.9;
+ const frame=()=>{sx.fillStyle=w.ink;sx.globalAlpha=P2.al;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=1};
+ if(!P2.out){
+  if(tin>=IN){frame();sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.globalAlpha=1;
+   /* ときどき横にずれるノイズ */
+   if(!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
+    if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(P2.h-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
+     sx.drawImage(P2.c,0,by,P2.w,bh,X0+off,Y0+by,P2.w,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35;sx.fillRect(X0,Y0+by,P2.w,1);sx.globalAlpha=1}}}}
+  else for(const e of P2.cells){
+   const u=(tin-e.din)/.2;if(u<0)continue;const ex=X0+e.x,ey=Y0+e.y;
+   if(u<.55){const cw2=Math.max(1,Math.round(C*(.45+u))),d=(C-cw2)>>1;sx.globalAlpha=(.5+u)*AL;sx.fillStyle=(e.x+e.y)%(C*3)?glow:'#ffffff';sx.fillRect(ex+d,ey+d,cw2,cw2)}
+   else{sx.globalAlpha=P2.al;sx.drawImage(P2.c,e.x,e.y,C,C,ex,ey,C,C);sx.globalAlpha=cl(1-(u-.55)/.45,0,1)*.8*AL;sx.fillStyle=glow;sx.fillRect(ex,ey,C,C)}
+   sx.globalAlpha=1}
+ }else{
+  /* 一瞬白く光って画面が消える */
+  if(tout<.07){frame();sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.fillStyle=glow;sx.globalAlpha=tout/.07*.9*AL;sx.fillRect(X0,Y0,P2.w,P2.h);sx.globalAlpha=1}
+  /* 残った四角が細く縦長にのびて消える */
+  for(const r of P2.rem){const u=(tout-.05-r.d)/.5;if(u<0||u>=1)continue;
+   const cw2=Math.max(1,Math.round(r.s*(1-u*.85))),chh=Math.round(r.s*(1+u*u*9)),cx2=X0+r.x+r.s/2,cy2=r.up?Y0+r.y+r.s-chh:Y0+r.y+r.s/2-chh/2;
+   sx.globalAlpha=(1-u*u)*AL;sx.fillStyle=r.s>C*2?w.acc:mix(w.acc,w.ink,.35);sx.fillRect(Math.round(cx2-cw2/2),Math.round(cy2),cw2,chh);sx.globalAlpha=1}
  }
- /* ときどき横にずれるノイズ */
- if(full&&!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
-  if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(P2.h-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
-   sx.drawImage(P2.c,0,by,P2.w,bh,X0+off,Y0+by,P2.w,bh);sx.fillStyle=w.acc;sx.globalAlpha=.35;sx.fillRect(X0,Y0+by,P2.w,1);sx.globalAlpha=1}}}
- const L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
+ /* 四隅のかぎ（出はじめと消えぎわは薄く） */
+ const fa=P2.out?cl(1-tout/.3,0,1):cl(tin/.3,0,1),L=Math.min(8,P2.w>>2),o=3;sx.fillStyle=w.acc;sx.globalAlpha=fa;
  for(const[ax,ay,dx,dy]of[[X0-o,Y0-o,1,1],[X0+P2.w+o-1,Y0-o,-1,1],[X0-o,Y0+P2.h+o-1,1,-1],[X0+P2.w+o-1,Y0+P2.h+o-1,-1,-1]]){
   sx.fillRect(dx>0?ax:ax-L+1,ay,L,1);sx.fillRect(ax,dy>0?ay:ay-L+1,1,L)}
  sx.globalAlpha=1;
