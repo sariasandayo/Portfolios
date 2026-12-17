@@ -626,7 +626,10 @@ function loadLogo(){
 }
 let IS=null;
 function introDraw(now){
- if(!IS)return;if(!IS.t0)IS.t0=now;const t=(now-IS.t0)/1000,w=curW;X=g;g.imageSmoothingEnabled=false;
+ if(!IS)return;
+ /* 時間は1コマ最大1/30秒ずつ進める：読み込み直後に処理が重くても、落下の途中から始まらない。最初の数コマは待つ */
+ if(!IS.last){IS.last=now;IS.t=0;IS.warm=0}const step=Math.min(1/30,(now-IS.last)/1000);IS.last=now;if(IS.warm<6){IS.warm++;return}IS.t+=step;
+ const t=IS.t,w=curW;X=g;g.imageSmoothingEnabled=false;
  const r=dial.getBoundingClientRect(),cx=(r.left+r.width/2)/P,cy=(r.top+r.height*.62)/P;
  const mk=LOGO.mark||IS.stub,ms=Math.max(1,Math.round(Math.min(W,H)*.4/mk.width)),mw=mk.width*ms;
  if(!IS.split){
