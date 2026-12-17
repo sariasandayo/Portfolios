@@ -77,33 +77,6 @@ img#mini{height:42px;image-rendering:pixelated}
 .dial::before{display:none}
 .tile{background:none;box-shadow:none;--inset:2px}
 .tile::before{content:'';position:absolute;inset:0;background:var(--chip) center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 90%}
-/* 選んだ作品のアイコンの動き（fx の名前ごと。選んだ瞬間に1回、その後はときどき繰り返す） */
-.tile[aria-selected=true]::before{animation:ia-def 3.6s steps(3) infinite}
-.tile[aria-selected=true][data-fx=board]::before{animation-name:ia-board}
-.tile[aria-selected=true][data-fx=fry]::before{animation-name:ia-fry;animation-timing-function:steps(1)}
-.tile[aria-selected=true][data-fx=pudding]::before{animation-name:ia-pudding}
-.tile[aria-selected=true][data-fx=cloche]::before{animation-name:ia-cloche}
-.tile[aria-selected=true][data-fx=chart]::before{animation-name:ia-chart;animation-timing-function:steps(2)}
-.tile[aria-selected=true][data-fx=page]::before{animation-name:ia-page}
-.tile[aria-selected=true][data-fx=hp]::before{animation-name:ia-hp;animation-timing-function:steps(1)}
-.tile[aria-selected=true][data-fx=soon]::before{animation-name:ia-soon;transform-origin:50% 50%}
-@keyframes ia-def{0%,24%,100%{transform:none}6%{transform:translateY(-14%) scale(.94,1.08)}14%{transform:scale(1.1,.9)}19%{transform:translateY(-5%)}}
-/* 盤：駒のように桂馬跳びして戻り、コトッと置かれる */
-@keyframes ia-board{0%,30%,100%{transform:none}5%{transform:translate(0,-22%)}10%{transform:translate(22%,-34%)}15%{transform:translate(22%,-10%) scale(1.08,.92)}20%{transform:translate(0,-16%)}25%{transform:scale(1.14,.86)}}
-/* からあげ：油の中でジュワッと小刻みに震える */
-@keyframes ia-fry{0%,26%,100%{transform:none}2%{transform:translate(-3%,-2%) rotate(-3deg)}4%{transform:translate(3%,0) rotate(2deg)}6%{transform:translate(-2%,-3%) rotate(3deg)}8%{transform:translate(2%,-1%) rotate(-2deg)}10%{transform:translate(-3%,0) rotate(2deg)}12%{transform:translate(3%,-3%) rotate(-3deg)}14%{transform:translate(-1%,-1%) rotate(1deg)}16%{transform:translate(2%,-2%) rotate(-2deg)}18%{transform:translate(-2%,0) rotate(2deg)}20%{transform:translate(1%,-1%)}22%{transform:translateY(-8%)}24%{transform:none}}
-/* プリン：ぷるんと伸び縮みして揺れが残る */
-@keyframes ia-pudding{0%,30%,100%{transform:none}4%{transform:scale(1.22,.8)}9%{transform:scale(.86,1.18)}14%{transform:scale(1.14,.88) skewX(-6deg)}19%{transform:scale(.94,1.08) skewX(5deg)}24%{transform:scale(1.05,.96) skewX(-2deg)}}
-/* クロッシュ：ふたを持ち上げるように浮いて傾き、すっと戻る */
-@keyframes ia-cloche{0%,28%,100%{transform:none}6%{transform:translateY(-20%) rotate(-8deg)}12%{transform:translateY(-24%) rotate(6deg)}18%{transform:translateY(-20%) rotate(-3deg)}23%{transform:translateY(2%) scale(1.08,.92)}}
-/* BLACK SWAN：値動きのように上下し、最後に急落して戻る */
-@keyframes ia-chart{0%,30%,100%{transform:none}4%{transform:translateY(-8%)}8%{transform:translateY(-3%)}12%{transform:translateY(-14%)}16%{transform:translateY(-9%)}19%{transform:translateY(-18%)}22%{transform:translateY(16%) rotate(9deg)}26%{transform:translateY(4%) rotate(-3deg)}}
-/* あの服：雑誌のページのように横にくるりと裏返る */
-@keyframes ia-page{0%,28%,100%{transform:none}4%{transform:scaleX(.55) skewY(-6deg)}8%{transform:scaleX(.08) skewY(-10deg)}12%{transform:scaleX(-.6) skewY(6deg)}16%{transform:scaleX(-.08)}20%{transform:scaleX(.6) skewY(-4deg)}24%{transform:translateY(-6%)}}
-/* だめけー：ダメージを受けたように揺れて点滅する */
-@keyframes ia-hp{0%,24%,100%{transform:none;opacity:1}3%{transform:translateX(-12%);opacity:.25}6%{transform:translateX(10%);opacity:1}9%{transform:translateX(-7%);opacity:.25}12%{transform:translateX(5%);opacity:1}15%{transform:translateX(-3%);opacity:.4}18%{transform:none;opacity:1}21%{transform:translateY(-8%)}}
-/* 制作中：くるっと回って首をかしげる */
-@keyframes ia-soon{0%,30%,100%{transform:none}6%{transform:translateY(-12%) rotate(-90deg)}12%{transform:translateY(-16%) rotate(-200deg)}18%{transform:translateY(-6%) rotate(-360deg)}24%{transform:rotate(-12deg)}}
 .tile canvas{display:none}
 .tile:focus-visible{outline:none}
 
@@ -242,6 +215,63 @@ SP.sns_nico={o:'#ffffff',p:{k:'#252525',w:'#ffffff'},g:['...k....k...','....k..k
 SP.arrow={o:'#1a0f22',p:{a:'#f6b042',A:'#ffffff'},g:['.aAaaa.','.aAaaa.','aaaaaaa','.aaaaa.','..aaa..','...a...']};
 SP.mail={p:{w:'#fff6e6',l:'#2c5592',r:'#d8433a'},g:['wwwwwwwwwwww','wlwwwwwwwwlw','wwlwwwwwwlww','wwwlwwwwlwww','wwwwlwwlwwww','wwwwwllwwwww','wwwwwwwwwwww','wwwwwwwwwwrr','wwwwwwwwwwrr','wwwwwwwwwwww']};
 
+/* ===== アイコンのモチーフの動き：基本の絵からコマを作る（選んでいる作品だけ、チップの中で絵が動く） ===== */
+const gA=g=>g.map(r=>[...r]),gJ=a=>a.map(r=>r.join(''));
+function gMv(g,x0,y0,x1,y1,dx,dy){const a=gA(g),src=gA(g),h=a.length,w=a[0].length;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)a[y][x]='.';
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=src[y][x],ny=y+dy,nx=x+dx;if(c!=='.'&&ny>=0&&ny<h&&nx>=0&&nx<w)a[ny][nx]=c}return gJ(a)}
+function gSet(g,list){const a=gA(g);for(const[x,y,c]of list)if(a[y]&&a[y][x]!==undefined)a[y][x]=c;return gJ(a)}
+const gPad=(g,n)=>Array(n).fill('.'.repeat(g[0].length)).concat(g);
+function mkF(key,name,g,oy,extraP){SP[key+'#'+name]={o:SP[key].o,p:{...SP[key].p,...(extraP||{})},g,oy}}
+const IA={};
+(()=>{
+ /* 万盤遊戯：黒と白の石が交互に跳ねて、盤にパチッと置かれる */
+ let B=gPad(SP.banban.g,2);
+ mkF('banban','0',B,2);
+ mkF('banban','b1',gMv(B,0,3,5,6,0,-1),2);mkF('banban','b2',gMv(B,0,3,5,6,0,-2),2);
+ mkF('banban','w1',gMv(B,6,3,11,6,0,-1),2);mkF('banban','w2',gMv(B,6,3,11,6,0,-2),2);
+ mkF('banban','hit',gSet(B,[[0,7,'y'],[5,7,'y'],[6,7,'y'],[11,7,'y']]),2,{y:'#fff3a0'});
+ IA.banban=[['0',700],['b1',70],['b2',140],['b1',70],['hit',90],['0',300],['w1',70],['w2',140],['w1',70],['hit',90],['0',500]];
+ /* からあげ：油がはねて、金メダルがゆれる */
+ B=gPad(SP.karaage.g,1);
+ const sp=[[[11,2,'s'],[9,1,'s'],[1,8,'s']],[[11,4,'s'],[10,0,'s'],[0,10,'s'],[11,10,'s']],[[10,2,'s'],[2,7,'s']],[]];
+ const hl=[[],[[5,6,'g'],[6,7,'y']],[[4,7,'y'],[8,9,'y']],[[5,6,'g'],[9,8,'y']]];
+ [0,1,2,3].forEach(i=>{let g=B;if(i===1)g=gMv(g,0,0,5,3,-1,0);if(i===3)g=gMv(g,0,0,5,3,1,0);mkF('karaage',''+i,gSet(g,sp[i].concat(hl[i])),1,{s:'#ffe9a8'})});
+ IA.karaage=[['0',130],['1',130],['2',130],['3',130],['2',130],['1',130]];
+ /* プリン：ぷるんと縮んで伸び、左右にゆれが残る */
+ B=gPad(SP.purin.g,1);
+ mkF('purin','0',B,1);mkF('purin','sq',gMv(B,0,1,11,7,0,1),1);{const st=gMv(B,0,1,11,7,0,-1);st[7]=B[7];mkF('purin','st',st,1)}
+ mkF('purin','L',gMv(B,0,1,11,4,-1,0),1);mkF('purin','R',gMv(B,0,1,11,4,1,0),1);
+ IA.purin=[['0',1100],['sq',110],['st',110],['sq',90],['L',100],['R',100],['L',110],['R',120],['0',300]];
+ /* グランメゾン：ふたが持ち上がって、きらっと料理が見える */
+ B=gPad(SP.cloche.g,3);
+ const dish=[[3,10,'f'],[4,10,'f'],[5,10,'F'],[6,10,'f'],[7,10,'f'],[8,10,'f'],[4,9,'f'],[5,9,'f'],[6,9,'F'],[7,9,'f'],[5,8,'F']];
+ mkF('cloche','0',B,3);
+ mkF('cloche','1',gMv(B,0,3,11,10,0,-1),3);
+ mkF('cloche','2',gSet(gMv(B,0,3,11,10,0,-2),dish.filter(d=>d[1]>=10)),3,{f:'#e8743b',F:'#7ab648'});
+ mkF('cloche','3',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[1,8,'*'],[10,7,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#ffffff'});
+ mkF('cloche','4',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[2,7,'*'],[9,9,'*'],[10,6,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#fff3a0'});
+ IA.cloche=[['0',1300],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
+ /* BLACK SWAN：波にゆられて浮き沈みし、ときどき首をのばす */
+ B=gPad(SP.swan.g,1);const wv=g=>gMv(g,0,11,11,11,1,0);
+ mkF('swan','a',B,1);mkF('swan','b',wv(gMv(B,0,1,11,10,0,-1)),1);
+ mkF('swan','c',wv(gMv(gMv(B,0,1,11,10,0,-1),0,1,4,4,-1,-1)),1);
+ IA.swan=[['a',320],['b',320],['a',320],['b',320],['a',320],['c',420],['b',320]];
+ /* あの服：ハンガーにかかって、すそが左右にゆれる */
+ B=SP.shirt.g;
+ mkF('shirt','0',B,0);mkF('shirt','R',gMv(gMv(B,0,6,11,9,1,0),0,4,11,5,0,0),0);mkF('shirt','L',gMv(B,0,6,11,9,-1,0),0);
+ mkF('shirt','R2',gSet(gMv(B,0,6,11,9,1,0),[[6,5,'t'],[7,5,'x']]),0);mkF('shirt','L2',gSet(gMv(B,0,6,11,9,-1,0),[[6,5,'t'],[5,5,'x']]),0);
+ IA.shirt=[['0',260],['R',220],['R2',260],['R',220],['0',260],['L',220],['L2',260],['L',220]];
+ /* だめけー：HPが削れて数字が点滅し、また満タンに戻る */
+ B=SP.hp.g;const lv=n=>{const c=n>4?'G':n>2?'y':'r';const L=[];for(let x=2;x<=8;x++)for(const y of[2,3])L.push([x,y,x-2<n?c:'d']);return L};
+ const off=[];for(let y=7;y<=11;y++)for(let x=0;x<12;x++)if(B[y][x]==='r')off.push([x,y,'.']);
+ [7,5,3,1].forEach(n=>{mkF('hp','l'+n,gSet(B,lv(n)),0);mkF('hp','o'+n,gSet(B,lv(n).concat(off)),0)});
+ IA.hp=[['l7',900],['o5',80],['l5',160],['o3',80],['l3',160],['o1',80],['l1',120],['o1',80],['l1',500],['l3',110],['l5',110],['l7',300]];
+ /* 制作中：「？」の点がはずんで、首をかしげる */
+ B=SP.soon.g;
+ mkF('soon','0',B,0);mkF('soon','d',gMv(B,0,9,11,10,0,-1),0);mkF('soon','L',gMv(B,0,0,11,3,-1,0),0);mkF('soon','R',gMv(B,0,0,11,3,1,0),0);
+ IA.soon=[['0',700],['d',110],['0',110],['d',110],['0',200],['L',200],['R',200],['0',600]];
+})();
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
  const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]];
@@ -361,7 +391,7 @@ function chip(col,icon){
   if(!inR(X2,y,1.2))f='#4a2d5e';else if(!inR(X2,y,2.6))f=(X2+y<S-2)?shade(col,.35):shade(col,-.18);else f=col;
   x.fillStyle=f;x.fillRect(X2,y,1,1)}
  x.fillStyle='rgba(255,255,255,.9)';x.fillRect(4,3,4,1);x.fillRect(3,4,1,3);
- const ic=spr(icon);x.drawImage(ic,(S-ic.width)>>1,(S-ic.height)>>1);
+ const ic=spr(icon),bk=icon.split('#')[0],bh=SP[bk]?SP[bk].g.length+2:ic.height,oy=(SP[icon]&&SP[icon].oy)||0;x.drawImage(ic,(S-ic.width)>>1,((S-bh)>>1)-oy);
  return c.toDataURL();
 }
 function deckDraw(){const cv=$('#deck');cv.width=150;cv.height=144}
@@ -459,7 +489,7 @@ async function go(i,how){
  if(reduce||ci<0){paint(i);return}
  const w=ALL[i];
  await wait(260);if(want!==i)return;
- await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?950:600);
+ await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1300:600);
  if(want!==ci)go(want);
 }
 /* 回す：押す・ドラッグ・ホイール */
@@ -603,6 +633,16 @@ function sigDraw(now){
  sx.globalAlpha=1;
 }
 
+/* 選んでいる作品のアイコンの中の絵を、コマ送りで動かす */
+const MC={};let mT=null,mK='',mT0=0;
+function motif(now){
+ const t=ci>=0?tiles[ci]:null;
+ if(t!==mT){if(mT){const w0=ALL[tiles.indexOf(mT)];mT.style.setProperty('--chip',`url(${chip(pop(w0).chip,w0.icon)})`)}mT=t;mK='';mT0=now}
+ if(!t||reduce)return;const w=ALL[ci],sq=IA[w.icon];if(!sq)return;
+ const tot=sq.reduce((a,b)=>a+b[1],0);let e=(now-mT0)%tot,k=sq[0][0];for(const[f,d]of sq){if(e<d){k=f;break}e-=d}
+ if(k===mK)return;mK=k;const key=w.icon+'#'+k,col=pop(w).chip,id=col+key;
+ t.style.setProperty('--chip',`url(${MC[id]||(MC[id]=chip(col,key))})`);
+}
 /* ===== 描画ループ ===== */
 let cur=null;
 function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
@@ -617,9 +657,9 @@ function pastel(){
 }
 function loop(now){
  if(ipA){ip=cl((now-ipA.t0)/ipA.d,0,1);place();if(ip>=1)ipA=null}
- springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);
+ springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);motif(now);
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
- if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(cur.lib)pastel();if(t>=1){const r=cur.res;cur=null;r()}}
+ if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(t>=1){const r=cur.res;cur=null;r()}}
  introDraw(now);
  requestAnimationFrame(loop);
 }
