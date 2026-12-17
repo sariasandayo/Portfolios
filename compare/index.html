@@ -647,6 +647,21 @@ function introDraw(now){
   if(e<.5){const R=e*90;X.globalAlpha=1-e*2;for(let k=0;k<70;k++){const a=k/70*6.283;rect(w.acc,cx+Math.cos(a)*R*1.25,cy+Math.sin(a)*R*.55,2,2)}X.globalAlpha=1}}
 }
 function gatherIn(whirl){ip=0;ipA={t0:performance.now(),d:1100};if(whirl){const T=-ci*STEP;setRot(T-whirl);rotT=T;rotV=0;spring=true;lastS=performance.now()}}
+/* 見えていない・小さい枠の中（アプリの下見など）では始めない。見える大きさになってから落とす */
+function startIntro(){
+ lib.classList.add('intro');ip=0;place();
+ const ok=()=>document.visibilityState==='visible'&&innerHeight>=360&&innerWidth>=300;
+ if(ok()){intro();watchEarly();return}
+ const chk=()=>{if(!ok())return;removeEventListener('resize',chk);document.removeEventListener('visibilitychange',chk);intro();watchEarly()};
+ addEventListener('resize',chk);document.addEventListener('visibilitychange',chk);
+}
+/* 始まってすぐに画面の大きさが大きく変わったら（下見の枠から全画面に開いたときなど）、1回だけ最初からやり直す */
+function watchEarly(){
+ const h0=innerHeight,w0=innerWidth,t0=performance.now();
+ const f=()=>{if(performance.now()-t0>5000){removeEventListener('resize',f);return}
+  if(Math.abs(innerHeight-h0)/h0>.25||Math.abs(innerWidth-w0)/w0>.25){removeEventListener('resize',f);try{if(sessionStorage.getItem('introRe'))return;sessionStorage.setItem('introRe','1')}catch{return}location.reload()}};
+ addEventListener('resize',f);setTimeout(()=>{try{sessionStorage.removeItem('introRe')}catch{}},8000);
+}
 async function intro(){
  if(reduce)return;lib.classList.add('intro');ip=0;place();
  let skipped=false,res;const skip=new Promise(r=>res=r);const W8=ms=>Promise.race([wait(ms),skip]);
@@ -682,7 +697,7 @@ async function boot(data){
  requestAnimationFrame(loop);
  const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
  bootOn=false;show('lib');setRot(-hi*STEP);paint(hi);
- if(LOOK==='palette'&&!(data&&data.v==='lib'))intro();
+ if(LOOK==='palette'&&!(data&&data.v==='lib'))startIntro();
 }
 window.claude?.hot?.snapshot?.(()=>({v:view}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
