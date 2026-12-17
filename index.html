@@ -116,7 +116,7 @@ img#mini{height:42px;image-rendering:pixelated}
 .snsbar{gap:4px}
 .snsbar a{display:grid;justify-items:center;gap:3px;width:62px;color:var(--wink);text-decoration:none;font-size:11px;line-height:1;letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
 .snsbar img{width:40px;height:40px;image-rendering:pixelated;display:block}
-.snsbar a:hover img,.snsbar a:focus-visible img{transform:translateY(-3px)}
+@media(hover:hover){.snsbar a:hover img{transform:translateY(-3px)}}.snsbar a:focus-visible img{transform:translateY(-3px)}
 .snsbar a:focus-visible{outline:none}
 .snsbar a.hop img{animation:hop .36s steps(6)}
 @keyframes hop{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(2px) scale(1.12,.88)}55%{transform:translateY(-9px) scale(.94,1.08)}80%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
@@ -366,9 +366,11 @@ const ALL=WORKS.concat(EXTRA);
 const SNSI={X:'sns_x',note:'sns_note',GitHub:'sns_gh',YouTube:'sns_yt',niconico:'sns_nico'};
 $('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener"><img alt="" data-i="${SNSI[s.n]}"><span>${s.n}</span></a>`).join('');
 const SNSC={};function snsPaint(col){$('#snsbar').querySelectorAll('img').forEach(im=>{const k=col+im.dataset.i;im.src=SNSC[k]||(SNSC[k]=chip(col,im.dataset.i))})}
-function snsHop(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
+function snsHop(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');clearTimeout(a._h);a._h=setTimeout(()=>a.classList.remove('hop'),500)}
+addEventListener('pageshow',()=>document.querySelectorAll('#snsbar a').forEach(a=>{a.classList.remove('hop');a.blur()}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.querySelectorAll('#snsbar a').forEach(a=>a.blur())});
 $('#snsbar').addEventListener('animationend',e=>{const a=e.target.closest('a');a&&a.classList.remove('hop')});
-$('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||reduce)return;snsHop(a)});
+$('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;setTimeout(()=>a.blur(),400);if(!reduce)snsHop(a)});
 if(!reduce)setInterval(()=>{if(document.hidden||$('#lib').classList.contains('intro'))return;$('#snsbar').querySelectorAll('a').forEach((a,i)=>setTimeout(()=>snsHop(a),i*110))},5200);
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
