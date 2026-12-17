@@ -630,10 +630,13 @@ function introDraw(now){
  const r=dial.getBoundingClientRect(),cx=(r.left+r.width/2)/P,cy=(r.top+r.height*.62)/P;
  const mk=LOGO.mark||IS.stub,ms=Math.max(1,Math.round(Math.min(W,H)*.4/mk.width)),mw=mk.width*ms;
  if(!IS.split){
-  const T=1.25,u=Math.min(t,T),fall=u<.45?(u/.45)**2:u<.8?1-Math.sin((u-.45)/.35*Math.PI)*.18:1-Math.sin(cl((u-.8)/.25,0,1)*Math.PI)*.05;
-  const y=-mw+(cy+mw)*fall,land=Math.abs(fall-1)<.02&&u>.42,sx=land?1.25:1,sy=land?.8:1;
-  X.globalAlpha=.25;disc(cx,cy+mw*.5,mw*.4*Math.max(.2,fall),w.ink);X.globalAlpha=1;
-  X.drawImage(mk,Math.round(cx-mw*sx/2),Math.round(y-mw*sy/2+mw*(1-sy)/2),Math.round(mw*sx),Math.round(mw*sy));
+  /* 重力で落ちて、跳ね返るたびに勢いが落ちる。空中では縦にのび、着地の瞬間は下を支点につぶれる */
+  const h0=cy+mw,t1=.5,G=2*h0/(t1*t1),v1=G*t1,E=.42;let h=0,v=0,sq=0,tt=t;
+  if(tt<t1){h=h0-G*tt*tt/2;v=G*tt}else{tt-=t1;let vb=v1*E,since=tt;sq=Math.max(0,1-tt/.09);
+   for(let n=0;n<3;n++){const d=2*vb/G;if(since<d){h=vb*since-G*since*since/2;v=-(vb-G*since);break}since-=d;sq=Math.max(0,1-since/.09)*E**(n+1);vb*=E;h=0;v=0}}
+  const st=1+.18*Math.min(1,Math.abs(v)/v1)*(h>0?1:0),sy=st*(1-.32*sq),sx=1/sy,ground=cy+mw/2,bot=ground-h;
+  {const rr=Math.round(mw*.45*Math.max(.3,1-h/h0*.7));X.globalAlpha=.22*Math.max(.25,1-h/h0);X.fillStyle=w.ink;for(let yy=-2;yy<=2;yy++){const ww=Math.round(rr*Math.sqrt(1-(yy/2.6)**2));X.fillRect(Math.round(cx-ww),Math.round(ground+yy),ww*2,1)}X.globalAlpha=1}
+  X.drawImage(mk,Math.round(cx-mw*sx/2),Math.round(bot-mw*sy),Math.round(mw*sx),Math.round(mw*sy));
  }else{const e=(now-IS.split)/1000;
   if(e<.18){const k=1+e*3;X.globalAlpha=1-e/.18;X.drawImage(mk,Math.round(cx-mw*k/2),Math.round(cy-mw*k/2),Math.round(mw*k),Math.round(mw*k));X.globalAlpha=1}
   if(e<.5){const R=e*90;X.globalAlpha=1-e*2;for(let k=0;k<70;k++){const a=k/70*6.283;rect(w.acc,cx+Math.cos(a)*R*1.25,cy+Math.sin(a)*R*.55,2,2)}X.globalAlpha=1}}
@@ -644,7 +647,7 @@ async function intro(){
  let skipped=false,res;const skip=new Promise(r=>res=r);const W8=ms=>Promise.race([wait(ms),skip]);
  const sk=()=>{if(skipped)return;skipped=true;res()};addEventListener('pointerdown',sk);addEventListener('keydown',sk);
  IS={t0:performance.now(),stub:markStub()};
- await W8(1300);if(!skipped){IS.split=performance.now();gatherIn(360);await W8(1000)}
+ await W8(1450);if(!skipped){IS.split=performance.now();gatherIn(360);await W8(1000)}
  /* 終わり（飛ばしたときも同じ形に整える） */
  IS=null;g.clearRect(0,0,W,H);
  if(skipped){ipA=null;spring=false;rotV=0;setRot(-ci*STEP)}
