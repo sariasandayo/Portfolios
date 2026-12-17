@@ -129,7 +129,7 @@ const WORKS=[
  {id:'anohuku',title:'あの日見た服の名前を僕達はまだ知らない。',short:'あの服',tag:'服のゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'雑誌をめくるように遊ぶ、服の名前のゲーム。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
  {id:'dameke',title:'だめけー Web',short:'だめけー',tag:'ツール',url:'https://sariasandayo.github.io/dameke/',desc:'対戦のダメージ計算・調整・分析ができるツール。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp'},
 ];
-const SNS=[{n:'X'},{n:'note'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube'},{n:'niconico'}];
+const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
 /* ===== ドット絵（仮） ===== */
 const SP={
@@ -288,7 +288,7 @@ function paint(i){
  else if(w.soon)acts='';
  else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">あそぶ ▶</a>`;
  hub.innerHTML=`<canvas data-s="${w.icon}"></canvas>`;sprite(hub.firstChild,w.icon);
- info.innerHTML=`<p class="tag">${w.tag}</p><h1>${w.title}</h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns?'<p class="note">GitHub 以外のリンク先は、教えてもらったら入れます</p>':(w.soon?'':'<p class="note">絵と説明文は仮です</p>')}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
+ info.innerHTML=`<p class="tag">${w.tag}</p><h1>${w.title}</h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns||w.soon?'':'<p class="note">絵と説明文は仮です</p>'}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
  wallMk(w);
