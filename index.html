@@ -366,7 +366,10 @@ const ALL=WORKS.concat(EXTRA);
 const SNSI={X:'sns_x',note:'sns_note',GitHub:'sns_gh',YouTube:'sns_yt',niconico:'sns_nico'};
 $('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener"><img alt="" data-i="${SNSI[s.n]}"><span>${s.n}</span></a>`).join('');
 const SNSC={};function snsPaint(col){$('#snsbar').querySelectorAll('img').forEach(im=>{const k=col+im.dataset.i;im.src=SNSC[k]||(SNSC[k]=chip(col,im.dataset.i))})}
-$('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||reduce)return;a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')});
+function snsHop(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
+$('#snsbar').addEventListener('animationend',e=>{const a=e.target.closest('a');a&&a.classList.remove('hop')});
+$('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||reduce)return;snsHop(a)});
+if(!reduce)setInterval(()=>{if(document.hidden||$('#lib').classList.contains('intro'))return;$('#snsbar').querySelectorAll('a').forEach((a,i)=>setTimeout(()=>snsHop(a),i*110))},5200);
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--chip:url(${chip(pop(w).chip,w.icon)})" aria-selected="false" aria-current="false" aria-label="${w.title}"><canvas data-s="${w.icon}"></canvas></button>`).join('');
