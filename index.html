@@ -520,15 +520,18 @@ function paint(i){
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
  wallMk(pw);pinDraw(pw.acc);place();sigFor(w);snsPaint(mix(pw.chip,'#ffffff',.35))
 }
+let goTok=0;
 async function go(i,how){
- i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);
+ i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);const tok=++goTok;
  if(how==='focus')tiles[i].focus({preventScroll:true});
  if(i===ci||cur&&cur.lib)return;
  if(reduce||ci<0){paint(i);return}
  const w=ALL[i];
  /* 波紋と同じく、ダイヤルが止まってから演出を始める */
- await wait(120);while(spring||spin||(drag&&drag.moved)||Math.abs(scat)>=.01){await wait(40);if(want!==i)return}if(want!==i)return;
- await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
+ /* 指が触れている間・回っている間は待ち、止まった状態が0.35秒続いたら始める */
+ let calm=0;while(calm<350){await wait(50);if(want!==i||tok!==goTok)return;calm=(spring||spin||drag||Math.abs(scat)>=.01)?0:calm+50}
+ if(cur&&cur.lib)return;
+ await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
  if(want!==ci)go(want);
 }
 /* 回す：押す・ドラッグ・ホイール */
@@ -788,7 +791,7 @@ async function boot(data){
  mini();loadLogo();deckDraw();size();addEventListener('resize',size);
  requestAnimationFrame(loop);
  const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
- setRot(-hi*STEP);paint(hi);
+ setRot(-hi*STEP);paint(hi);{const f=ALL[hi].fx,k=KEEP[f];if(k&&k[1]!=null)rest={fn:FX[f],t:k[1],s:{lib:1,rest:1}}}
  if(!(data&&data.v==='lib'))startIntro();
 }
 window.claude?.hot?.snapshot?.(()=>({v:'lib'}));
