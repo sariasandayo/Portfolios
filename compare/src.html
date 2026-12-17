@@ -401,15 +401,25 @@ let rotT=0,rotV=0,spring=false,lastS=0;
 const SH=LOOK==='palette'?tiles.map(()=>{const d=document.createElement('i');d.className='sh';ring.prepend(d);return d}):[];
 function place(){
  if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
- tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,x=Math.sin(th)*Rx,y=-Math.cos(th)*Ry;
+ tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,q=scat*(.7+hash(i,90)*.6),da2=hash(i,91)*6.283;
+  const x=Math.sin(th)*Rx*(1+q*.35)+Math.cos(da2)*q*D*.3,y=-Math.cos(th)*Ry*(1+q*.35)+Math.sin(da2)*q*D*.24,spinZ=(hash(i,92)-.5)*540*q,up=q*D*(.1+hash(i,93)*.25);
   /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
   const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
-  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)-up).toFixed(1)}px) rotate(${spinZ.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
   t.style.opacity=(.35+.65*near).toFixed(2);t.style.zIndex=Math.round(near*100);
   SH[i].style.transform=`translate(${x.toFixed(1)}px,${(y+it*.1).toFixed(1)}px) scale(${(sc*(1-.3*f)).toFixed(3)},${(sc*.8*(1-.3*f)).toFixed(3)})`;SH[i].style.opacity=(.3+.7*near).toFixed(2)});
 }
 function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(LOOK!=='palette'||reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
+/* はじくと散らばる：回る速さに合わせて飛び散り、遅くなると弾んで戻る */
+let scat=0,scatV=0,prevRot=0,velS=0,lastC=0;
+function scatterStep(now){
+ if(LOOK!=='palette'||reduce)return;const dt=Math.min(.05,(now-(lastC||now))/1000)||.016;lastC=now;
+ const v=((drag&&drag.moved)||spin)?Math.abs(rot-prevRot)/dt:0;prevRot=rot;velS+=(v-velS)*Math.min(1,dt*10);
+ const tgt=cl((velS-260)/700,0,1);
+ if(tgt>scat){scat+=(tgt-scat)*Math.min(1,dt*9);scatV=0}else{scatV+=((tgt-scat)*110-scatV*9)*dt;scat+=scatV*dt}
+ if(Math.abs(scat)>.002||Math.abs(scatV)>.01)place();else if(scat!==0){scat=0;scatV=0;place()}
+}
 function springStep(now){
  if(!spring)return;const dt=Math.min(.05,(now-lastS)/1000);lastS=now;
  rotV+=((rotT-rot)*170-rotV*21)*dt;setRot(rot+rotV*dt);
@@ -446,7 +456,7 @@ async function go(i,how){
 let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
 function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
-const ang=e=>{const r=hub.getBoundingClientRect(),k=r.height/r.width||1;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
+const ang=e=>{const r=(LOOK==='palette'?dial:hub).getBoundingClientRect(),k=LOOK==='palette'?.55:(r.height/r.width||1);return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
 dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
  if(drag.moved){const n=performance.now(),dt=Math.max(1,n-drag.lt);drag.v=drag.v*.6+(d/dt)*.4;drag.lt=n;drag.a+=d;setRot(rot+d);mark()}});
@@ -522,7 +532,7 @@ function wallDraw(now){
 let cur=null;
 function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
 function loop(now){
- springStep(now);wallDraw(now);guide(now);
+ springStep(now);scatterStep(now);wallDraw(now);guide(now);
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
  if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(t>=1){const r=cur.res;cur=null;r()}}
  bootDraw(now);
