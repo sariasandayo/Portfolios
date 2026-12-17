@@ -624,7 +624,7 @@ function sigStart(now){
   return'#'+[r,g,b2].map(v=>Math.round(v/Math.max(1,n)).toString(16).padStart(2,'0')).join('')};
  const C=D*2,nx=Math.ceil(pw/C),ny=Math.ceil(ph/C),cells=[];
  for(let j=0;j<ny;j++)for(let k=0;k<nx;k++)cells.push({x:k*C,y:j*C,din:Math.random()*.42+j/ny*.16,kp:Math.random(),col:avg(k*C,j*C,C)});
- SG.pan={c,x:Mx,y:My,w:pw,h:ph,C,D,cells,t0:now,out:0,gl:0,al:b.dim?.38:.9};
+ SG.pan={c,x:Mx,y:My,w:pw,h:ph,C,D,cells,t0:now,out:0,gl:0,al:b.dim?.5:1};
 }
 function sigDraw(now){
  const P2=SG.pan,w=curW;
@@ -640,7 +640,7 @@ function sigDraw(now){
  const frame=()=>{sx.fillStyle=w.ink;sx.globalAlpha=AL;sx.fillRect(X0-1,Y0-1,P2.w+2,1);sx.fillRect(X0-1,Y0+P2.h,P2.w+2,1);sx.fillRect(X0-1,Y0,1,P2.h);sx.fillRect(X0+P2.w,Y0,1,P2.h);sx.globalAlpha=1};
  sx.globalAlpha=AL;
  if(!P2.out){
-  if(tin>=IN){sx.globalAlpha=1;frame();sx.globalAlpha=AL;sx.drawImage(P2.c,X0,Y0);
+  if(tin>=IN){sx.globalAlpha=.22*AL;sx.fillStyle='#2a0f1c';sx.fillRect(X0+2*D,Y0+2*D,P2.w,P2.h);sx.globalAlpha=1;frame();sx.globalAlpha=AL;sx.drawImage(P2.c,X0,Y0);
    /* ときどき横にずれるノイズ */
    if(!reduce){if(!P2.gl&&Math.random()<.006)P2.gl=now;
     if(P2.gl){const e=now-P2.gl;if(e>110)P2.gl=0;else{const by=Math.floor(hash(P2.gl|0,7)*(P2.h-8)),bh=3+Math.floor(hash(P2.gl|0,8)*6),off=hash(P2.gl|0,9)>.5?3:-3;
