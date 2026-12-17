@@ -181,8 +181,8 @@ const KAG=['...g.gg.g...','..ggyggggg.g','.gyygogyyggg','ggyggooggogg','.ggoggyy
 const SP={
  mascot:{p:{m:'#ff8fab',M:'#d9607f',k:'#2a1838',w:'#ffffff',c:'#ffc2d1'},g:[
  '..m......m..','.mmm....mmm.','.mcmmmmmmcm.','mmmmmmmmmmmm','mmwkmmmmwkmm','mmkkmmmmkkmm','mcmmmMMmmmcm','mmmmmmmmmmmm','.mmmmmmmmmm.','.MmmmmmmmmM.','..MM....MM..']},
- banban:{p:{k:'#f6f1e6',s:'#c9bfa8',h:'#8a7f68',e:'#34304a',w:'#f0c878',l:'#dcae5e',d:'#c08a42',b:'#e8b65a',g:'#a8743a',f:'#b8803a',F:'#8a5a2a'},g:[
- '..k.k...........','..kkkk..........','.kkkekk.........','kkkkkkks....w...','kkkkkkks...www..','...skkks..wwwww.','..kkkkks..wlwww.','..kkkkks.wwwwlww','.sssssss.wwwwwww','kkkkkkks.ddddddd','bbbbbbbbbbbbbbbb','bgbbgbbgbbgbbgbb','ffffffffffffffff','FFFFFFFFFFFFFFFF']},
+ banban:{no:'c',p:{c:'#e2f5e8',k:'#f6f1e6',s:'#c9bfa8',e:'#34304a',w:'#f0c878',l:'#dcae5e',d:'#c08a42',b:'#e8b65a',g:'#a8743a',f:'#b8803a'},g:[
+ '.....kk.........','....kkkk........','...kkkkks.......','..kkekkks...w...','.kkkkkkks..www..','kkkkkkkks.wwwww.','kkk..kkkswwwwwww','....kkkkswwlwwww','...kkkkk.wwwwlww','..kkkkkkswwwwwww','.ssssssssddddddd','bbbbbbbbbbbbbbbb','bgbbgbbgbbgbbgbb','ffffffffffffffff']},
  karaage:{p:{g:'#e9a23b',o:'#b8641e',y:'#ffd77a',r:'#d8433a',m:'#ffcc33'},g:[
  '..mm........','.mmmm.......','.mmmm.......','..rr..gg....','.r..rggggg..','....ggyggogg','...gyggggggo','..ggggoggggg','..gggggggog.','...ggogggg..','....gggoo...']},
  purin:{p:{c:'#7a3b12',p:'#ffd25e',h:'#fff0a8',s:'#ffffff',S:'#a89cc0'},g:[
@@ -228,15 +228,15 @@ function gSet(g,list){const a=gA(g);for(const[x,y,c]of list)if(a[y]&&a[y][x]!==u
 function gRot(g,deg,dx){const h=g.length,w=g[0].length,a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),cx=(w-1)/2,cy=(h-1)/2,o=[];
  for(let y=0;y<h;y++){let r='';for(let x=0;x<w;x++){const X0=x-dx-cx,Y0=y-cy,sx=Math.round(c*X0+sn*Y0+cx),sy=Math.round(-sn*X0+c*Y0+cy);r+=(sy>=0&&sy<h&&sx>=0&&sx<w)?g[sy][sx]:'.'}o.push(r)}return o}
 const gPad=(g,n)=>Array(n).fill('.'.repeat(g[0].length)).concat(g);
-function mkF(key,name,g,oy,extraP){SP[key+'#'+name]={o:SP[key].o,p:{...SP[key].p,...(extraP||{})},g,oy}}
+function mkF(key,name,g,oy,extraP){SP[key+'#'+name]={o:SP[key].o,p:{...SP[key].p,...(extraP||{})},g,oy,no:SP[key].no}}
 const IA={};
 (()=>{
- /* 万盤遊戯：ナイトがうなずき、将棋の駒を持ち上げて盤にパチッと打つ（火花は輪郭なし） */
+ /* 万盤遊戯：ナイトがぴょんと跳ね、そのあと将棋の駒を持ち上げて盤にパチッと打つ（火花は輪郭なし） */
  let B=SP.banban.g;
- const ko=(g,dy)=>gMv(g,9,3,15,9,0,dy),nod=g=>gMv(g,0,0,7,4,0,1);
- mkF('banban','0',B,0);mkF('banban','n',nod(B),0);mkF('banban','u1',ko(B,-1),0);mkF('banban','u2',ko(B,-2),0);
- mkF('banban','hit',gSet(B,[[9,8,'y'],[9,6,'y'],[15,1,'y']]),0,{y:'#fff3a0'});SP['banban#hit'].no='y';
- IA.banban=[['0',1800],['n',260],['0',260],['n',260],['0',500],['u1',140],['u2',380],['u1',60],['hit',110],['0',900]];
+ const ko=(g,dy)=>gSet(gMv(g,9,3,15,10,0,dy),Array.from({length:-dy*7},(_,i)=>[9+i%7,11+dy+Math.floor(i/7),'c'])),hop=(g,dy)=>gSet(gMv(g,0,0,8,10,0,dy),Array.from({length:-dy*9},(_,i)=>[i%9,11+dy+Math.floor(i/9),'c']));
+ mkF('banban','0',B,0);mkF('banban','j1',hop(B,-1),0);mkF('banban','j2',hop(B,-2),0);mkF('banban','u1',ko(B,-1),0);mkF('banban','u2',ko(B,-2),0);
+ mkF('banban','hit',gSet(B,[[8,9,'y'],[8,7,'y'],[15,2,'y']]),0,{y:'#fff3a0'});SP['banban#hit'].no='yc';
+ IA.banban=[['0',1800],['j1',90],['j2',200],['j1',90],['0',600],['u1',140],['u2',380],['u1',60],['hit',110],['0',900]];
  /* からあげ：衣のでこぼこを細かく、金メダルは少し大きく。動きはメダルの光だけ */
  {const KA=KAG;
   const MD=['.rr.RR.','..rRr..','..mmm..','.mMMMm.','mMhMMMm','mMMSMMm','mMMMMMm','.mMMMd.','..mmm..'];
@@ -329,10 +329,10 @@ function sprite(cv,key){
 }
 /* 万盤遊戯の駒（演出と背景の絵）。チェス・将棋・碁・シャンチー・チェッカー。文字は入れない */
 const PCS={king:['...p...','..ppp..','...p...','.ppppp.','.phppp.','..ppp..','..ppp..','.ppppp.','ppppppp'],
- knight:['...p...','..ppp..','.pphpp.','pppppp.','pp.pppp','...pppp','..pppp.','.pppppp','ppppppp'],
+ knight:['....p..','...pppp','..phppp','.pppppp','ppppppp','pp..ppp','...pppp','..ppppp','ppppppp'],
  rook:['p.p.p.p','ppppppp','.phppp.','.ppppp.','.ppppp.','.ppppp.','ppppppp','ppppppp'],
  pawn:['..ppp..','.phppp.','..ppp..','..ppp..','.ppppp.','ppppppp'],
- koma:['...w...','..www..','.wwwww.','.wlwww.','wwwwlww','wwwwwww','ddddddd'],
+ koma:['...w...','..www..','.wwwww.','wwwwwww','wwlwwww','wwwwwww','ddddddd'],
  stone:['.sssss.','shssss.','sssssss','sssssss','.sssss.'].map(r=>r.replace('s.','ss').slice(0,7)),
  disc:['.rrrrr.','rcccccr','rcrrrcr','rcccccr','.rrrrr.']};
 const PCC={B:{p:'#34304a',h:'#8e88aa'},W:{p:'#fff6e6',h:'#ffffff'},K:{w:'#f0c878',l:'#dcae5e',d:'#c08a42'},S:{s:'#2a2836',h:'#6e6a84'},T:{s:'#f8f6f0',h:'#ffffff'},X:{r:'#d8433a',c:'#f4e4c8'},Y:{r:'#34304a',c:'#f4e4c8'}};
