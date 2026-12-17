@@ -526,7 +526,8 @@ async function go(i,how){
  if(i===ci||cur&&cur.lib)return;
  if(reduce||ci<0){paint(i);return}
  const w=ALL[i];
- await wait(260);if(want!==i)return;
+ /* 波紋と同じく、ダイヤルが止まってから演出を始める */
+ await wait(120);while(spring||spin||(drag&&drag.moved)||Math.abs(scat)>=.01){await wait(40);if(want!==i)return}if(want!==i)return;
  await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
  if(want!==ci)go(want);
 }
