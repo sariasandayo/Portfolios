@@ -90,9 +90,9 @@ button{font:inherit;color:inherit}
 [data-look=palette] :root,[data-look=palette]{--it:calc(var(--D)*.16)}
 [data-look=palette] .dial::before{display:none}
 [data-look=palette] .tile{background:var(--chip) center/100% 100% no-repeat;box-shadow:none;--inset:2px}
-[data-look=palette] .tile::after{content:"";position:absolute;inset:-8px;border:3px dashed transparent}
+
 [data-look=palette] .tile[aria-current=true]{box-shadow:none}
-[data-look=palette] .tile[aria-current=true]::after{border-color:var(--wacc)}
+
 [data-look=palette] .tile canvas{width:62%}
 [data-look=palette] .hub{background:radial-gradient(closest-side,rgba(0,0,0,.2) 0 55%,transparent 57%);box-shadow:none}
 [data-look=palette] .info h1 span{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--wacc) 60%,transparent) 58% 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .15em}
@@ -106,7 +106,6 @@ button{font:inherit;color:inherit}
 [data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
 [data-look=palette] .deck{inset:0 auto 0 -12.5%;width:125%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
 [data-look=palette] .sh{position:absolute;left:50%;top:50%;width:calc(var(--it)*.9);height:calc(var(--it)*.9);margin:calc(var(--it)*-.45) 0 0 calc(var(--it)*-.45);border-radius:50%;background:rgba(0,0,0,.22);pointer-events:none}
-[data-look=palette] .tile[aria-current=true]{--lift:calc(var(--it)*-.18)}
 [data-look=palette] .ring{transform:none;transform-style:preserve-3d}
 [data-look=palette] .tile{transition:none}
 [data-look=palette] .tile{transform-style:preserve-3d}
@@ -371,10 +370,10 @@ function guide(now){
  const ex=75,ey=60,Rx=60.3,Ry=49.4,ph=(rot+180+(reduce?0:t*6))*Math.PI/180;
  c.fillStyle=w.ink;c.globalAlpha=.6;
  const n=64;for(let k=0;k<n;k++){const th=k/n*Math.PI*2+ph;const x=ex+Math.sin(th)*Rx,y=ey-Math.cos(th)*Ry;c.fillRect(Math.round(x),Math.round(y),k%4?1:2,k%4?1:2)}
- c.globalAlpha=1;c.fillStyle=w.acc;
- for(const a of[0,90,270]){const th=a*Math.PI/180,px=ex+Math.sin(th)*(Rx+7),py=ey-Math.cos(th)*(Ry+7);
-  let tx=-Math.cos(th)*Rx,ty=-Math.sin(th)*Ry;const L=Math.hypot(tx,ty);tx/=L;ty/=L;const nx=-ty,ny=tx,bob=reduce?0:Math.round((Math.sin(t*4+a)+1)*.8);
-  for(let k=-4;k<=4;k++)for(let q=0;q<3;q++){const x=px+tx*(bob-Math.abs(k)+q)+nx*k,y=py+ty*(bob-Math.abs(k)+q)+ny*k;c.fillRect(Math.round(x),Math.round(y),1,1)}}
+ c.globalAlpha=1;
+ /* 正面の決まった場所に、選ぶ位置の印（広がる輪） */
+ const fx2=ex,fy=ey+Ry,ring2=(r,al)=>{c.globalAlpha=al;for(let k=0;k<80;k++){const a=k/80*Math.PI*2;c.fillRect(Math.round(fx2+Math.cos(a)*r*1.2),Math.round(fy+Math.sin(a)*r),1,1)}};
+ c.fillStyle=w.acc;ring2(11,.9);if(!reduce){const p=(t*.8)%1;ring2(11+p*9,.7*(1-p))}c.globalAlpha=1;
 }
 /* 厚み：同じ形を暗くして奥へ何枚か重ねる */
 function deckEdge(){
@@ -402,7 +401,7 @@ const SH=LOOK==='palette'?tiles.map(()=>{const d=document.createElement('i');d.c
 function place(){
  if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
  tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,q=scat*(.7+hash(i,90)*.6),da2=hash(i,91)*6.283;
-  const x=Math.sin(th)*Rx*(1+q*.35)+Math.cos(da2)*q*D*.3,y=-Math.cos(th)*Ry*(1+q*.35)+Math.sin(da2)*q*D*.24,spinZ=(hash(i,92)-.5)*540*q,up=q*D*(.1+hash(i,93)*.25);
+  const x=Math.sin(th)*Rx*(1+q*.6)+Math.cos(da2)*q*D*.5,y=-Math.cos(th)*Ry*(1+q*.6)+Math.sin(da2)*q*D*.4,spinZ=(hash(i,92)-.5)*900*q,up=q*D*(.15+hash(i,93)*.45);
   /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
   const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
   t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)-up).toFixed(1)}px) rotate(${spinZ.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
@@ -416,7 +415,7 @@ let scat=0,scatV=0,prevRot=0,velS=0,lastC=0;
 function scatterStep(now){
  if(LOOK!=='palette'||reduce)return;const dt=Math.min(.05,(now-(lastC||now))/1000)||.016;lastC=now;
  const v=((drag&&drag.moved)||spin)?Math.abs(rot-prevRot)/dt:0;prevRot=rot;velS+=(v-velS)*Math.min(1,dt*10);
- const tgt=cl((velS-260)/700,0,1);
+ const tgt=cl((velS-140)/420,0,1.5);
  if(tgt>scat){scat+=(tgt-scat)*Math.min(1,dt*9);scatV=0}else{scatV+=((tgt-scat)*110-scatV*9)*dt;scat+=scatV*dt}
  if(Math.abs(scat)>.002||Math.abs(scatV)>.01)place();else if(scat!==0){scat=0;scatV=0;place()}
 }
