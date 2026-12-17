@@ -393,7 +393,7 @@ const FX={
  pudding(t,s){ // プリンが皿にぷるんと落ち、スプーンでひと口ずつ食べられる。そのあと作中のデザートが並ぶ
   const P2=ALL.find(w=>w.fx==='pudding').pal,lw=W>H;
   if(t<1){
-   const k=2,cx=Math.round(W*(lw?.76:.5)),base=Math.round(H*(lw?.86:.88)),PW=Math.round(Math.min(W*(lw?.3:.56),H*.42)/k),PH=Math.round(PW*.6);
+   const k=2,cx=Math.round(W*(lw?.76:.5)),base=Math.round(H*(lw?.86:.88)),PW=Math.round(Math.min(W*(lw?.42:.8),H*.6)/k),PH=Math.round(PW*.6);
    /* 着地したところから新しい色が丸く広がる */
    if(t>.2){const r=Math.hypot(W,H)*ease(cl((t-.2)/.3,0,1));disc(cx,base-PH*k/2,r,P2.bg)}
    const fall=t<.2?(1-ease(t/.2))*-(base+PH*k):0,sq=t>.2&&t<.42?Math.sin((t-.2)/.22*Math.PI*3)*Math.exp(-(t-.2)*10)*.22:0;
@@ -418,7 +418,7 @@ const FX={
    return}
   /* 作中のデザートが並ぶ（1ドット、白い線と淡い色）。左から順にぽんと出る */
   if(!s.t0)s.t0=performance.now();const now=performance.now();
-  const x0=W*(lw?.52:.06),x1=W*(lw?.98:.94),by=Math.round(H*(lw?.92:.9)),n=Math.min(5,Math.floor((x1-x0)/20)),step=(x1-x0)/n;
+  const x0=W*(lw?.52:.06),x1=W*(lw?.98:.94),by=Math.round(H*(lw?.86:.84)),n=Math.min(5,Math.floor((x1-x0)/20)),step=(x1-x0)/n;
   for(let i=0;i<n;i++){const e=cl((now-s.t0-i*140)/260,0,1);if(!e)continue;const bx=Math.round(x0+step*(i+.5)),yy=by-Math.round(Math.sin(e*Math.PI)*3);DES[i](bx,yy,P2)}
  },
  cloche(t){ // 銀のクロッシュがかぶさり、持ち上がると料理が出る
