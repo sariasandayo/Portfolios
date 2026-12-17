@@ -96,6 +96,23 @@ button{font:inherit;color:inherit}
 [data-look=palette] .tile canvas{width:62%}
 [data-look=palette] .hub{background:var(--wbg);box-shadow:0 0 0 5px rgba(40,22,10,.35),inset 6px 6px 0 rgba(255,255,255,.18),inset -6px -6px 0 rgba(0,0,0,.14);transition:background .3s steps(3)}
 [data-look=palette] .info h1 span{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--wacc) 60%,transparent) 58% 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .15em}
+.plane{position:absolute;inset:0}
+.pinw{position:absolute;inset:0;pointer-events:none}
+.stand{display:grid;place-items:center;width:100%}
+[data-look=palette]{--tx:50deg}
+[data-look=palette] .dial{perspective:calc(var(--D)*2.6)}
+[data-look=palette] .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
+[data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
+[data-look=palette] .deck{transform:translateZ(calc(var(--D)*-.0045*var(--z,0))) rotate(var(--rot))}
+[data-look=palette] .tile{transform-style:preserve-3d;transform:rotate(calc(var(--a)*1deg)) translateY(calc(var(--D)/-2 + var(--it)/2 + var(--inset,6px))) rotate(calc(var(--a)*-1deg - var(--rot))) translateY(calc(var(--it)*.1)) rotateX(calc(var(--tx)*-1)) translateY(calc(var(--it)*-.32))}
+[data-look=palette] .tile canvas{position:relative;top:-6%}
+[data-look=palette] .hub{overflow:visible;transform-style:preserve-3d}
+[data-look=palette] .hub .stand{position:absolute;inset:0 0 40% 0;place-items:end center;transform-origin:50% 100%;transform:translateZ(2px) rotateX(calc(var(--tx)*-1))}
+[data-look=palette] .hub canvas{width:46%}
+[data-look=palette] .pinw{transform-origin:50% 0;transform:rotateX(calc(var(--tx)*-1))}
+[data-look=palette] .pin{top:calc(var(--D)*-.16)}
+[data-look=palette]{--D:min(84vh,700px)}
+@media(max-width:760px){[data-look=palette]{--D:min(94vw,60vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.1) 0 calc(var(--D)*-.12)}}
 /* ---- 作業台案 ---- */
 [data-look=desk] #lib{background:#3a2618}
 [data-look=desk] .dial::before{display:none}
@@ -141,10 +158,12 @@ button{font:inherit;color:inherit}
   <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><span id="count" class="count"></span></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
+      <div class="plane">
       <canvas id="deck" class="deck" aria-hidden="true"></canvas>
-      <div id="ring" class="ring"></div>
-      <div id="pin" class="pin"><canvas></canvas></div>
       <div id="hub" class="hub"></div>
+      <div id="ring" class="ring"></div>
+      <div class="pinw"><div id="pin" class="pin"><canvas></canvas></div></div>
+      </div>
     </div>
     <div id="info" class="info" aria-live="polite"></div>
   </div>
@@ -354,6 +373,12 @@ function deckDraw(){
   c.putImageData(img,0,0);
  }
 }
+/* 厚み：同じ形を暗くして奥へ何枚か重ねる */
+function deckEdge(){
+ if(LOOK!=='palette')return;const src=$('#deck');document.querySelectorAll('.deck.edge').forEach(e=>e.remove());
+ for(let k=6;k>=1;k--){const c=document.createElement('canvas');c.className='deck edge';c.style.setProperty('--z',k);c.setAttribute('aria-hidden','true');c.width=src.width;c.height=src.height;
+  const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=k===6?'#2a170b':'#7a4f26';x.fillRect(0,0,c.width,c.height);src.before(c)}
+}
 const pinCv=$('#pin canvas');
 function pinDraw(acc){if(LOOK==='palette')SP.brush.p.t=acc;sprite(pinCv,LOOK==='palette'?'brush':'pencil')}
 function tick(){const p=$('#pin');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick')}
@@ -379,7 +404,7 @@ function paint(i){
  if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
  else if(w.soon)acts='';
  else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">あそぶ ▶</a>`;
- hub.innerHTML=`<canvas data-s="${w.icon}"></canvas>`;sprite(hub.firstChild,w.icon);
+ hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${w.title}</span></h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns||w.soon?'':'<p class="note">絵と説明文は仮です</p>'}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
@@ -400,7 +425,7 @@ async function go(i,how){
 let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
 function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
-const ang=e=>{const r=dial.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+const ang=e=>{const r=hub.getBoundingClientRect(),k=r.height/r.width||1;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
 dial.addEventListener('pointerdown',e=>{if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
  if(drag.moved){const n=performance.now(),dt=Math.max(1,n-drag.lt);drag.v=drag.v*.6+(d/dt)*.4;drag.lt=n;drag.a+=d;setRot(rot+d);mark()}});
@@ -537,7 +562,7 @@ async function boot(data){
  await Promise.race([document.fonts.load('16px "DotGothic16"','あの日見た服の名前を').catch(()=>{}),wait(2500)]);
  for(const k in tc)if(k.includes('DotGothic'))delete tc[k];
  document.querySelectorAll('canvas[data-s]').forEach(c=>sprite(c,c.dataset.s));
- mini();deckDraw();size();addEventListener('resize',size);bootT0=performance.now();
+ mini();deckDraw();deckEdge();size();addEventListener('resize',size);bootT0=performance.now();
  requestAnimationFrame(loop);
  const hi=ALL.findIndex(w=>'#'+w.id===location.hash);
  if((data&&data.v==='lib')||hi>=0){bootOn=false;show('lib');setRot(-Math.max(0,hi)*STEP);paint(Math.max(0,hi));return}
