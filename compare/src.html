@@ -33,7 +33,7 @@ button{font:inherit;color:inherit}
 
 /* ダイヤル */
 #lib{position:fixed;inset:0;overflow:hidden;background:var(--wbg);color:var(--wink)}
-#wall{position:absolute;left:0;top:0}
+#wall,#bfx{position:absolute;left:0;top:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);z-index:2}
 #mini{height:26px;width:auto}
 .count{font-size:15px;opacity:.8}
@@ -89,12 +89,12 @@ button{font:inherit;color:inherit}
 /* ---- パレット案 ---- */
 [data-look=palette] :root,[data-look=palette]{--it:calc(var(--D)*.16)}
 [data-look=palette] .dial::before{display:none}
-[data-look=palette] .tile{background:var(--blob) center/100% 100% no-repeat;box-shadow:none;--inset:2px}
-[data-look=palette] .tile::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px dotted transparent}
+[data-look=palette] .tile{background:var(--chip) center/100% 100% no-repeat;box-shadow:none;--inset:2px}
+[data-look=palette] .tile::after{content:"";position:absolute;inset:-8px;border:3px dashed transparent}
 [data-look=palette] .tile[aria-current=true]{box-shadow:none}
 [data-look=palette] .tile[aria-current=true]::after{border-color:var(--wacc)}
 [data-look=palette] .tile canvas{width:62%}
-[data-look=palette] .hub{background:var(--wbg);box-shadow:0 0 0 5px rgba(40,22,10,.35),inset 6px 6px 0 rgba(255,255,255,.18),inset -6px -6px 0 rgba(0,0,0,.14);transition:background .3s steps(3)}
+[data-look=palette] .hub{background:color-mix(in srgb,var(--wacc) 22%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--wink) 35%,transparent),0 0 0 calc(var(--D)*.035) color-mix(in srgb,var(--wacc) 12%,transparent)}
 [data-look=palette] .info h1 span{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--wacc) 60%,transparent) 58% 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .15em}
 .plane{position:absolute;inset:0}
 .pinw{position:absolute;inset:0;pointer-events:none}
@@ -103,7 +103,9 @@ button{font:inherit;color:inherit}
 [data-look=palette] .dial{perspective:calc(var(--D)*2.6)}
 [data-look=palette] .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
 [data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
-[data-look=palette] .deck{inset:0 auto 0 -30%;width:140%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
+[data-look=palette] .deck{inset:0 auto 0 -12.5%;width:125%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
+[data-look=palette] .sh{position:absolute;left:50%;top:50%;width:calc(var(--it)*.9);height:calc(var(--it)*.9);margin:calc(var(--it)*-.45) 0 0 calc(var(--it)*-.45);border-radius:50%;background:rgba(0,0,0,.22);pointer-events:none}
+[data-look=palette] .tile[aria-current=true]{--lift:calc(var(--it)*-.18)}
 [data-look=palette] .ring{transform:none;transform-style:preserve-3d}
 [data-look=palette] .tile{transition:none}
 [data-look=palette] .tile{transform-style:preserve-3d}
@@ -112,10 +114,10 @@ button{font:inherit;color:inherit}
 [data-look=palette] .hub .stand{position:absolute;inset:0 0 40% 0;place-items:end center;transform-origin:50% 100%;transform:translateZ(2px) rotateX(calc(var(--tx)*-1))}
 [data-look=palette] .hub canvas{width:46%}
 [data-look=palette] .pinw{transform-origin:50% 0;transform:rotateX(calc(var(--tx)*-1))}
-[data-look=palette] .pin{top:calc(var(--D)*-.16)}
+[data-look=palette] .pin{top:calc(var(--D)*-.24);width:calc(var(--D)*.075);margin-left:calc(var(--D)*-.0375)}
 [data-look=palette]{--D:min(74vh,560px,50vw)}
-[data-look=palette] .dial{margin:0 calc(var(--D)*.1) 0 calc(var(--D)*.3)}
-@media(max-width:760px){[data-look=palette]{--D:min(67vw,50vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.1) calc(var(--D)*.1) calc(var(--D)*-.06) calc(var(--D)*.3)}}
+[data-look=palette] .dial{margin:0 calc(var(--D)*.125)}
+@media(max-width:760px){[data-look=palette]{--D:min(74vw,50vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
 /* ---- 作業台案 ---- */
 [data-look=desk] #lib{background:#3a2618}
 [data-look=desk] .dial::before{display:none}
@@ -136,10 +138,6 @@ button{font:inherit;color:inherit}
 [data-look=desk] .btn{background:var(--wbg);color:var(--wink);box-shadow:0 -4px #2a1d14,0 4px #2a1d14,-4px 0 #2a1d14,4px 0 #2a1d14,7px 7px 0 2px rgba(0,0,0,.25)}
 [data-look=desk] .btn:focus-visible,[data-look=desk] .tile:focus-visible{outline-color:#2a2420}
 @media(max-width:760px){[data-look=desk] .info{padding:18px 18px 14px;transform:rotate(-.8deg);justify-items:center}[data-look=desk] .tag{justify-self:center}}
-/* 見くらべ用のきりかえ（比較が終わったら消す） */
-.cmp{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:70;display:flex;background:#120a1a;box-shadow:0 0 0 3px #fff3df;font-size:13px}
-.cmp a{color:#fff3df;text-decoration:none;padding:4px 12px}
-.cmp a[aria-current=page]{background:#fff3df;color:#120a1a}
 #fx{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
 #flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:60;opacity:0}
 #flash.on{animation:flash .35s steps(3)}
@@ -158,6 +156,7 @@ button{font:inherit;color:inherit}
 
 <section id="lib" class="view" aria-label="作品のたな">
   <canvas id="wall" aria-hidden="true"></canvas>
+  <canvas id="bfx" aria-hidden="true"></canvas>
   <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><span id="count" class="count"></span></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
@@ -171,7 +170,6 @@ button{font:inherit;color:inherit}
     <div id="info" class="info" aria-live="polite"></div>
   </div>
 </section>
-<nav class="cmp" aria-label="見くらべ"><a href="index.html" data-l="palette">A パレット</a><a href="desk.html" data-l="desk">B 作業台</a></nav>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="flash"></div>
 
@@ -229,6 +227,7 @@ const EMO={heart:{p:{r:'#ff5c7a'},g:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..
  star:{p:{y:'#f2b632'},g:['...y...','..yyy..','yyyyyyy','.yyyyy.','..y.y..','.y...y.']},
  sweat:{p:{b:'#5aa9e6'},g:['..b..','.bbb.','bbbbb','bbbbb','.bbb.']}};
 for(const k in EMO)SP['emo_'+k]=EMO[k];
+SP.arrow={o:'#1a0f22',p:{a:'#f6b042',A:'#ffffff'},g:['.aAaaa.','.aAaaa.','aaaaaaa','.aaaaa.','..aaa..','...a...']};
 SP.brush={o:'#2a1408',p:{h:'#c0392b',H:'#e8705f',f:'#d9dde6',F:'#8e95a8',b:'#6b4a2a',t:'#f6b042'},g:[
  '..hH..','..hH..','..hH..','..hH..','..hH..','..hH..','..hH..','..hH..','..hH..','.ffFF.','.fffF.','.FFFF.','.bbbb.','.bbbb.','.tttt.','.tttt.','..tt..','..t...']};
 SP.pencil={o:'#2a1408',p:{e:'#ff9eb0',m:'#d9dde6',y:'#f2c12e',Y:'#c99a16',w:'#f1d9ae',k:'#3a3a3a'},g:[
@@ -246,7 +245,7 @@ function sprite(cv,key){
 const SPC={};const spr=k=>SPC[k]||(SPC[k]=sprite(document.createElement('canvas'),k));
 
 /* ===== 描画の道具（X に描く） ===== */
-const fx=$('#fx'),g=fx.getContext('2d'),bc=$('#bc'),b=bc.getContext('2d');
+const fx=$('#fx'),g=fx.getContext('2d'),bfx=$('#bfx'),bg2=bfx.getContext('2d'),bc=$('#bc'),b=bc.getContext('2d');
 let X=g,P=4,W=0,H=0;
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
@@ -337,37 +336,30 @@ const FX={
 
 /* ===== 見た目の案ごとの絵 ===== */
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
-/* パレット案：絵の具のかたまり */
-function blob(col,i){
- const S=24,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),R=9.5;
- const rr=a=>R+Math.sin(a*3+i)*1.2+Math.sin(a*5+i*2)*.7;
- const inside=(px,py,k)=>{const dx=px-S/2+.5,dy=py-S/2+.5,a=Math.atan2(dy,dx);return Math.hypot(dx,dy)<=rr(a)+k};
+/* 浮かぶチップ：角の丸い四角に、光と影の段 */
+function chip(col){
+ const S=24,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ const inR=(px,py,k)=>{const m=2+k,r=5-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
  for(let y=0;y<S;y++)for(let X2=0;X2<S;X2++){
-  if(inside(X2,y,0)){const dx=X2-S/2,dy=y-S/2;x.fillStyle=(dx+dy>7)?shade(col,-.22):(dx+dy<-9)?shade(col,.18):col;x.fillRect(X2,y,1,1)}
-  else if(inside(X2,y,1.2)){x.fillStyle='rgba(30,16,6,.55)';x.fillRect(X2,y,1,1)}}
- x.fillStyle='rgba(255,255,255,.75)';x.fillRect(7,6,3,1);x.fillRect(6,7,1,2);
+  if(!inR(X2,y,-1))continue;
+  if(!inR(X2,y,0)){x.fillStyle='rgba(20,10,30,.8)';x.fillRect(X2,y,1,1);continue}
+  x.fillStyle=!inR(X2,y,2)?(X2+y<S?shade(col,.28):shade(col,-.3)):col;x.fillRect(X2,y,1,1)}
+ x.fillStyle='rgba(255,255,255,.8)';x.fillRect(5,4,4,1);x.fillRect(4,5,1,3);
  return c.toDataURL();
 }
 function deckDraw(){
  const cv=$('#deck'),S=120,c=cv.getContext('2d');cv.width=cv.height=S;const C=S/2,R=S/2-1;
  const img=c.createImageData(S,S),d=img.data,put=(x,y,h)=>{const o=(y*S+x)*4;d[o]=parseInt(h.slice(1,3),16);d[o+1]=parseInt(h.slice(3,5),16);d[o+2]=parseInt(h.slice(5,7),16);d[o+3]=255};
  if(LOOK==='palette'){
-  /* 本物のパレットの形：横長の卵形、左下に指のくぼみ、その上に親指の穴 */
-  const PW=168,PH=120;cv.width=PW;cv.height=PH;const im=c.createImageData(PW,PH),dd=im.data;
-  const put2=(x,y,h)=>{const o=(y*PW+x)*4;dd[o]=parseInt(h.slice(1,3),16);dd[o+1]=parseInt(h.slice(3,5),16);dd[o+2]=parseInt(h.slice(5,7),16);dd[o+3]=255};
-  const ex=84,ey=60,erx=83,ery=58.5,nx=6,ny=99,nr=19,hx=20,hy=66,hr=7.5;
-  const inPal=(x,y,k)=>{const u=(x-ex)/(erx-k),v=(y-ey)/(ery-k);/* 右側をすこし細く */const sq=x>ex?1+((x-ex)/erx)*.12:1;return u*u+v*v*sq*sq<=1&&Math.hypot(x-nx,y-ny)>nr+k&&Math.hypot(x-hx,y-hy)>hr+k};
-  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const X2=x+.5,Y=y+.5;
-   if(!inPal(X2,Y,0))continue;
-   if(!inPal(X2,Y,1.3)){put2(x,y,'#3a2414');continue}
-   let col='#d8ab6e';const g2=Math.sin((x*.42+Math.sin(y*.07)*6)+Math.sin(y*.025)*3);
-   if(g2>.84)col='#c4924f';else if(g2<-.92)col='#e4bd84';
-   if(!inPal(X2,Y,4)){col=(Y<ey-8&&X2>30)||(X2<hx+hr+4&&Y<hy)?'#f0cf9a':'#a8743c'}
-   put2(x,y,col)}
-  c.putImageData(im,0,0);
-  /* 乾いた絵の具のあと */
-  ALL.forEach((w,i)=>{for(let n=0;n<3;n++){const a=hash(i,n+30)*6.283,rr=.35+hash(n,i+31)*.45,px=96+Math.cos(a)*60*rr,py=60+Math.sin(a)*48*rr;
-   for(let k=0;k<5;k++){const qx=Math.round(px+(hash(i+k,n)-.5)*5),qy=Math.round(py+(hash(k,i+n)-.5)*3);if(!inPal(qx,qy,5))continue;c.fillStyle=w.bg;c.fillRect(qx,qy,hash(k,n)>.5?2:1,1)}}});
+  /* 光の台：作品の色に染まる楕円。外へ行くほど暗く、点の軌道と内側の輪 */
+  const w=curW||ALL[0],PW=150,PH=120;cv.width=PW;cv.height=PH;
+  const ex=75,ey=60,erx=74,ery=59,tRy=49.4,tRx=tRy*1.22,hr=28;
+  const c1=mix(w.bg,w.ink,.26),c2=mix(w.bg,w.ink,.17),c3=mix(w.bg,w.ink,.1),rim=mix(w.bg,w.ink,.55),dot=mix(w.bg,w.acc,.7);
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const X2=x+.5-ex,Y=y+.5-ey,e=Math.hypot(X2/erx,Y/ery);if(e>1)continue;
+   let col;if(e>1-1.4/ery)col=rim;else{const th=(BAYER[(y&3)*4+(x&3)]+.5)/16,lv=e*2.2+th*.9;col=lv<1.1?c1:lv<1.9?c2:c3}
+   const te=Math.hypot(X2/tRx,Y/tRy);if(Math.abs(te-1)<.012&&((Math.atan2(Y,X2)*40|0)&1))col=dot;
+   const hd=Math.hypot(X2,Y);if(Math.abs(hd-hr-4)<.7&&((Math.atan2(Y,X2)*30|0)%3===0))col=rim;
+   c.fillStyle=col;c.fillRect(x,y,1,1)}
  }else{
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
    const dx=x-C+.5,dy=y-C+.5,r=Math.hypot(dx,dy);if(r>R)continue;const a=Math.atan2(dy,dx);
@@ -383,10 +375,10 @@ function deckDraw(){
 function deckEdge(){
  if(LOOK!=='palette')return;const src=$('#deck');document.querySelectorAll('.deck.edge').forEach(e=>e.remove());
  for(let k=6;k>=1;k--){const c=document.createElement('canvas');c.className='deck edge';c.style.setProperty('--z',k);c.setAttribute('aria-hidden','true');c.width=src.width;c.height=src.height;
-  const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=k===6?'#2a170b':'#7a4f26';x.fillRect(0,0,c.width,c.height);src.before(c)}
+  const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';const w=curW||ALL[0];x.fillStyle=k===6?shade(w.bg,-.6):shade(mix(w.bg,w.ink,.1),-.3);x.fillRect(0,0,c.width,c.height);src.before(c)}
 }
 const pinCv=$('#pin canvas');
-function pinDraw(acc){if(LOOK==='palette')SP.brush.p.t=acc;sprite(pinCv,LOOK==='palette'?'brush':'pencil')}
+function pinDraw(acc){if(LOOK==='palette')SP.arrow.p.a=acc;sprite(pinCv,LOOK==='palette'?'arrow':'pencil')}
 function tick(){const p=$('#pin');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick')}
 
 /* ===== 棚 ===== */
@@ -397,14 +389,16 @@ const EXTRA=[
 const ALL=WORKS.concat(EXTRA);
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
-ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--blob:url(${blob(w.bg,i)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
+ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(w.bg)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
 /* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
 let rotT=0,rotV=0,spring=false,lastS=0;
+const SH=LOOK==='palette'?tiles.map(()=>{const d=document.createElement('i');d.className='sh';ring.prepend(d);return d}):[];
 function place(){
  if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=50;
  tiles.forEach((t,i)=>{const th=(i*STEP+rot)*Math.PI/180,x=Math.sin(th)*Rx,y=-Math.cos(th)*Ry;
-  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*.32).toFixed(1)}px)`});
+  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*.4).toFixed(1)}px) translateY(var(--lift,0px))`;
+  SH[i].style.transform=`translate(${x.toFixed(1)}px,${(y+it*.1).toFixed(1)}px) scaleY(.8)`});
 }
 function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(LOOK!=='palette'||reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
@@ -427,7 +421,7 @@ function paint(i){
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${w.title}</span></h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>${w.sns||w.soon?'':'<p class="note">絵と説明文は仮です</p>'}<p class="hint">ダイヤルを回す・押す、または ← → で選べます</p>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
- wallMk(w);pinDraw(w.acc);
+ wallMk(w);pinDraw(w.acc);if(LOOK==='palette'){deckDraw();deckEdge();place()}
 }
 async function go(i,how){
  i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);
@@ -475,12 +469,7 @@ function wallMk(w){
  curW=w;if(!WW)return;const c=document.createElement('canvas');c.width=WW;c.height=WH;const x=c.getContext('2d');
  const px=(X2,Y,col)=>{x.fillStyle=col;x.fillRect(X2,Y,1,1)};
  if(LOOK==='palette'){
-  /* 画布の布目と、絵の具のはね */
-  x.fillStyle=w.bg;x.fillRect(0,0,WW,WH);const lt=shade(w.bg,.05),dk=shade(w.bg,-.05);
-  for(let Y=0;Y<WH;Y++)for(let X2=0;X2<WW;X2++){const v=(X2%2)^(Y%2);if(v&&hash(X2,Y)<.55)px(X2,Y,(Y%4<2)?lt:dk)}
-  ALL.forEach((o,i)=>{if(o===w)return;for(let n=0;n<2;n++){const cx=hash(i,50+n)*WW,cy=hash(i,60+n)*WH,b=dialBox();if(cx>b.x-6&&cx<b.x+b.w+6&&cy>b.y-6&&cy<b.y+b.h+6)continue;
-   const r=1.5+hash(i,70+n)*2.5;for(let Y=-r;Y<=r;Y++)for(let X2=-r;X2<=r;X2++)if(X2*X2+Y*Y<=r*r)px(Math.round(cx+X2),Math.round(cy+Y),o.bg);
-   for(let k=0;k<6;k++){const a=hash(i*7+k,n)*6.28,dd=r+2+hash(k,i+n)*6;px(Math.round(cx+Math.cos(a)*dd),Math.round(cy+Math.sin(a)*dd),o.bg)}}});
+  x.fillStyle=w.bg;x.fillRect(0,0,WW,WH);
  }else{
   /* 机の木目 */
   const PH=16;for(let Y=0;Y<WH;Y++){const pl=Math.floor(Y/PH),yy=Y%PH,base=pl%2?'#4a3020':'#553722';
@@ -526,7 +515,7 @@ let cur=null;
 function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
 function loop(now){
  springStep(now);wallDraw(now);
- X=g;g.clearRect(0,0,W,H);
+ g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
  if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(t>=1){const r=cur.res;cur=null;r()}}
  bootDraw(now);
  requestAnimationFrame(loop);
@@ -573,7 +562,7 @@ $('#boot').addEventListener('click',start);
 /* ===== 起動 ===== */
 function size(){
  P=innerWidth<520?3:Math.max(4,Math.round(Math.min(innerWidth,innerHeight)/115));W=Math.ceil(innerWidth/P);H=Math.ceil(innerHeight/P);
- for(const c of[fx,bc]){c.width=W;c.height=H;c.style.width=W*P+'px';c.style.height=H*P+'px'}
+ for(const c of[fx,bc,bfx]){c.width=W;c.height=H;c.style.width=W*P+'px';c.style.height=H*P+'px'}
  layoutLogo();wallSize();
 }
 function mini(){const o=pts('SARIA',8),c=$('#mini');c.width=o.w+2;c.height=o.h+2;const x=c.getContext('2d');x.fillStyle='#120a1a';for(const[a,y]of o.a)x.fillRect(a+1,y+1,1,1);x.fillStyle='#f6b042';for(const[a,y]of o.a)x.fillRect(a,y,1,1)}
@@ -587,7 +576,6 @@ async function boot(data){
  if((data&&data.v==='lib')||hi>=0){bootOn=false;show('lib');setRot(-Math.max(0,hi)*STEP);paint(Math.max(0,hi));return}
  setTimeout(()=>$('#boot').classList.add('ready'),reduce?0:1500);
 }
-document.querySelectorAll('.cmp a').forEach(a=>{if(a.dataset.l===LOOK)a.setAttribute('aria-current','page');a.addEventListener('click',e=>{e.preventDefault();location.href=a.getAttribute('href')+(ci>=0?'#'+ALL[ci].id:'#'+ALL[0].id)})});
 window.claude?.hot?.snapshot?.(()=>({v:view}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
