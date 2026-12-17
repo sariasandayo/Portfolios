@@ -283,20 +283,6 @@ const IA={};
  mkF('soon','0',B,0);mkF('soon','d',gMv(B,0,9,11,10,0,-1),0);mkF('soon','L',gMv(B,0,0,11,3,-1,0),0);mkF('soon','R',gMv(B,0,0,11,3,1,0),0);
  IA.soon=[['0',1600],['d',180],['0',180],['L',320],['R',320],['0',900]];
 })();
-/* だめけーの背景の絵：種族値の六角チャートとHPゲージ（文字なし） */
-(()=>{const g=[],R=7.4,cx=8,cy=7,st=[.85,.6,.75,.5,.8,.65],V=[],S=[];
- for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180;V.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R]);S.push([cx+Math.cos(a)*R*st[i],cy+Math.sin(a)*R*st[i]])}
- const inP=(x,y,P)=>{let o=false;for(let i=0,j=5;i<6;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o}return o};
- for(let y=0;y<15;y++){let r='';for(let x=0;x<17;x++){const px=x+.5-.5,py=y+.5-.5;
-  if(!inP(px,py,V)){r+='.';continue}
-  if(inP(px,py,S)){r+='p';continue}
-  const dx=px-cx,dy=py-cy,a=Math.atan2(dy,dx);let spoke=false;for(let i=0;i<6;i++){const b=(-90+60*i)*Math.PI/180;if(Math.abs(Math.sin(a-b))*Math.hypot(dx,dy)<.5&&Math.cos(a-b)>0)spoke=true}
-  r+=spoke?'l':'w'}g.push(r)}
- SP.bg_chart={p:{w:'#ffffff',l:'#f3c6d0',p:'#ff9fb2'},g};
- for(let n=0;n<=20;n++){const f=n/20,c=f>.5?['g','G']:f>.25?['y','Y']:['r','R'],G=[];
-  for(let y=0;y<6;y++){let r='';for(let x=0;x<22;x++){if(y===0||y===5||x===0||x===21){r+='w';continue}r+=x-1<n?(y===1?c[1]:c[0]):'d'}G.push(r)}
-  SP['bg_hp'+n]={p:{w:'#ffffff',d:'#f6d5dd',g:'#6fdc9a',G:'#c4f5d6',y:'#ffd45c',Y:'#fff0a8',r:'#ff7a7a',R:'#ffc2c2'},g:G}}
-})();
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
  const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]];
@@ -387,23 +373,32 @@ const FX={
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
-  const pics=k=>{ // k: 0→1 で左右から入る。チップと同じ描き方の、輪郭つきの淡いドット絵
-   const sc=lw?1:2,cy=Math.round(H*(lw?.8:.75)),q=ease(k);
+  const pics=k=>{const cy=Math.round(H*(lw?.8:.75)); // k: 0→1 で左右から中央へ
+   const sz=Math.round(lw?Math.min(W*.07,H*.15):Math.min(W*.2,H*.22)),gap=Math.round(sz*1.25),q=ease(k);
    const ax=Math.round((lw?W*.09:W*.24)-(1-q)*W*.7),bx=Math.round((lw?W*.85:W*.68)+(1-q)*W*.7);
-   const ch=spr('bg_chart'),n=Math.round(20-12*q),hb=spr('bg_hp'+n);
-   X.imageSmoothingEnabled=false;
-   X.drawImage(ch,ax-(ch.width*sc>>1),cy-(ch.height*sc>>1),ch.width*sc,ch.height*sc);
-   X.drawImage(hb,bx-(hb.width*sc>>1),cy-(hb.height*sc>>1),hb.width*sc,hb.height*sc);
+   /* 種族値の六角チャート：外枠・軸・塗った形 */
+   const R0=sz,V=[],S=[];for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180,r=[.95,.6,.85,.5,.9,.7][i];V.push([Math.cos(a),Math.sin(a)]);S.push([Math.cos(a)*r,Math.sin(a)*r])}
+   const inP=(x,y,P)=>{let o=false;for(let i=0,j=5;i<6;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)o=!o}return o};
+   for(let y=-R0-1;y<=R0+1;y++)for(let x=-R0-1;x<=R0+1;x++){const u=x/R0,v=y/R0;
+    if(inP(u,v,S))rect(P2.dk,ax+x,cy+y,1,1);
+    else if(inP(u,v,V.map(([a,b])=>[a*1,b*1]))&&!inP(u,v,V.map(([a,b])=>[a*(1-1.6/R0),b*(1-1.6/R0)])))rect('#ffffff',ax+x,cy+y,1,1)}
+   for(const[a,b]of V)for(let k2=0;k2<R0;k2+=2)rect(P2.lt,ax+Math.round(a*k2),cy+Math.round(b*k2),1,1);
+   for(let i=0;i<6;i++)rect('#ffffff',ax+Math.round(S[i][0]*R0)-1,cy+Math.round(S[i][1]*R0)-1,2,2);
+   /* HPゲージ：チャートと同じ1ドットの細かさ。白い枠、淡い地、淡い色のゲージが減る（文字なし） */
+   const fr=1-.6*q,gw=Math.round(sz*1.8),gh=Math.max(5,Math.round(sz*.28)),x0=bx-(gw>>1),y0=Math.round(cy-gh/2);
+   rect('#ffffff',x0+1,y0,gw-2,gh);rect('#ffffff',x0,y0+1,gw,gh-2);rect(P2.lt,x0+1,y0+1,gw-2,gh-2);
+   const fw=Math.round((gw-2)*fr),fc=fr>.5?['#a8ecc4','#e3fbec']:fr>.25?['#ffe08a','#fff6cf']:['#ffb0b0','#ffe0e0'];
+   rect(fc[0],x0+1,y0+1,fw,gh-2);rect(fc[1],x0+1,y0+1,fw,1);
   };
   if(t<.5){const u=t/.5,n=8,bh=Math.ceil(H/n);
    for(let i=0;i<n;i++){const f=ease(cl(u*1.6-i*.05,0,1));if(!f)continue;const w=Math.ceil(W*f),y=i*bh;
-    if(i%2){rect(P2.cover,W-w,y,w,bh);rect('#ffffff',W-w,y,1,bh)}else{rect(P2.cover,0,y,w,bh);rect('#ffffff',w-1,y,1,bh)}}
+    if(i%2){rect(P2.dk,W-w,y,w,bh);rect('#ffffff',W-w,y,1,bh)}else{rect(P2.dk,0,y,w,bh);rect('#ffffff',w-1,y,1,bh)}}
    if(u>.55)pics((u-.55)/.45);return}
-  if(t<.68){rect(P2.cover,0,0,W,H);pics(1);return}
+  if(t<.68){rect(P2.dk,0,0,W,H);pics(1);return}
   if(t>=1){pics(1);return}
   const R=ease((t-.68)/.32)*Math.hypot(W,H)*.62,cx=W/2;
   for(let y=0;y<H;y++){const dy=Math.abs(y-cy),hw=dy>R?-1:Math.floor(Math.min(R*.866,(R-dy)*1.732));
-   if(hw<0){rect(P2.cover,0,y,W,1);continue}rect(P2.cover,0,y,cx-hw,1);rect(P2.cover,cx+hw,y,W,1);rect('#ffffff',cx-hw-1,y,1,1);rect('#ffffff',cx+hw,y,1,1)}
+   if(hw<0){rect(P2.dk,0,y,W,1);continue}rect(P2.dk,0,y,cx-hw,1);rect(P2.dk,cx+hw,y,W,1);rect('#ffffff',cx-hw-1,y,1,1);rect('#ffffff',cx+hw,y,1,1)}
   pics(1);
  },
 };
