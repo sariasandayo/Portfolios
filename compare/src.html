@@ -103,16 +103,19 @@ button{font:inherit;color:inherit}
 [data-look=palette] .dial{perspective:calc(var(--D)*2.6)}
 [data-look=palette] .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
 [data-look=palette] .ring,[data-look=palette] .hub,[data-look=palette] .pinw{transform-style:preserve-3d}
-[data-look=palette] .deck{transform:translateZ(calc(var(--D)*-.0045*var(--z,0))) rotate(var(--rot))}
-[data-look=palette] .tile{transform-style:preserve-3d;transform:rotate(calc(var(--a)*1deg)) translateY(calc(var(--D)/-2 + var(--it)/2 + var(--inset,6px))) rotate(calc(var(--a)*-1deg - var(--rot))) translateY(calc(var(--it)*.1)) rotateX(calc(var(--tx)*-1)) translateY(calc(var(--it)*-.32))}
+[data-look=palette] .deck{inset:0 auto 0 -30%;width:140%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
+[data-look=palette] .ring{transform:none;transform-style:preserve-3d}
+[data-look=palette] .tile{transition:none}
+[data-look=palette] .tile{transform-style:preserve-3d}
 [data-look=palette] .tile canvas{position:relative;top:-6%}
 [data-look=palette] .hub{overflow:visible;transform-style:preserve-3d}
 [data-look=palette] .hub .stand{position:absolute;inset:0 0 40% 0;place-items:end center;transform-origin:50% 100%;transform:translateZ(2px) rotateX(calc(var(--tx)*-1))}
 [data-look=palette] .hub canvas{width:46%}
 [data-look=palette] .pinw{transform-origin:50% 0;transform:rotateX(calc(var(--tx)*-1))}
 [data-look=palette] .pin{top:calc(var(--D)*-.16)}
-[data-look=palette]{--D:min(84vh,700px)}
-@media(max-width:760px){[data-look=palette]{--D:min(94vw,60vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.1) 0 calc(var(--D)*-.12)}}
+[data-look=palette]{--D:min(74vh,560px,50vw)}
+[data-look=palette] .dial{margin:0 calc(var(--D)*.1) 0 calc(var(--D)*.3)}
+@media(max-width:760px){[data-look=palette]{--D:min(67vw,50vh)}[data-look=palette] .stage{gap:0}[data-look=palette] .dial{margin:calc(var(--D)*-.1) calc(var(--D)*.1) calc(var(--D)*-.06) calc(var(--D)*.3)}}
 /* ---- 作業台案 ---- */
 [data-look=desk] #lib{background:#3a2618}
 [data-look=desk] .dial::before{display:none}
@@ -349,19 +352,22 @@ function deckDraw(){
  const cv=$('#deck'),S=120,c=cv.getContext('2d');cv.width=cv.height=S;const C=S/2,R=S/2-1;
  const img=c.createImageData(S,S),d=img.data,put=(x,y,h)=>{const o=(y*S+x)*4;d[o]=parseInt(h.slice(1,3),16);d[o+1]=parseInt(h.slice(3,5),16);d[o+2]=parseInt(h.slice(5,7),16);d[o+3]=255};
  if(LOOK==='palette'){
-  const ha=(STEP/2+180)*Math.PI/180,hx=C+Math.sin(ha)*R*.66,hy=C-Math.cos(ha)*R*.66,hr=7;
-  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
-   const dx=x-C+.5,dy=y-C+.5,r=Math.hypot(dx,dy),hd=Math.hypot(x-hx+.5,y-hy+.5);
-   if(r>R||hd<hr)continue;
-   if(r>R-1.2||hd<hr+1.2){put(x,y,'#3a2414');continue}
-   let col='#d8ab6e';const g2=Math.sin((x*.55+Math.sin(y*.09)*5)+Math.sin(y*.03)*3);
-   if(g2>.82)col='#c4924f';else if(g2<-.9)col='#e4bd84';
-   if(r>R-4){const a=Math.atan2(dy,dx);col=(a<-Math.PI*.25&&a>-Math.PI*.95)?'#f0cf9a':'#a8743c'}
-   if(hd<hr+3.5)col='#a8743c';
-   put(x,y,col)}
-  c.putImageData(img,0,0);
-  /* パレットの上の絵の具のよごれ */
-  ALL.forEach((w,i)=>{const a=((i+.5)*STEP)*Math.PI/180,rr=R*.7;for(let k=0;k<7;k++){const t=k/6-.5,aa=a+t*.35,px=Math.round(C+Math.sin(aa)*(rr+hash(i,k)*5)),py=Math.round(C-Math.cos(aa)*(rr+hash(k,i)*5));if(Math.hypot(px-hx,py-hy)<hr+4)continue;c.fillStyle=k<3?w.bg:ALL[(i+1)%N].bg;c.fillRect(px,py,hash(i+k,3)>.5?2:1,1)}});
+  /* 本物のパレットの形：横長の卵形、左下に指のくぼみ、その上に親指の穴 */
+  const PW=168,PH=120;cv.width=PW;cv.height=PH;const im=c.createImageData(PW,PH),dd=im.data;
+  const put2=(x,y,h)=>{const o=(y*PW+x)*4;dd[o]=parseInt(h.slice(1,3),16);dd[o+1]=parseInt(h.slice(3,5),16);dd[o+2]=parseInt(h.slice(5,7),16);dd[o+3]=255};
+  const ex=84,ey=60,erx=83,ery=58.5,nx=6,ny=99,nr=19,hx=20,hy=66,hr=7.5;
+  const inPal=(x,y,k)=>{const u=(x-ex)/(erx-k),v=(y-ey)/(ery-k);/* 右側をすこし細く */const sq=x>ex?1+((x-ex)/erx)*.12:1;return u*u+v*v*sq*sq<=1&&Math.hypot(x-nx,y-ny)>nr+k&&Math.hypot(x-hx,y-hy)>hr+k};
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const X2=x+.5,Y=y+.5;
+   if(!inPal(X2,Y,0))continue;
+   if(!inPal(X2,Y,1.3)){put2(x,y,'#3a2414');continue}
+   let col='#d8ab6e';const g2=Math.sin((x*.42+Math.sin(y*.07)*6)+Math.sin(y*.025)*3);
+   if(g2>.84)col='#c4924f';else if(g2<-.92)col='#e4bd84';
+   if(!inPal(X2,Y,4)){col=(Y<ey-8&&X2>30)||(X2<hx+hr+4&&Y<hy)?'#f0cf9a':'#a8743c'}
+   put2(x,y,col)}
+  c.putImageData(im,0,0);
+  /* 乾いた絵の具のあと */
+  ALL.forEach((w,i)=>{for(let n=0;n<3;n++){const a=hash(i,n+30)*6.283,rr=.35+hash(n,i+31)*.45,px=96+Math.cos(a)*60*rr,py=60+Math.sin(a)*48*rr;
+   for(let k=0;k<5;k++){const qx=Math.round(px+(hash(i+k,n)-.5)*5),qy=Math.round(py+(hash(k,i+n)-.5)*3);if(!inPal(qx,qy,5))continue;c.fillStyle=w.bg;c.fillRect(qx,qy,hash(k,n)>.5?2:1,1)}}});
  }else{
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
    const dx=x-C+.5,dy=y-C+.5,r=Math.hypot(dx,dy);if(r>R)continue;const a=Math.atan2(dy,dx);
@@ -393,8 +399,21 @@ const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial'
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--blob:url(${blob(w.bg,i)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
-function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg')}
-function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;setRot(rot+d)}
+/* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
+let rotT=0,rotV=0,spring=false,lastS=0;
+function place(){
+ if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=50;
+ tiles.forEach((t,i)=>{const th=(i*STEP+rot)*Math.PI/180,x=Math.sin(th)*Rx,y=-Math.cos(th)*Ry;
+  t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*.32).toFixed(1)}px)`});
+}
+function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
+function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(LOOK!=='palette'||reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
+function springStep(now){
+ if(!spring)return;const dt=Math.min(.05,(now-lastS)/1000);lastS=now;
+ rotV+=((rotT-rot)*170-rotV*21)*dt;setRot(rot+rotV*dt);
+ if(Math.abs(rotT-rot)<.05&&Math.abs(rotV)<1){spring=false;rotV=0;setRot(rotT)}
+}
+addEventListener('resize',()=>place());
 function paint(i){
  const w=ALL[i];ci=i;
  lib.style.setProperty('--wbg',w.bg);lib.style.setProperty('--wink',w.ink);lib.style.setProperty('--wacc',w.acc);
@@ -426,7 +445,7 @@ let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
 function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
 const ang=e=>{const r=hub.getBoundingClientRect(),k=r.height/r.width||1;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
-dial.addEventListener('pointerdown',e=>{if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
+dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
  if(drag.moved){const n=performance.now(),dt=Math.max(1,n-drag.lt);drag.v=drag.v*.6+(d/dt)*.4;drag.lt=n;drag.a+=d;setRot(rot+d);mark()}});
 addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
@@ -506,7 +525,7 @@ function wallDraw(now){
 let cur=null;
 function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
 function loop(now){
- wallDraw(now);
+ springStep(now);wallDraw(now);
  X=g;g.clearRect(0,0,W,H);
  if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(t>=1){const r=cur.res;cur=null;r()}}
  bootDraw(now);
