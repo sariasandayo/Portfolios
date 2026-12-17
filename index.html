@@ -166,7 +166,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    shots: 実際の画面の枚数（shots/<id>-1.webp, -2.webp … を置く。縦390×844） */
 const WORKS=[
  {id:'banbanyugi',shots:4,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の/盤上遊戯の/「盤」と「駒」を/組み合わせて戦う。/20種類の/ボードゲームが/参戦。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'board'},
- {id:'karaage',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry'},
+ {id:'karaage',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry',pal:{bg:'#f6b94e',ink:'#4a2810',acc:'#d8573a',lt:'#ffd88a',dk:'#e09a30',cover:'#5a3418',chip:'#fff0cc'}},
  {id:'purin',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding',pal:{bg:'#ffd66e',ink:'#5a3418',acc:'#d2652a',lt:'#ffe7a3',dk:'#f2b84b',cover:'#6b3a17',chip:'#fff1c4'}},
  {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'flow',pal:{bg:'#c63d55',ink:'#fff8ec',acc:'#ffc94a',lt:'#e06a80',dk:'#a92c44',cover:'#5a1a28',chip:'#ffe0e4',dot:'#d65e72'}},
  {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart',pal:{bg:'#2a2735',ink:'#f3ecd8',acc:'#e8c547',lt:'#4a4560',dk:'#1c1a25',cover:'#15131c',chip:'#e6e1f2',dot:'#433f52'}},
@@ -176,6 +176,8 @@ const WORKS=[
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
 /* ===== ドット絵（仮） ===== */
+/* からあげの形（アイコン・演出・背景の絵で共通）。生の肉・揚げた衣・背景用の淡い版 */
+const KAG=['..ggg.ggg..','.gyyggyygg.','ggyggoggyog','gygggggoggg','ggogyggggog','gggggogyggo','.gogggggog.','..oggoggo..','...ooooo...'];
 const SP={
  mascot:{p:{m:'#ff8fab',M:'#d9607f',k:'#2a1838',w:'#ffffff',c:'#ffc2d1'},g:[
  '..m......m..','.mmm....mmm.','.mcmmmmmmcm.','mmmmmmmmmmmm','mmwkmmmmwkmm','mmkkmmmmkkmm','mcmmmMMmmmcm','mmmmmmmmmmmm','.mmmmmmmmmm.','.MmmmmmmmmM.','..MM....MM..']},
@@ -236,12 +238,20 @@ const IA={};
  mkF('banban','w1',gMv(B,6,3,11,6,0,-1),2);mkF('banban','w2',gMv(B,6,3,11,6,0,-2),2);
  mkF('banban','hit',gSet(B,[[0,7,'y'],[5,7,'y'],[6,7,'y'],[11,7,'y']]),2,{y:'#fff3a0'});
  IA.banban=[['0',1600],['b1',70],['b2',140],['b1',70],['hit',90],['0',300],['w1',70],['w2',140],['w1',70],['hit',90],['0',500]];
- /* からあげ：油がはねて、金メダルがゆれる */
- B=gPad(SP.karaage.g,1);
- const sp=[[[11,2,'s'],[9,1,'s'],[1,8,'s']],[[11,4,'s'],[10,0,'s'],[0,10,'s'],[11,10,'s']],[[10,2,'s'],[2,7,'s']],[]];
- const hl=[[],[[5,6,'g'],[6,7,'y']],[[4,7,'y'],[8,9,'y']],[[5,6,'g'],[9,8,'y']]];
- [0,1,2,3].forEach(i=>{let g=B;if(i===1)g=gMv(g,0,0,5,3,-1,0);if(i===3)g=gMv(g,0,0,5,3,1,0);mkF('karaage',''+i,gSet(g,sp[i].concat(hl[i])),1,{s:'#ffe9a8'})});
- IA.karaage=[['0',900],['1',220],['2',220],['3',220],['0',900],['2',220]];
+ /* からあげ：衣のでこぼこを細かく、金メダルは少し大きく。動きはメダルの光だけ */
+ {const KA=KAG;const _u=['..ggg.ggg..','.gyyggyygg.','ggyggoggyog','gygggggoggg','ggogyggggog','gggggogyggo','.gogggggog.','..oggoggo..','...ooooo...'];
+  const MD=['.rr.RR.','..rRr..','..mmm..','.mMMMm.','mMhMMMm','mMMSMMm','mMMMMMm','.mMMMd.','..mmm..'];
+  const a=Array.from({length:14},()=>[...'................']);
+  KA.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')a[y+5][x+5]=c}));
+  const md=(x,y)=>y>=0&&y<9&&x>=0&&x<7&&MD[y][x]!=='.';
+  MD.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')a[y][x]=c}));
+  for(let y=0;y<14;y++)for(let x=0;x<16;x++)if(!md(x,y)&&a[y][x]!=='.'&&(md(x-1,y)||md(x,y-1)||md(x-1,y-1)))a[y][x]='k';
+  SP.karaage={p:{g:'#e9a23b',y:'#ffd77a',o:'#b8641e',m:'#ffcc33',M:'#f2b21f',h:'#fff3b0',S:'#fff3b0',d:'#c98a12',r:'#d8433a',R:'#a82e2a',k:'#4a2d5e',w:'#ffffff'},g:a.map(r=>r.join(''))}}
+ B=SP.karaage.g;
+ const disc=(x,y)=>'mMhSd'.includes(B[y][x])&&y<9&&x<7;
+ const glint=n=>{const L=[];for(let y=2;y<9;y++)for(let x=0;x<7;x++)if(disc(x,y)&&(x+y===n||x+y===n+1))L.push([x,y,'w']);return L};
+ mkF('karaage','0',B,0);mkF('karaage','1',gSet(B,glint(4)),0);mkF('karaage','2',gSet(B,glint(6)),0);mkF('karaage','3',gSet(B,glint(8)),0);
+ IA.karaage=[['0',2600],['1',90],['2',90],['3',90],['0',1400]];
  /* プリン：ぷるんと縮んで伸び、左右にゆれが残る */
  B=gPad(SP.purin.g,1);
  /* プリン：上のほうだけが、ときどき小さくぷるんと揺れる */
@@ -376,6 +386,11 @@ const DES=(()=>{const W1='#ffffff',pl=(c,P2)=>mix(c,P2.bg,.12);
  ]})();
 /* 流れ落ちる食材：演出が終わっても、画面の下まで流れ切るまで描き続ける */
 function flowIt(s){const T=(performance.now()-s.T0)/1600;let left=0;for(const o of s.it){const a=T-o.ts;if(a<0){left=1;continue}const sz=16*o.sc,y=-sz+a*o.v*H;if(y>H)continue;left=1;const x=o.x*(W+sz)-sz+Math.sin(a*9+o.ph)*3;X.drawImage(spr('ing'+o.k),Math.round(x),Math.round(y),sz,sz)}if(!left)s.it=null}
+/* からあげの泡：肉のまわりから次々と上がり、演出が終わってもしばらく上がり続ける */
+function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600,lw=W>H,cx=W*(lw?.74:.5),cy=H*(lw?.6:.74);
+ if(!s.bb)s.bb=Array.from({length:Math.round(60+W*H/350)},(_,i)=>({ts:.24+hash(i,81)*1.3,dx:(hash(i,82)-.5),r:1+Math.floor(hash(i,83)*4),v:.12+hash(i,84)*.25,ph:hash(i,85)*6.28}));
+ for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=cy-a*o.v*H*1.4;if(y<-8)continue;const x=cx+o.dx*W*(.18+a*.5)+Math.sin(a*8+o.ph)*3,r=o.r;
+  for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));rect('#fff6dc',x-w,y+yy,1,1);rect('#fff6dc',x+w,y+yy,1,1)}rect('#fff6dc',x-r+1,y-r,Math.max(1,r*2-1),1);rect('#fff6dc',x-r+1,y+r,Math.max(1,r*2-1),1);if(r>1)rect('#ffffff',x-r+1,y-r+1,1,1)}}
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
  board(t){ // 盤のマスがめくれて並び、石が落ちてくる
@@ -384,17 +399,28 @@ const FX={
    X.fillStyle=(i+j)%2?'#d39a55':'#8a5428';X.fillRect(i*B+((B-z)>>1),j*B+((B-z)>>1),z,z)}
   if(p>.8){const k=(p-.8)/.2;for(let n=0;n<16;n++){const i=Math.floor(hash(n,1)*nx),j=Math.floor(hash(n,2)*ny);disc(i*B+B/2,j*B+B/2-(1-k)*H*.5,B*.4,n%2?'#f4f1e8':'#151515')}}
  },
- fry(t,s){ // 油の泡と金メダル、そしてバツ
-  const p=tri(t),lv=H*(1-ease(p)*1.2);
-  if(!s.b)s.b=Array.from({length:70},(_,i)=>({x:hash(i,3)*W,ph:hash(i,4),sp:.6+hash(i,5),r:1+Math.floor(hash(i,6)*2)}));
-  for(let x=0;x<W;x+=2){const y=lv+Math.sin(x*.25+t*30)*2+Math.sin(x*.07-t*12)*3;rect('#e39b33',x,y,2,H*2);rect('#ffd77a',x,y,2,2)}
-  rect('#c97a28',0,lv+H*.3,W,H*2);
-  for(const o of s.b){const y=(((o.ph-t*o.sp*1.6)%1)+1)%1*H;if(y>lv+3)disc(o.x,y,o.r,'#ffe9a8')}
-  for(let i=0;i<40;i++){const f=(t*2.5+hash(i,9))%1,x=hash(i,10)*W,y=lv-Math.sin(hash(i,7)*3)*30*f+f*f*50;rect('#ffcf6a',x,y,1,1)}
-  if(t>.36&&t<.7){const k=cl((t-.36)/.08,0,1),R=Math.round(Math.min(W,H)*.17*k),cx=W/2,cy=H/2;
-   rect('#d8433a',cx-R*.75,cy-R*1.9,R*.5,R*1.3);rect('#d8433a',cx+R*.25,cy-R*1.9,R*.5,R*1.3);
-   disc(cx,cy,R+2,'#6b3f10');disc(cx,cy,R,'#ffcc33');disc(cx,cy,R*.72,'#f0b21c');disc(cx-R*.3,cy-R*.3,R*.22,'#fff2a6');
-   if(t>.52){const L=Math.round(R*1.5),th=Math.max(2,Math.round(R*.22));for(let i=-L;i<=L;i++){rect('#2a1838',cx+i-th/2,cy+i-th/2,th,th);rect('#2a1838',cx+i-th/2,cy-i-th/2,th,th)}}}
+ fry(t,s){ // 生の肉が油に飛び込み、はねた油が新しい色に。泡が次々と上がり、肉はきつね色に揚がる。そのあと皿盛りの絵
+  const P2=ALL.find(w=>w.fx==='fry').pal,lw=W>H,cx=Math.round(W*(lw?.74:.5)),cy=Math.round(H*(lw?.6:.74));
+  if(!SP.kaRaw){SP.kaRaw={o:'#7a3a3a',p:{g:'#f2a0a0',y:'#ffd6d0',o:'#d07070'},g:KAG};SP.kaFry={o:'#5a3418',p:{g:'#e9a23b',y:'#ffd77a',o:'#b8641e'},g:KAG};
+   SP.kaP={o:'#ffffff',p:{g:mix('#e9a23b',P2.bg,.45),y:mix('#ffd77a',P2.bg,.3),o:mix('#b8641e',P2.bg,.5)},g:KAG}}
+  if(t<1){if(!s.T0)s.T0=performance.now()-t*1600;
+   const k=lw?2:4,im=spr(t<.5?'kaRaw':'kaFry'),w=im.width*k,h=im.height*k;
+   if(t>=.22){const r=Math.hypot(W,H)*ease(cl((t-.22)/.32,0,1));disc(cx,cy,r,P2.bg);
+    if(t<.5)for(let i=0;i<26;i++){const a=hash(i,61)*6.28,q=(t-.22)/.28,d=q*(20+hash(i,62)*W*.4);rect('#fff2c8',cx+Math.cos(a)*d,cy+Math.sin(a)*d-q*(1-q)*30,2,2)}}
+   const y=t<.22?-h+(cy+h)*(t/.22)**2:cy+Math.sin(cl((t-.22)/.2,0,1)*Math.PI)*6;
+   bubbles(s);
+   if(t>=.42&&t<.58){X.globalAlpha=(t-.42)/.16;X.drawImage(spr('kaFry'),Math.round(cx-w/2),Math.round(y-h/2),w,h);X.globalAlpha=1;X.drawImage(spr('kaRaw'),0,0,0,0)}
+   X.imageSmoothingEnabled=false;if(!(t>=.42&&t<.58)){X.globalAlpha=t>.82?cl((1-t)/.18,0,1):1;X.drawImage(im,Math.round(cx-w/2),Math.round(y-h/2),w,h);X.globalAlpha=1}
+   return}
+  /* 皿にキャベツとからあげとレモン（1ドット、白い線と淡い色） */
+  if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
+  const px=Math.round(W*(lw?.76:.5)),py=Math.round(H*(lw?.86:.85)),pr=lw?30:34,Wh='#ffffff';
+  if(ap(0)){for(let x=-pr;x<=pr;x++){const yy=Math.round(Math.sqrt(1-(x/pr)**2)*7);rect(Wh,px+x,py+yy,1,1);rect(Wh,px+x,py-yy,1,1);if(yy>0)rect(mix('#ffffff',P2.bg,.35),px+x,py-yy+1,1,yy*2-1)}
+   rect(mix('#ffffff',P2.bg,.55),px-pr+6,py+2,pr*2-12,1)}
+  if(ap(1)){const dy=-hop(1);for(let i=0;i<46;i++){const x=px-pr*.75+hash(i,71)*pr*.9,y=py-10+hash(i,72)*9+dy,l=3+Math.floor(hash(i,73)*4);for(let j=0;j<l;j++)rect(mix(j%2?'#dff2b0':'#b8e08a',P2.bg,.15),x+j,y-(j>>1),1,1)}}
+  X.imageSmoothingEnabled=false;[[-2,-16,2],[9,-14,3],[3,-20,4],[14,-19,5]].forEach(([ox,oy,i])=>{if(ap(i))X.drawImage(spr('kaP'),px+ox,py+oy-hop(i))});
+  if(ap(6)){const lx=px+pr-12,ly=py-9-hop(6);for(let j=0;j<6;j++){rect(Wh,lx+j,ly-j,1,1);rect(mix('#fff3a0',P2.bg,.15),lx+j+1,ly-j+1,Math.max(0,7-j*1.2),1)}rect(Wh,lx,ly+1,8,1)}
+  bubbles(s);
  },
  pudding(t,s){ // プリンが皿にぷるんと落ち、スプーンでひと口ずつ食べられる。そのあと作中のデザートが並ぶ
   const P2=ALL.find(w=>w.fx==='pudding').pal,lw=W>H;
@@ -814,7 +840,7 @@ function motif(now){
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[1,1],flow:[1,1],chart:[1,1],page:[.5,.5],hp:[1,1]};let rest=null;
+const KEEP={board:[.5,.5],fry:[1,1],pudding:[1,1],flow:[1,1],chart:[1,1],page:[.5,.5],hp:[1,1]};let rest=null;
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;/* 途中で別の作品に切り替わった時は、実際に表示している作品の絵を残す */
   const f=ci>=0?ALL[ci].fx:null,k2=KEEP[f];rest=k2&&k2[1]!=null?{fn:FX[f],t:k2[1],s:f===name&&s?s:{lib:1,rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
