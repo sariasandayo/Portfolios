@@ -169,7 +169,7 @@ const WORKS=[
  {id:'karaage',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry'},
  {id:'purin',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding'},
  {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'cloche'},
- {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart'},
+ {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart',pal:{bg:'#ffd65c',ink:'#3b2a12',acc:'#3a3350',lt:'#ffeaa6',dk:'#efb12a',cover:'#2a2233',chip:'#fff1c2'}},
  {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#ebecea',ink:'#1a1a1a',acc:'#c8322f',icon:'shirt',fx:'page'},
  {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',btn:'つかう',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
 ];
@@ -256,11 +256,20 @@ const IA={};
  mkF('cloche','3',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[1,8,'*'],[10,7,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#ffffff'});
  mkF('cloche','4',gSet(gMv(B,0,3,11,10,0,-3),dish.concat([[2,7,'*'],[9,9,'*'],[10,6,'*']])),3,{f:'#e8743b',F:'#7ab648','*':'#fff3a0'});
  IA.cloche=[['0',2200],['1',90],['2',90],['3',260],['4',260],['3',260],['2',90],['1',90]];
- /* BLACK SWAN：波にゆられて浮き沈みし、ときどき首をのばす */
- B=gPad(SP.swan.g,1);const wv=g=>gMv(g,0,11,11,11,1,0);
- mkF('swan','a',B,1);mkF('swan','b',wv(gMv(B,0,1,11,10,0,-1)),1);
- mkF('swan','c',wv(gMv(gMv(B,0,1,11,10,0,-1),0,1,4,4,-1,-1)),1);
- IA.swan=[['a',600],['b',600],['a',600],['b',600],['a',600],['c',700],['b',600]];
+ /* BLACK SWAN：奥でローソク足が上下に動き、手前に銃 */
+ const GUN=['.kkkkkkkkkk.','.kggggggggk.','.kkkkkkkkkk.','.kbbkkk.k...','.kbbk.kkk...','kbbk........','kkk.........'];
+ const swF=v=>{const a=Array.from({length:12},()=>[...'............']);
+  v.forEach(([o,c,hi,lo],j)=>{const x=3+j*2,col=c<o?'G':'R';for(let y=hi;y<=lo;y++)a[y][x]=col==='G'?'g2':'r2';for(let y=Math.min(o,c);y<=Math.max(o,c);y++)a[y][x]=col});
+  for(let y=0;y<12;y++)for(let x=0;x<12;x++){if(a[y][x]==='g2')a[y][x]='H';if(a[y][x]==='r2')a[y][x]='P'}
+  GUN.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')a[y+5][x]=c}));
+  /* 銃とチャートの境目に輪郭線 */
+  const gn=(x,y)=>y>=5&&y<12&&x>=0&&x<12&&GUN[y-5][x]!=='.';
+  return a.map((r,y)=>r.map((c,x)=>c!=='.'&&!gn(x,y)&&(gn(x-1,y)||gn(x+1,y)||gn(x,y-1)||gn(x,y+1))?'o':c).join(''))};
+ const SWP={k:'#2b2838',g:'#6b6688',b:'#b07a3c',G:'#3fcf7a',R:'#ef4f5a',H:'#9be7b9',P:'#f7a3aa',o:'#4a2d5e'};
+ const SV=[[[5,3,1,6],[3,4,2,5],[4,1,0,5],[2,3,1,4],[3,0,0,4]],[[5,4,2,7],[4,2,1,5],[2,3,1,4],[3,1,0,4],[1,2,0,3]],[[4,5,3,6],[5,3,2,6],[3,4,2,5],[4,2,1,5],[2,1,0,3]]];
+ SP.swan={p:SWP,g:swF(SV[0])};
+ SV.forEach((v,i)=>{SP['swan#'+i]={p:SWP,g:swF(v),oy:0}});
+ IA.swan=[['0',900],['1',900],['2',900],['1',900]];
  /* あの服：ハンガーにかかって、すそが左右にゆれる */
  B=SP.shirt.g;
  mkF('shirt','0',B,0);mkF('shirt','R',gMv(gMv(B,0,6,11,9,1,0),0,4,11,5,0,0),0);mkF('shirt','L',gMv(B,0,6,11,9,-1,0),0);
@@ -285,6 +294,9 @@ const IA={};
  mkF('soon','0',B,0);mkF('soon','d',gMv(B,0,9,11,10,0,-1),0);mkF('soon','L',gMv(B,0,0,11,3,-1,0),0);mkF('soon','R',gMv(B,0,0,11,3,1,0),0);
  IA.soon=[['0',1600],['d',180],['0',180],['L',320],['R',320],['0',900]];
 })();
+/* 黒い羽根（4つの向き） */
+(()=>{const F=['...........','...........','...........','....kkk....','..kkkkkkk..','hhhhhhhhhhk','..kkkkkkk..','....kkk....','...........','...........','...........'];
+ [0,40,90,140].forEach((d,i)=>{SP['feather'+i]={o:'#1d1a24',p:{k:'#1d1a24',h:'#5a5470'},g:d?gRot(F,d,0):F}})})();
 function sprite(cv,key){
  const s=SP[key];if(!s)return cv;const G=s.g,h=G.length,w=G[0].length;cv.width=w+2;cv.height=h+2;
  const c=cv.getContext('2d'),on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&s.p[G[y][x]];
@@ -359,13 +371,24 @@ const FX={
   disc(cx,base-ry-4,6,'#8e95a8');rect('#6d7389',0,base-4,W,4);
   if(!cv)for(let i=0;i<30;i++){const x=hash(i,11)*W,y=hash(i,12)*H;if(y>base&&((t*7+hash(i,13))%1)<.5)star(x,y,'#ffe9a0')}
  },
- chart(t,s){ // ローソク足が走り、最後に暴落して画面ごと落ちる
-  const cv=t<.5,q=cv?t*2:(t-.5)*2,cw=4,n=Math.ceil(W/cw)+1;
-  if(!s.c){let v=H*.55;s.c=Array.from({length:n},(_,i)=>{const o=v;v+=(hash(i,14)-.47)*H*.14;v=cl(v,H*.15,H*.85);return{o,c:v,hi:Math.min(o,v)-hash(i,15)*H*.06,lo:Math.max(o,v)+hash(i,16)*H*.06}})}
-  const shown=cv?Math.floor(n*Math.min(1,ease(q)*1.1)):n,drop=cv?0:q*q*H*1.5;
-  rect('#0b0f0d',0,drop,cv?shown*cw:W,H);
-  for(let i=0;i<shown;i++){const c=s.c[i],x=i*cw,dd=drop*(1+hash(i,17)*.6);rect('#5b5f57',x+1,c.hi+dd,1,c.lo-c.hi);rect(c.c>c.o?'#d8433a':'#e8c547',x,Math.min(c.o,c.c)+dd,3,Math.max(1,Math.abs(c.c-c.o)))}
-  if(t>.32&&t<.62){const k=Math.max(1,Math.floor(W*.7/80));word(pts('BLACK SWAN',8),W/2,H/2+drop,k,'#e8c547','#000')}
+ chart(t,s){ // 黒い羽根の群れが画面を横切り、通ったあとに色が変わる。そのあとローソク足が伸びて、よい所で止まる
+  const P2=ALL.find(w=>w.fx==='chart').pal,lw=W>H;
+  if(t<1){
+   if(t<.5)rect(P2.bg,0,0,Math.round(W*ease(t*2)),H);
+   const N=Math.round(W*H/26);
+   if(!s.f)s.f=Array.from({length:N},(_,i)=>({d:hash(i,31)*.42,y:hash(i,32)*1.4-.3,sp:.85+hash(i,33)*.45,ph:hash(i,34)*6.28,sc:hash(i,35)<.25?2:1}));
+   X.imageSmoothingEnabled=false;
+   for(const o of s.f){const p=(t-o.d)/.58;if(p<0||p>1)continue;const x=-W*.3+p*W*1.7*o.sp,y=o.y*H+p*H*.25+Math.sin(t*18+o.ph)*3;
+    const fe=spr('feather'+(Math.floor(t*7+o.ph)&3)),w=fe.width*o.sc,h=fe.height*o.sc;X.drawImage(fe,Math.round(x-w/2),Math.round(y-h/2),w,h)}
+   return}
+  /* ローソク足：1ドットの細かさ、白と金の淡い色。羽根のあとに左から順に伸びる */
+  if(!s.t0)s.t0=performance.now();
+  const x0=Math.round(W*(lw?.56:.06)),x1=Math.round(W*(lw?.96:.94)),y0=Math.round(H*(lw?.66:.64)),y1=Math.round(H*(lw?.9:.9)),cw=4,n=Math.floor((x1-x0)/cw);
+  if(!s.cd||s.cd.length!==n){let v=.45;const a=[];for(let i=0;i<n;i++){const o=v;v+=(hash(i,41)-.5)*.22+(i>n-6?.09:0);v=cl(v,.05,.95);a.push({o,c:v,hi:Math.max(o,v)+hash(i,42)*.08,lo:Math.min(o,v)-hash(i,43)*.08})}s.cd=a}
+  const shown=Math.min(n,Math.floor((performance.now()-s.t0)/55)+1),Y=v=>Math.round(y1-cl(v,0,1)*(y1-y0));
+  for(let x=x0;x<x1;x+=6)for(let y=y0;y<=y1;y+=6)rect(P2.lt,x,y,1,1);
+  for(let i=0;i<shown;i++){const c=s.cd[i],x=x0+i*cw,up=c.c>=c.o;rect(up?'#ffffff':P2.dk,x+1,Y(c.hi),1,Y(c.lo)-Y(c.hi)+1);
+   const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));rect(up?'#ffffff':P2.dk,x,a,3,Math.max(1,b-a+1))}
  },
  page(t,s){ // 雑誌のページをめくる
   const cv=t<.5,q=ease(cv?t*2:(t-.5)*2),k=Math.max(1,Math.floor(Math.min(H*.07,W*.045)/12)),lw=W>H;
@@ -693,7 +716,7 @@ function motif(now){
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,1]};let rest=null;
+const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[1,1],page:[.5,.5],hp:[1,1]};let rest=null;
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;/* 途中で別の作品に切り替わった時は、実際に表示している作品の絵を残す */
   const f=ci>=0?ALL[ci].fx:null,k2=KEEP[f];rest=k2&&k2[1]!=null?{fn:FX[f],t:k2[1],s:f===name&&s?s:{lib:1,rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
@@ -796,7 +819,7 @@ async function boot(data){
  mini();loadLogo();deckDraw();size();addEventListener('resize',size);
  requestAnimationFrame(loop);
  const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
- setRot(-hi*STEP);paint(hi);{const f=ALL[hi].fx,k=KEEP[f];if(k&&k[1]!=null)rest={fn:FX[f],t:k[1],s:{lib:1,rest:1}}}
+ setRot(-hi*STEP);paint(hi);{const f=ALL[hi].fx,k=KEEP[f];if(k&&k[1]!=null)rest={fn:FX[f],t:k[1],s:{lib:1,rest:1,t0:-1e9}}}
  if(!(data&&data.v==='lib'))startIntro();
 }
 window.claude?.hot?.snapshot?.(()=>({v:'lib'}));
