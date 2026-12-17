@@ -366,30 +366,16 @@ const FX={
  hp(t,s){ // 戦闘に入るときのように画面が光って帯で閉じ、種族値のチャート形に開いて、電卓とチャートの模様が残る
   const P2=ALL.find(w=>w.fx==='hp').pal;
   if(t<.5){const u=t/.5;
-   if(u<.08||(u>.16&&u<.24))rect('#ffffff',0,0,W,H);
    const n=8,bh=Math.ceil(H/n);
-   for(let i=0;i<n;i++){const f=ease(cl((u-.28)/.62*1.35-i*.045,0,1));if(!f)continue;const w=Math.ceil(W*f),y=i*bh;
+   for(let i=0;i<n;i++){const f=ease(cl(u*1.3-i*.045,0,1));if(!f)continue;const w=Math.ceil(W*f),y=i*bh;
     if(i%2){rect(P2.cover,W-w,y,w,bh);rect('#ffffff',W-w,y,1,bh)}else{rect(P2.cover,0,y,w,bh);rect('#ffffff',w-1,y,1,bh)}}
    return}
-  patDraw(P2);if(t>=1)return;
+  if(t>=1)return;
   const R=ease((t-.5)*2)*Math.hypot(W,H)*.62,cx=W/2,cy=H*.42;
   for(let y=0;y<H;y++){const dy=Math.abs(y-cy),hw=dy>R?-1:Math.floor(Math.min(R*.866,(R-dy)*1.732));
    if(hw<0){rect(P2.cover,0,y,W,1);continue}rect(P2.cover,0,y,cx-hw,1);rect(P2.cover,cx+hw,y,W,1);rect('#ffffff',cx-hw-1,y,1,1);rect('#ffffff',cx+hw,y,1,1)}
  },
 };
-/* だめけーの背景の模様：種族値の六角チャートと電卓のキーを、基本色の濃淡で並べ、ゆっくり流す */
-const PATC={};
-function patTile(P2){if(PATC[P2.bg])return PATC[P2.bg];const T=16,c=document.createElement('canvas');c.width=c.height=T*2;const x=c.getContext('2d');
- x.fillStyle=P2.bg;x.fillRect(0,0,T*2,T*2);const px=(a,b,col)=>{x.fillStyle=col;x.fillRect(a,b,1,1)};
- const inPoly=(pt,poly)=>{let o=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[c2,d]=poly[j];if((b>pt[1])!==(d>pt[1])&&pt[0]<(c2-a)*(pt[1]-b)/(d-b)+a)o=!o}return o};
- const hexT=(ox,oy,k)=>{const cx=ox+7.5,cy=oy+7.5,full=[],st=[];for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180,r=[.85,.6,.75,.5,.8,.65][(i+k)%6];full.push([cx+Math.cos(a)*7.2,cy+Math.sin(a)*7.2]);st.push([cx+Math.cos(a)*7*r,cy+Math.sin(a)*7*r])}
-  for(let b=0;b<T;b++)for(let a=0;a<T;a++){const p2=[ox+a+.5,oy+b+.5];if(inPoly(p2,st))px(ox+a,oy+b,P2.dk);else if(inPoly(p2,full)){const q=[ox+a+.5+1,oy+b+.5],q2=[ox+a+.5-1,oy+b+.5],q3=[ox+a+.5,oy+b+.5+1],q4=[ox+a+.5,oy+b+.5-1];if(!inPoly(q,full)||!inPoly(q2,full)||!inPoly(q3,full)||!inPoly(q4,full))px(ox+a,oy+b,P2.lt)}}};
- const key=(ox,oy,g)=>{for(let b=3;b<=12;b++)for(let a=3;a<=12;a++){const e=a===3||a===12||b===3||b===12,corner=(a===3||a===12)&&(b===3||b===12);if(e&&!corner)px(ox+a,oy+b,P2.lt)}
-  g.forEach((r,b)=>[...r].forEach((ch,a)=>{if(ch==='#')px(ox+5+a,oy+5+b,'#ffffff')}))};
- hexT(0,0,0);key(T,0,['..#..','..#..','#####','..#..','..#..']);key(0,T,['#...#','.#.#.','..#..','.#.#.','#...#']);hexT(T,T,3);
- return PATC[P2.bg]=c}
-function patDraw(P2){const c=patTile(P2),tm=performance.now()/1000,o=Math.floor(tm*3)%32;
- for(let y=-32+o;y<H;y+=32)for(let x=-32+(o>>1);x<W;x+=32)X.drawImage(c,x,y)}
 
 
 
@@ -402,7 +388,7 @@ const POPC={};
 function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]=hsl(w.acc);if(s2<.15){h=ah;s2=as}
  return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:(w.pal&&w.pal.chip)||hex(h,Math.max(.6,s2),.72)}}
 /* 演出のあとの配色：作品本来の色（チップだけはパステル） */
-function look(w){const p=pop(w),q=w.pal||w;return{...w,chip:p.chip,dot:mix(q.bg,q.ink,.1),bg:q.bg,ink:q.ink,acc:q.acc}}
+function look(w){const p=pop(w),q=w.pal||w;return{...w,chip:p.chip,dot:w.pal?mix(q.bg,'#ffffff',.45):mix(q.bg,q.ink,.1),bg:q.bg,ink:q.ink,acc:q.acc}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
 function chip(col,icon){
@@ -670,8 +656,8 @@ function motif(now){
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,1]};let rest=null;
-function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
+const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[1,null]};let rest=null;
+function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp&&kp[1]!=null?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
 /* 背景の切り替え演出を、いまのパステル配色になじませる（描いた所だけ白と背景色を重ねる） */
 function pastel(){
@@ -772,7 +758,7 @@ async function boot(data){
  mini();loadLogo();deckDraw();size();addEventListener('resize',size);
  requestAnimationFrame(loop);
  const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
- setRot(-hi*STEP);paint(hi);{const k=KEEP[ALL[hi].fx];if(k)rest={fn:FX[ALL[hi].fx],t:k[1],s:{lib:1,rest:1}}}
+ setRot(-hi*STEP);paint(hi);
  if(!(data&&data.v==='lib'))startIntro();
 }
 window.claude?.hot?.snapshot?.(()=>({v:'lib'}));
