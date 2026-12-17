@@ -549,7 +549,8 @@ function sigDraw(now){
   if(tout<.07){frame();sx.globalAlpha=P2.al;sx.drawImage(P2.c,X0,Y0);sx.fillStyle=glow;sx.globalAlpha=tout/.07*.9*AL;sx.fillRect(X0,Y0,P2.w,P2.h);sx.globalAlpha=1}
   /* 残った四角（画面の色）が、ドットのコマ送りで細く縦にのびて消える */
   const k0=Math.floor(tout*14);
-  for(const r of P2.rem){const k=k0-1-r.d;if(k<0)continue;let w2,h2,dash=0;
+  /* 四角は画面が消える瞬間から出ていて、そのまま途切れずにのびる（のび始めは少しずつずらす） */
+  for(const r of P2.rem){const k=k0<2+r.d?Math.min(k0,1):k0-r.d;let w2,h2,dash=0;
    if(k<2){w2=r.s;h2=r.s}else if(k<3){w2=Math.max(1,r.s-1);h2=r.s+2}else if(k<7){w2=1;h2=r.s+2+(k-2)*3}else if(k<9){w2=1;h2=r.s+2+(k-2)*3;dash=1}else continue;
    const x0=r.px+((r.s-w2)>>1),y0=r.up?r.py+r.s-h2:r.py+((r.s-h2)>>1);sd.globalAlpha=P2.al/.9;
    for(let yy=0;yy<h2;yy++){if(dash&&(yy+k)%2)continue;sd.fillStyle=(yy===0&&r.up)||(k>=3&&(yy===0||yy===h2-1))?mix(r.col,'#ffffff',.5):r.col;sd.fillRect(x0,y0+yy,w2,1)}
