@@ -89,7 +89,9 @@ button{font:inherit;color:inherit}
 /* ---- パレット案 ---- */
 [data-look=palette] :root,[data-look=palette]{--it:calc(var(--D)*.16)}
 [data-look=palette] .dial::before{display:none}
-[data-look=palette] .tile{background:var(--chip) center/100% 100% no-repeat;box-shadow:none;--inset:2px}
+[data-look=palette] .tile{background:var(--chip) center/100% 100% no-repeat;image-rendering:pixelated;box-shadow:none;--inset:2px}
+[data-look=palette] .tile canvas{display:none}
+[data-look=palette] .tile:focus-visible{outline:none}
 
 [data-look=palette] .tile[aria-current=true]{box-shadow:none}
 
@@ -350,15 +352,16 @@ function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]
  return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:hex(h,Math.max(.6,s2),.72)}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
-function chip(col){
- /* シール風：白いふち、やわらかい紫の線、丸み、大きめのつや */
- const S=28,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
- const inR=(px,py,k)=>{const m=1+k,r=8-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
+function chip(col,icon){
+ /* 枠と絵を同じ細かさで1枚に描く：やわらかい紫の線、丸み、つや、まん中に作品の絵 */
+ const S=24,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ const inR=(px,py,k)=>{const m=k,r=7-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
  for(let y=0;y<S;y++)for(let X2=0;X2<S;X2++){
   if(!inR(X2,y,0))continue;let f;
-  if(!inR(X2,y,2))f='#ffffff';else if(!inR(X2,y,3.5))f='#4a2d5e';else if(!inR(X2,y,5.5))f=(X2+y<S-2)?shade(col,.35):shade(col,-.18);else f=col;
+  if(!inR(X2,y,1.2))f='#4a2d5e';else if(!inR(X2,y,2.6))f=(X2+y<S-2)?shade(col,.35):shade(col,-.18);else f=col;
   x.fillStyle=f;x.fillRect(X2,y,1,1)}
- x.fillStyle='rgba(255,255,255,.9)';x.fillRect(7,6,5,2);x.fillRect(6,8,2,3);x.fillRect(19,19,2,2);
+ x.fillStyle='rgba(255,255,255,.9)';x.fillRect(4,3,4,1);x.fillRect(3,4,1,3);
+ const ic=spr(icon);x.drawImage(ic,(S-ic.width)>>1,(S-ic.height)>>1);
  return c.toDataURL();
 }
 function deckDraw(){
@@ -411,7 +414,7 @@ const EXTRA=[
 const ALL=WORKS.concat(EXTRA);
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
-ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(pop(w).chip)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
+ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(pop(w).chip,w.icon)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
 /* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
 let rotT=0,rotV=0,spring=false,lastS=0;
