@@ -363,7 +363,7 @@ function deckDraw(){
  }
 }
 /* 回せることの案内：点が軌道を流れ、左右と手前に向きの矢印 */
-let guideRot=null,guideT=0;
+let guideRot=null,guideT=0,settled=0;
 function guide(now){
  if(LOOK!=='palette'||view!=='lib'||!curW)return;const t=now/1000;
  const cv=$('#deck'),c=cv.getContext('2d'),w=curW;c.clearRect(0,0,150,120);
@@ -373,7 +373,11 @@ function guide(now){
  c.globalAlpha=1;
  /* 正面の決まった場所に、選ぶ位置の印（広がる輪） */
  const fx2=ex,fy=ey+Ry,ring2=(r,al)=>{c.globalAlpha=al;for(let k=0;k<80;k++){const a=k/80*Math.PI*2;c.fillRect(Math.round(fx2+Math.cos(a)*r*1.2),Math.round(fy+Math.sin(a)*r),1,1)}};
- c.fillStyle=w.acc;ring2(11,.9);if(!reduce){const p=(t*.8)%1;ring2(11+p*9,.7*(1-p))}c.globalAlpha=1;
+ /* 止まって正面に固定されてから出る */
+ const still=!spring&&!spin&&!(drag&&drag.moved)&&Math.abs(scat)<.01;
+ if(!still){settled=0}else if(!settled)settled=now;
+ if(settled){const e=(now-settled)/1000,fi=cl(e/.25,0,1);c.fillStyle=w.acc;ring2(11-3*(1-fi),.9*fi);if(!reduce){const p=(e*.8)%1;ring2(11+p*9,.7*(1-p)*fi)}}
+ c.globalAlpha=1;
 }
 /* 厚み：同じ形を暗くして奥へ何枚か重ねる */
 function deckEdge(){
@@ -401,7 +405,7 @@ const SH=LOOK==='palette'?tiles.map(()=>{const d=document.createElement('i');d.c
 function place(){
  if(LOOK!=='palette')return;const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
  tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,q=scat*(.7+hash(i,90)*.6),da2=hash(i,91)*6.283;
-  const x=Math.sin(th)*Rx*(1+q*.6)+Math.cos(da2)*q*D*.5,y=-Math.cos(th)*Ry*(1+q*.6)+Math.sin(da2)*q*D*.4,spinZ=(hash(i,92)-.5)*900*q,up=q*D*(.15+hash(i,93)*.45);
+  const x=Math.sin(th)*Rx*(1+q*.45)+Math.cos(da2)*q*D*.38,y=-Math.cos(th)*Ry*(1+q*.45)+Math.sin(da2)*q*D*.3,spinZ=(hash(i,92)-.5)*680*q,up=q*D*(.12+hash(i,93)*.32);
   /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
   const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
   t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)-up).toFixed(1)}px) rotate(${spinZ.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
@@ -415,7 +419,7 @@ let scat=0,scatV=0,prevRot=0,velS=0,lastC=0;
 function scatterStep(now){
  if(LOOK!=='palette'||reduce)return;const dt=Math.min(.05,(now-(lastC||now))/1000)||.016;lastC=now;
  const v=((drag&&drag.moved)||spin)?Math.abs(rot-prevRot)/dt:0;prevRot=rot;velS+=(v-velS)*Math.min(1,dt*10);
- const tgt=cl((velS-140)/420,0,1.5);
+ const tgt=cl((velS-200)/550,0,1.15);
  if(tgt>scat){scat+=(tgt-scat)*Math.min(1,dt*9);scatV=0}else{scatV+=((tgt-scat)*110-scatV*9)*dt;scat+=scatV*dt}
  if(Math.abs(scat)>.002||Math.abs(scatV)>.01)place();else if(scat!==0){scat=0;scatV=0;place()}
 }
