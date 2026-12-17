@@ -113,11 +113,15 @@ img#mini{height:42px;image-rendering:pixelated}
 @media(max-width:760px){.tag{justify-self:center}}
 /* SNSは輪とは別に、画面の下にいつも出しておく */
 .snsbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
-.snsbar a{color:var(--wink);text-decoration:none;font-size:14px;line-height:1;padding:8px 14px;border-radius:999px;background:color-mix(in srgb,#fff 70%,transparent);box-shadow:0 0 0 2px var(--wink);transition:transform .1s steps(2)}
-.snsbar a:hover,.snsbar a:focus-visible{transform:translateY(-3px);outline:none;background:#fff}
-.snsbar a:active{transform:scale(.96)}
-.stage{bottom:58px}
-@media(max-width:760px){.snsbar{gap:6px}.snsbar a{font-size:12px;padding:7px 10px}.stage{bottom:50px}}
+.snsbar{gap:4px}
+.snsbar a{display:grid;justify-items:center;gap:3px;width:62px;color:var(--wink);text-decoration:none;font-size:11px;line-height:1;letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
+.snsbar img{width:40px;height:40px;image-rendering:pixelated;display:block}
+.snsbar a:hover img,.snsbar a:focus-visible img{transform:translateY(-3px)}
+.snsbar a:focus-visible{outline:none}
+.snsbar a.hop img{animation:hop .36s steps(6)}
+@keyframes hop{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(2px) scale(1.12,.88)}55%{transform:translateY(-9px) scale(.94,1.08)}80%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+.stage{bottom:82px}
+@media(max-width:760px){.snsbar a{width:58px}.snsbar img{width:36px;height:36px}.stage{bottom:74px}}
 /* 開いた直後の演出 */
 #lib .info,#lib .snsbar,#lib .top,#lib .deck{transition:opacity .35s steps(4)}
 #lib.intro .info,#lib.intro .snsbar,#lib.intro .top,#lib.intro .deck{opacity:0;visibility:hidden}
@@ -200,6 +204,12 @@ const EMO={heart:{p:{r:'#ff5c7a'},g:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..
  star:{p:{y:'#f2b632'},g:['...y...','..yyy..','yyyyyyy','.yyyyy.','..y.y..','.y...y.']},
  sweat:{p:{b:'#5aa9e6'},g:['..b..','.bbb.','bbbbb','bbbbb','.bbb.']}};
 for(const k in EMO)SP['emo_'+k]=EMO[k];
+/* SNSのロゴ風ドット絵（各サービスから指摘があれば差し替える前提） */
+SP.sns_x={o:'#ffffff',p:{k:'#111111'},g:['kk......k','.kk....k.','..kk..k..','...kkk...','....kk...','...k.kk..','..k...kk.','.k.....kk','k.......k']};
+SP.sns_note={o:'#ffffff',p:{k:'#111111'},g:['kkkkkkk..','kkkkkkkk.','kk....kk.','kk....kk.','kk....kk.','kk....kk.','kk....kk.']};
+SP.sns_gh={o:'#ffffff',p:{k:'#1f2328',w:'#ffffff'},g:['....kkkk....','..kkkkkkkk..','.kkwkkkkwkk.','.kkwwwwwwkk.','kkwwwwwwwwkk','kkwwwwwwwwkk','kkwwwwwwwwkk','kkkwwwwwwkkk','.kwkkwwkkkk.','.kkwwwwkkkk.','..kkkwwkkk..','....kkkk....']};
+SP.sns_yt={o:'#ffffff',p:{r:'#ff0033',w:'#ffffff'},g:['.rrrrrrrrrr.','rrrrrrrrrrrr','rrrrwrrrrrrr','rrrrwwwrrrrr','rrrrwwwwwrrr','rrrrwwwrrrrr','rrrrwrrrrrrr','rrrrrrrrrrrr','.rrrrrrrrrr.']};
+SP.sns_nico={o:'#ffffff',p:{k:'#252525',w:'#ffffff'},g:['...k....k...','....k..k....','.....kk.....','kkkkkkkkkkkk','kwwwwwwwwwwk','kwwwwwwwwwwk','kwwwwwwwwwwk','kwwwwwwwwwwk','kkkkkkkkkkkk','.k........k.','kk........kk']};
 SP.arrow={o:'#1a0f22',p:{a:'#f6b042',A:'#ffffff'},g:['.aAaaa.','.aAaaa.','aaaaaaa','.aaaaa.','..aaa..','...a...']};
 SP.mail={p:{w:'#fff6e6',l:'#2c5592',r:'#d8433a'},g:['wwwwwwwwwwww','wlwwwwwwwwlw','wwlwwwwwwlww','wwwlwwwwlwww','wwwwlwwlwwww','wwwwwllwwwww','wwwwwwwwwwww','wwwwwwwwwwrr','wwwwwwwwwwrr','wwwwwwwwwwww']};
 
@@ -352,7 +362,11 @@ const EXTRA=[
  {id:'next',title:'何か作っているかもしれない。',short:'制作中',tag:'制作中',bg:'#3b2552',ink:'#fff3df',acc:'#f6b042',icon:'soon',soon:1,desc:'できたらここに並ぶかもしれない。'},
 ];
 const ALL=WORKS.concat(EXTRA);
-$('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`).join('');
+/* SNSの帯：ダイヤルのチップと同じ作りで、中に各サービスのロゴ風のドット絵 */
+const SNSI={X:'sns_x',note:'sns_note',GitHub:'sns_gh',YouTube:'sns_yt',niconico:'sns_nico'};
+$('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener"><img alt="" data-i="${SNSI[s.n]}"><span>${s.n}</span></a>`).join('');
+const SNSC={};function snsPaint(col){$('#snsbar').querySelectorAll('img').forEach(im=>{const k=col+im.dataset.i;im.src=SNSC[k]||(SNSC[k]=chip(col,im.dataset.i))})}
+$('#snsbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||reduce)return;a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')});
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--chip:url(${chip(pop(w).chip,w.icon)})" aria-selected="false" aria-current="false" aria-label="${w.title}"><canvas data-s="${w.icon}"></canvas></button>`).join('');
@@ -401,7 +415,7 @@ function paint(i){
  info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${w.title}</span></h1>${w.desc?`<p class="desc">${w.desc}</p>`:''}<div class="acts">${acts}</div>`;
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
- wallMk(pw);pinDraw(pw.acc);place();sigFor(w)
+ wallMk(pw);pinDraw(pw.acc);place();sigFor(w);snsPaint(mix(pw.chip,'#ffffff',.35))
 }
 async function go(i,how){
  i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);
