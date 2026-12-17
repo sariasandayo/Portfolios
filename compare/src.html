@@ -632,9 +632,9 @@ function introDraw(now){
  if(!IS.split){
   /* 重力で落ちて、跳ね返るたびに勢いが落ちる。空中では縦にのび、着地の瞬間は下を支点につぶれる */
   /* 画面の上の外（ロゴ2つ分上）から落とす */
-  const h0=cy+mw*2.2,t1=.75,G=2*h0/(t1*t1),v1=G*t1,E=.45;if(t>t1*(1+2*E+2*E*E)+.25&&IS.land){IS.land();IS.land=null}let h=0,v=0,sq=0,tt=t;
+  const h0=cy+mw*2.2,t1=.75,G=2*h0/(t1*t1),v1=G*t1,E=.45;if(t>t1*(1+2*E)+.06&&IS.land){IS.land();IS.land=null}let h=0,v=0,sq=0,tt=t;
   if(tt<t1){h=h0-G*tt*tt/2;v=G*tt}else{tt-=t1;let vb=v1*E,since=tt;sq=Math.max(0,1-tt/.09);
-   for(let n=0;n<2;n++){const d=2*vb/G;if(since<d){h=vb*since-G*since*since/2;v=-(vb-G*since);break}since-=d;sq=Math.max(0,1-since/.09)*E**(n+1);vb*=E;h=0;v=0}}
+   for(let n=0;n<1;n++){const d=2*vb/G;if(since<d){h=vb*since-G*since*since/2;v=-(vb-G*since);break}since-=d;sq=Math.max(0,1-since/.09)*E**(n+1);vb*=E;h=0;v=0}}
   /* ドット絵がちらつかないよう、つぶれは3段階だけ・高さは整数に */
   const sy=sq>.6?.75:sq>.25?.875:1,sx=sy===1?1:sy===.875?1.125:1.25,ground=cy+mw/2,bot=Math.round(ground-h);
   {const rr=Math.round(mw*.45*Math.max(.3,1-h/h0*.7));X.globalAlpha=.22*Math.max(.25,1-h/h0);X.fillStyle=w.ink;for(let yy=-2;yy<=2;yy++){const ww=Math.round(rr*Math.sqrt(1-(yy/2.6)**2));X.fillRect(Math.round(cx-ww),Math.round(ground+yy),ww*2,1)}X.globalAlpha=1}
