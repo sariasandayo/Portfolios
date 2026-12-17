@@ -539,12 +539,14 @@ function sigDraw(now){
     if(u<.55){sx.fillStyle=mix(e.col,'#ffffff',u<.3?.65:.3);sx.fillRect(X0+e.x,Y0+e.y,C,C)}
     else sx.drawImage(P2.c,e.x,e.y,C,C,X0+e.x,Y0+e.y,C,C)}}
  }else{
-  /* 消えるとき：画面がその場でマス目に崩れ、大半のマスは2コマで消える。
-     残る一部のマスは、まわりが消えはじめるコマから途切れずに、細く縦にのびて消える */
+  /* 消えるとき：画面がその場でマス目に崩れ、5コマかけて少しずつ消える。
+     残る一部のマスは、崩れはじめと同時に細く縦にのびはじめて消える */
   const k=Math.floor(tout*14);
   for(const e of P2.cells){const ex=X0+e.x,ey=Y0+e.y;
-   if(e.kp<.96){if(k===0||k===1&&e.kp>.5){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C)}continue}
-   const q=k-1;if(q<0){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C);continue}
+   /* 残らないマス：5コマかけて少しずつ消える（全部→4分の3→半分→4分の1→1割→なし） */
+   if(e.kp<.96){if(e.kp>=[0,.25,.5,.75,.9,2][Math.min(k,5)]){sx.fillStyle=e.col;sx.fillRect(ex,ey,C,C)}continue}
+   /* 残るマス：崩れはじめと同じ最初のコマから、もうのびはじめる */
+   const q=k;
    if(q>=8)continue;const n=2+1+q*3,up=e.kp>.98,ww=q<1?C:D,x0=ex+((C-ww)>>1),y0=up?ey+C-n*D:ey+C/2-Math.round(n/2)*D;
    for(let r=0;r<n;r++){if(q>=6&&(r+q)%2)continue;sx.fillStyle=(r===0||r===n-1)?mix(e.col,'#ffffff',.5):e.col;sx.fillRect(x0,y0+r*D,ww,D)}
   }
