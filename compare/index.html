@@ -126,6 +126,13 @@ button{font:inherit;color:inherit}
 [data-look=palette] .info h1{color:var(--wink)}
 [data-look=palette] .info h1 span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--wacc) 45%,#fff) 60% 92%,transparent 92%)}
 @media(max-width:760px){[data-look=palette] .tag{justify-self:center}}
+/* SNSは輪とは別に、画面の下にいつも出しておく */
+.snsbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.snsbar a{color:var(--wink);text-decoration:none;font-size:14px;line-height:1;padding:8px 14px;border-radius:999px;background:color-mix(in srgb,#fff 70%,transparent);box-shadow:0 0 0 2px var(--wink);transition:transform .1s steps(2)}
+.snsbar a:hover,.snsbar a:focus-visible{transform:translateY(-3px);outline:none;background:#fff}
+.snsbar a:active{transform:scale(.96)}
+[data-look=palette] .stage{bottom:58px}
+@media(max-width:760px){.snsbar{gap:6px}.snsbar a{font-size:12px;padding:7px 10px}[data-look=palette] .stage{bottom:50px}}
 /* ---- 作業台案 ---- */
 [data-look=desk] #lib{background:#3a2618}
 [data-look=desk] .dial::before{display:none}
@@ -177,6 +184,7 @@ button{font:inherit;color:inherit}
     </div>
     <div id="info" class="info" aria-live="polite"></div>
   </div>
+  <nav id="snsbar" class="snsbar" aria-label="SNS"></nav>
 </section>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="flash"></div>
@@ -408,10 +416,10 @@ function tick(){const p=$('#pin');p.classList.remove('tick');void p.offsetWidth;
 
 /* ===== 棚 ===== */
 const EXTRA=[
- {id:'sns',title:'SNS',short:'SNS',tag:'つながる',bg:'#2c5592',ink:'#fff6e6',acc:'#f2c12e',icon:'mail',sns:1},
  {id:'next',title:'つぎの作品を つくってます',short:'建設中',tag:'COMING SOON',bg:'#3b2552',ink:'#fff3df',acc:'#f6b042',icon:'soon',soon:1,desc:'できたら、ここに並びます。'},
 ];
 const ALL=WORKS.concat(EXTRA);
+$('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`).join('');
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--tilt:${LOOK==='desk'?Math.round((hash(i,40)-.5)*16):0}deg${LOOK==='palette'?`;--chip:url(${chip(pop(w).chip,w.icon)})`:''}" aria-selected="false" aria-current="false" aria-label="${w.title}">${LOOK==='desk'?'<i></i>':''}<canvas data-s="${w.icon}"></canvas></button>`).join('');
