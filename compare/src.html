@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>さりあのあとりえ（試作）</title>
 <meta name="claude:search" content="ドット絵のゲーム棚で自作ゲームを紹介するポートフォリオサイト「さりあのあとりえ」の試作。下の棚に全作品が並び、選ぶたびに画面全体がその作品の世界に切り替わり、紹介と遊ぶボタンが出る。矢印キー・スワイプ・タップで選べる。ゲーム機のホーム画面やゲームライブラリに似た作り。">
+<link rel="icon" href="logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -36,6 +37,8 @@ button{font:inherit;color:inherit}
 #wall,#bfx{position:absolute;left:0;top:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);z-index:2}
 #mini{height:26px;width:auto}
+img#mini{height:42px;image-rendering:pixelated}
+@media(min-width:900px){img#mini{height:84px}[data-look=palette] #lib .stage{top:96px}}
 .count{font-size:15px;opacity:.8}
 .stage{position:absolute;inset:56px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px);padding:0 clamp(20px,5vw,72px) 24px;max-width:1280px;margin:0 auto}
 :root{--D:min(70vh,600px)}
@@ -625,7 +628,7 @@ let IS=null;
 function introDraw(now){
  if(!IS)return;const t=(now-IS.t0)/1000,w=curW;X=g;g.imageSmoothingEnabled=false;
  const r=dial.getBoundingClientRect(),cx=(r.left+r.width/2)/P,cy=(r.top+r.height*.62)/P;
- const mk=LOGO.mark||IS.stub,ms=Math.max(1,Math.round(Math.min(W,H)*.3/mk.width)),mw=mk.width*ms;
+ const mk=LOGO.mark||IS.stub,ms=Math.max(1,Math.round(Math.min(W,H)*.4/mk.width)),mw=mk.width*ms;
  if(!IS.split){
   const T=1.25,u=Math.min(t,T),fall=u<.45?(u/.45)**2:u<.8?1-Math.sin((u-.45)/.35*Math.PI)*.18:1-Math.sin(cl((u-.8)/.25,0,1)*Math.PI)*.05;
   const y=-mw+(cy+mw)*fall,land=Math.abs(fall-1)<.02&&u>.42,sx=land?1.25:1,sy=land?.8:1;
