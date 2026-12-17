@@ -181,8 +181,8 @@ const KAG=['...g.gg.g...','..ggyggggg.g','.gyygogyyggg','ggyggooggogg','.ggoggyy
 const SP={
  mascot:{p:{m:'#ff8fab',M:'#d9607f',k:'#2a1838',w:'#ffffff',c:'#ffc2d1'},g:[
  '..m......m..','.mmm....mmm.','.mcmmmmmmcm.','mmmmmmmmmmmm','mmwkmmmmwkmm','mmkkmmmmkkmm','mcmmmMMmmmcm','mmmmmmmmmmmm','.mmmmmmmmmm.','.MmmmmmmmmM.','..MM....MM..']},
- banban:{p:{k:'#4a4566',h:'#9a94b8',e:'#ffffff',w:'#f0c878',l:'#dcae5e',d:'#c08a42',b:'#e8b65a',g:'#a8743a',f:'#b8803a',F:'#8a5a2a'},g:[
- '..k.k...........','..kkkk..........','.kkkekh.........','kkkkkkh.........','kkkkkkhk....w...','...kkkhk...www..','..kkkkhk..wwwww.','..kkkkk...wlwww.','.kkkkkkk..wwwlw.','kkkkkkkk..ddddd.','bbbbbbbbbbbbbbbb','bgbbgbbgbbgbbgbb','ffffffffffffffff','FFFFFFFFFFFFFFFF']},
+ banban:{p:{k:'#f6f1e6',s:'#c9bfa8',h:'#8a7f68',e:'#34304a',w:'#f0c878',l:'#dcae5e',d:'#c08a42',b:'#e8b65a',g:'#a8743a',f:'#b8803a',F:'#8a5a2a'},g:[
+ '..k.k...........','..kkkk..........','.kkkekk.........','kkkkkkks....w...','kkkkkkks...www..','...skkks..wwwww.','..kkkkks..wlwww.','..kkkkks.wwwwlww','.sssssss.wwwwwww','kkkkkkks.ddddddd','bbbbbbbbbbbbbbbb','bgbbgbbgbbgbbgbb','ffffffffffffffff','FFFFFFFFFFFFFFFF']},
  karaage:{p:{g:'#e9a23b',o:'#b8641e',y:'#ffd77a',r:'#d8433a',m:'#ffcc33'},g:[
  '..mm........','.mmmm.......','.mmmm.......','..rr..gg....','.r..rggggg..','....ggyggogg','...gyggggggo','..ggggoggggg','..gggggggog.','...ggogggg..','....gggoo...']},
  purin:{p:{c:'#7a3b12',p:'#ffd25e',h:'#fff0a8',s:'#ffffff',S:'#a89cc0'},g:[
@@ -231,12 +231,12 @@ const gPad=(g,n)=>Array(n).fill('.'.repeat(g[0].length)).concat(g);
 function mkF(key,name,g,oy,extraP){SP[key+'#'+name]={o:SP[key].o,p:{...SP[key].p,...(extraP||{})},g,oy}}
 const IA={};
 (()=>{
- /* 万盤遊戯：将棋の駒を持ち上げて、盤にパチッと打つ */
+ /* 万盤遊戯：ナイトがうなずき、将棋の駒を持ち上げて盤にパチッと打つ（火花は輪郭なし） */
  let B=SP.banban.g;
- const ko=(g,dy)=>gMv(g,10,3,14,9,0,dy);/* 駒の部分だけ上下 */
- mkF('banban','0',B,0);mkF('banban','u1',ko(B,-1),0);mkF('banban','u2',ko(B,-2),0);
- mkF('banban','hit',gSet(B,[[15,9,'y'],[15,7,'y'],[9,8,'y']]),0,{y:'#fff3a0'});
- IA.banban=[['0',2400],['u1',140],['u2',380],['u1',60],['hit',110],['0',1300]];
+ const ko=(g,dy)=>gMv(g,9,3,15,9,0,dy),nod=g=>gMv(g,0,0,7,4,0,1);
+ mkF('banban','0',B,0);mkF('banban','n',nod(B),0);mkF('banban','u1',ko(B,-1),0);mkF('banban','u2',ko(B,-2),0);
+ mkF('banban','hit',gSet(B,[[9,8,'y'],[9,6,'y'],[15,1,'y']]),0,{y:'#fff3a0'});SP['banban#hit'].no='y';
+ IA.banban=[['0',1800],['n',260],['0',260],['n',260],['0',500],['u1',140],['u2',380],['u1',60],['hit',110],['0',900]];
  /* からあげ：衣のでこぼこを細かく、金メダルは少し大きく。動きはメダルの光だけ */
  {const KA=KAG;
   const MD=['.rr.RR.','..rRr..','..mmm..','.mMMMm.','mMhMMMm','mMMSMMm','mMMMMMm','.mMMMd.','..mmm..'];
@@ -332,7 +332,7 @@ const PCS={king:['...p...','..ppp..','...p...','.ppppp.','.phppp.','..ppp..','..
  knight:['...p...','..ppp..','.pphpp.','pppppp.','pp.pppp','...pppp','..pppp.','.pppppp','ppppppp'],
  rook:['p.p.p.p','ppppppp','.phppp.','.ppppp.','.ppppp.','.ppppp.','ppppppp','ppppppp'],
  pawn:['..ppp..','.phppp.','..ppp..','..ppp..','.ppppp.','ppppppp'],
- koma:['...ww...','..wwww..','.wwwwww.','.wlwwww.','wwwwlwww','wwwwwwww','dddddddd'],
+ koma:['...w...','..www..','.wwwww.','.wlwww.','wwwwlww','wwwwwww','ddddddd'],
  stone:['.sssss.','shssss.','sssssss','sssssss','.sssss.'].map(r=>r.replace('s.','ss').slice(0,7)),
  disc:['.rrrrr.','rcccccr','rcrrrcr','rcccccr','.rrrrr.']};
 const PCC={B:{p:'#34304a',h:'#8e88aa'},W:{p:'#fff6e6',h:'#ffffff'},K:{w:'#f0c878',l:'#dcae5e',d:'#c08a42'},S:{s:'#2a2836',h:'#6e6a84'},T:{s:'#f8f6f0',h:'#ffffff'},X:{r:'#d8433a',c:'#f4e4c8'},Y:{r:'#34304a',c:'#f4e4c8'}};
@@ -403,21 +403,25 @@ function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600;
 /* 揚がった肉：泡の最後尾を追って、下からゆっくり浮かび上がる（演出のあとも続く） */
 function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1600,lw=W>H,k=lw?2:4,im=spr('kaFry'),w=im.width*k,h=im.height*k,cx=Math.round(W*(lw?.74:.5));
  const y=H+h*.7-Math.max(0,T-1.25)*1.1*H;if(y<-h){s.risen=1;return}X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(cx-w/2+Math.sin(T*5)*2),Math.round(y-h/2),w,h)}
+const cx2=W2=>W2/2;
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
  clash(t,s){ // 上と下から駒の軍勢が押し寄せ、中央でぶつかる。ぶつかった線から新しい色が上下に開き、駒ははじき飛ばされる。そのあと駒の勢揃い
   const P2=ALL.find(w=>w.fx==='clash').pal,lw=W>H;X.imageSmoothingEnabled=false;
   if(t<1){const k=lw?2:3,cy=H/2,TOP=[['king','B'],['knight','B'],['rook','B'],['pawn','B'],['stone','S'],['disc','Y']],BOT=[['koma','K'],['knight','W'],['king','W'],['pawn','W'],['stone','T'],['disc','X']];
    if(!s.p){s.p=[];const n=Math.max(4,Math.floor(W/(12*k)));for(const side of[-1,1])for(let r=0;r<3;r++)for(let i=0;i<n;i++){const L=side<0?TOP:BOT,q=L[Math.floor(hash(i*7+r,side+91)*L.length)];s.p.push({side,r,x:(i+.5+(r%2)*.5)*W/n,ty:q[0],c:q[1],vx:(hash(i,r+93)-.5)*2.4,vy:.6+hash(i,r+97)*1.2})}}
-   const tc=.5;
-   /* 押し寄せる（ゆっくり）→ ぶつかったまま押し合う */
+   const tc=.46,hs=.07;
+   /* 加速しながら押し寄せ、ぶつかった瞬間に一瞬止まって白く光り、画面が揺れる。衝撃の輪と大きな火花、そのあと火花に包まれて色が変わる */
+   const sh=t>tc&&t<tc+.35?(1-(t-tc)/.35)*(lw?3:4):0;X.save();X.translate(Math.round((hash(Math.floor(t*90),3)-.5)*2*sh),Math.round((hash(Math.floor(t*90),4)-.5)*2*sh));
    for(const o of s.p){const im=spr(pcKey(o.ty,o.c)),w=im.width*k,h=im.height*k;const home=cy-o.side*(-h*.6-o.r*h*1.15);
-    const y=t<tc?home+o.side*(1-ease(t/tc))*(H*.6+o.r*h):home+Math.sin((t-tc)*60+o.x)*1.5;X.drawImage(im,Math.round(o.x-w/2),Math.round(y-h/2),w,h)}
-   /* ぶつかった線から火花が広がって全体を包み、包まれた所から新しい色に */
-   if(t>tc){const q=ease(cl((t-tc)/.4,0,1)),fh=H*.62*q,bh=Math.max(0,fh-H*.06);rect(P2.bg,0,cy-bh,W,bh*2);
+    const y=t<tc?home+o.side*(1-Math.pow(t/tc,2.2))*(H*.6+o.r*h):home+(t>tc+hs?Math.sin((t-tc)*60+o.x)*1.5:0);X.drawImage(im,Math.round(o.x-w/2),Math.round(y-h/2),w,h)}
+   if(t>tc+hs){const u=t-tc-hs,q=ease(cl(u/.4,0,1)),fh=H*.62*q,bh=Math.max(0,fh-H*.06);rect(P2.bg,0,cy-bh,W,bh*2);
+    for(let r=0;r<2;r++){const R2=(u-r*.06)*W*2.2;if(R2>0&&R2<W*1.3)for(let a=0;a<6.28;a+=.02)rect('#ffffff',cx2(W)+Math.cos(a)*R2,cy+Math.sin(a)*R2*.45,2,2)}
+    if(u<.25)for(let i=0;i<40;i++){const a=hash(i,99)*6.28,d=u*(W*.4+hash(i,100)*W*.8);const x=W/2+Math.cos(a)*d,y=cy+Math.sin(a)*d*.6;rect('#fff3a0',x-2,y,5,1);rect('#fff3a0',x,y-2,1,5);rect('#ffffff',x-1,y-1,3,3)}
     const n=Math.round(W/2);for(let i=0;i<n*5;i++){const x=hash(i,95)*W,j=hash(i,96),y=(j<.5?cy-fh:cy+fh)+(hash(i,97)-.5)*H*.12*(.3+q),tw=((t*14+hash(i,98)*6)|0)%3;
-     if(tw===0)star(x,y,'#fff3a0');else if(tw===1)rect('#ffffff',x,y,3,3);else rect('#ffd45a',x,y,2,2)}
-    if(t<tc+.08)rect('#ffffff',0,cy-2,W,4)}
+     if(tw===0)star(x,y,'#fff3a0');else if(tw===1)rect('#ffffff',x,y,3,3);else rect('#ffd45a',x,y,2,2)}}
+   X.restore();
+   if(t>tc&&t<tc+hs+.08){X.globalAlpha=t<tc+hs?.85:.85*(1-(t-tc-hs)/.08);rect('#ffffff',0,0,W,H);X.globalAlpha=1}
    return}
   /* 駒の勢揃い：後ろに背の高い駒、前に将棋の駒・碁石・円い駒（1ドット、白い線と淡い色） */
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*70)/240,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
