@@ -109,9 +109,13 @@ img#mini{height:42px;image-rendering:pixelated}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){:root{--D:min(78vw,50vh)}.stage{gap:0}.dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
 .btn{border-radius:999px;background:var(--wacc);color:#fff;font-weight:700;letter-spacing:.06em;padding:10px 30px;box-shadow:0 0 0 3px var(--wink),0 6px 0 3px var(--wink);text-shadow:2px 2px 0 var(--wink)}
 .btn:not(.off):hover,.btn:focus-visible{transform:translateY(-3px)}
-.tag{justify-self:start;background:#fff;color:var(--wink);border-radius:999px;padding:0 12px;box-shadow:0 0 0 2px var(--wink)}
+.tag{justify-self:start;background:var(--wink);color:var(--wbg);border-radius:999px;padding:0 12px}
+/* 横長の画面：文の列の幅に合わせて文字の大きさを決め、文節がはみ出さないようにする */
+@media(min-width:761px) and (orientation:landscape),(min-width:1101px){.info{container-type:inline-size}.info h1{font-size:min(48px,4vw,9.4cqi)}.desc{font-size:min(17px,5.6cqi)}}
+/* 背景に演出の絵が残るので、文字の後ろに作品の地の色を敷く */
+.info{background:color-mix(in srgb,var(--wbg) 88%,transparent);padding:12px 16px;box-shadow:0 -4px color-mix(in srgb,var(--wbg) 88%,transparent),0 4px color-mix(in srgb,var(--wbg) 88%,transparent)}
 .info h1{color:var(--wink)}
-.info h1>span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--wacc) 45%,#fff) 60% 92%,transparent 92%)}
+.info h1>span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--wacc) 50%,var(--wbg)) 60% 92%,transparent 92%)}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){.tag{justify-self:center}}
 /* SNSは輪とは別に、画面の下にいつも出しておく */
 .snsbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
@@ -134,8 +138,8 @@ img#mini{height:42px;image-rendering:pixelated}
 <body>
 <section id="lib" aria-label="作品のたな">
   <canvas id="wall" aria-hidden="true"></canvas>
-  <canvas id="sig" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
+  <canvas id="sig" aria-hidden="true"></canvas>
   <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
@@ -354,18 +358,18 @@ const FX={
   for(let i=0;i<shown;i++){const c=s.c[i],x=i*cw,dd=drop*(1+hash(i,17)*.6);rect('#5b5f57',x+1,c.hi+dd,1,c.lo-c.hi);rect(c.c>c.o?'#d8433a':'#e8c547',x,Math.min(c.o,c.c)+dd,3,Math.max(1,Math.abs(c.c-c.o)))}
   if(t>.32&&t<.62){const k=Math.max(1,Math.floor(W*.7/80));word(pts('BLACK SWAN',8),W/2,H/2+drop,k,'#e8c547','#000')}
  },
- page(t){ // 雑誌のページをめくる
-  const cv=t<.5,q=ease(cv?t*2:(t-.5)*2),k=Math.max(1,Math.floor(H*.07/12));
+ page(t,s){ // 雑誌のページをめくる
+  const cv=t<.5,q=ease(cv?t*2:(t-.5)*2),k=Math.max(1,Math.floor(Math.min(H*.07,W*.045)/12)),lw=W>H;
   const e0=cv?W*(1-q):0,e1=cv?W:W*(1-q);
   rect('#ebecea',e0,0,e1-e0,H);rect('#c9cbc6',cv?e0:e1-4,0,4,H);if(cv)rect('#c8322f',e0+10,0,1,H);
-  const lines=['あの日見た','服の名前を'];lines.forEach((ln,c)=>[...ln].forEach((ch,i)=>{const x=W/2+(.5-c)*14*k+7*k,y=H*.18+i*14*k;if(x>e0+8*k&&x<e1-8*k)word(pts(ch,12,'"DotGothic16"'),x,y,k,'#1a1a1a')}));
+  const lines=lw&&s&&s.rest?[]:['あの日見た','服の名前を'];lines.forEach((ln,c)=>[...ln].forEach((ch,i)=>{const x=lw?10*k+(1-c)*14*k:W-10*k-c*14*k,y=H*.06+i*14*k;if(x>e0+8*k&&x<e1-8*k)word(pts(ch,12,'"DotGothic16"'),x,y,k,'#1a1a1a')}));
  },
  hp(t){ // HPゲージが削れて、ダメージの数字が跳ねる
   const cv=t<.5,q=cv?ease(t*2):(t-.5)*2;
   if(cv)rect('#111827',0,H/2-H*q/2,W,H*q);else for(let y=0;y<H;y+=6)rect('#111827',0,y,W,6*(1-q));
-  if(t>.2&&t<.62){const bw=Math.round(W*.7),bx=Math.round(W*.15),by=Math.round(H*.55),bh=Math.max(4,Math.round(H*.04)),r=cl(1-(t-.25)/.3,0,1);
+  if(t>.2&&t<.62){const lw=W>H,bw=Math.round(W*(lw?.3:.7)),bx=Math.round(lw?W*.62:W*.15),by=Math.round(H*(lw?.86:.7)),bh=Math.max(4,Math.round(H*.04)),r=cl(1-(t-.25)/.3,0,1);
    rect('#f1f5f9',bx-2,by-2,bw+4,bh+4);rect('#1f2937',bx,by,bw,bh);rect(r>.5?'#4ade80':r>.2?'#f2c12e':'#ef4444',bx,by,bw*r,bh);
-   if(t>.3){const k=Math.max(1,Math.floor(W*.35/32)),u=cl((t-.3)/.06,0,1),y=by-bh-H*.12-Math.sin(u*Math.PI)*H*.06;word(pts('-114',8),W/2,y,k,'#ffffff','#ef4444')}}
+   if(t>.3){const k=Math.max(1,Math.floor(Math.min(W*.35,90)/32)),u=cl((t-.3)/.06,0,1),y=by-bh-H*(lw?.06:.12)-Math.sin(u*Math.PI)*H*.06;word(pts('-114',8),bx+bw/2,y,k,'#ffffff','#ef4444')}}
   if(t>.5&&t<.54)rect('#ffffff',0,0,W,H);
  },
 };
@@ -380,6 +384,8 @@ function hex(h,s2,l){const f=n=>{const k=(n+h*12)%12,a=s2*Math.min(l,1-l);return
 const POPC={};
 function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]=hsl(w.acc);if(s2<.15){h=ah;s2=as}
  return POPC[w.id]={...w,bg:hex(h,Math.max(.62,s2),.86),ink:hex(h,.45,.24),acc:hex(ah,Math.max(.75,as),.58),chip:hex(h,Math.max(.6,s2),.72)}}
+/* 演出のあとの配色：作品本来の色（チップだけはパステル） */
+function look(w){const p=pop(w);return{...w,chip:p.chip,dot:mix(w.bg,w.ink,.1),bg:w.bg,ink:w.ink,acc:w.acc}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
 function chip(col,icon){
@@ -469,7 +475,7 @@ function springStep(now){
 }
 addEventListener('resize',()=>place());
 function paint(i){
- const w=ALL[i];ci=i;const pw=pop(w);
+ const w=ALL[i];ci=i;const pw=look(w);
  lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  let acts;
@@ -489,7 +495,7 @@ async function go(i,how){
  if(reduce||ci<0){paint(i);return}
  const w=ALL[i];
  await wait(260);if(want!==i)return;
- await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1300:600);
+ await play(w.fx||'dissolve',()=>paint(want),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
  if(want!==ci)go(want);
 }
 /* 回す：押す・ドラッグ・ホイール */
@@ -529,7 +535,7 @@ function wallDraw(now){
  if(!wallW)return;const t=now/1000;wc.drawImage(wallW,0,0);if(reduce)return;
  {
   /* 水玉がふくらんでしぼむ。ところどころ星がきらっと光る */
-  const C=14,w=curW,a=mix(w.bg,'#ffffff',.45),a2=mix(w.bg,w.acc,.3);
+  const C=14,w=curW,a=w.dot||mix(w.bg,'#ffffff',.45),a2=mix(w.bg,w.acc,.3);
   for(let cy=0;cy<WH+C;cy+=C)for(let cx=(cy/C&1)*C/2-C;cx<WW+C;cx+=C){const v=Math.sin(cx*.04+cy*.025+t*.9)+Math.sin(cx*.02-cy*.045+t*.5);const r=(v+2)/4*4.2;
    if(r<1)continue;wc.fillStyle=hash(cx,cy)>.9?a2:a;const R2=Math.round(r);for(let yy=-R2;yy<=R2;yy++){const ww=Math.floor(Math.sqrt(Math.max(0,r*r-yy*yy)+.3));if(ww>=0)wc.fillRect(cx-ww,cy+yy,ww*2+1,1)}}
   for(let k=0;k<14;k++){const ph=(t*.7+hash(k,100))%1;if(ph>.35)continue;const sx=hash(k,101)*WW|0,sy=hash(k,102)*WH|0,L=ph<.17?2:1;wc.fillStyle=k%3?'#ffffff':w.acc;wc.fillRect(sx-L,sy,L*2+1,1);wc.fillRect(sx,sy-L,1,L*2+1)}
@@ -645,7 +651,10 @@ function motif(now){
 }
 /* ===== 描画ループ ===== */
 let cur=null;
-function play(name,mid,s,dur){return new Promise(res=>{if(reduce){mid();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib}})}
+/* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
+const KEEP={board:[.5,.5],fry:[.5,.3],pudding:[.5,.3],cloche:[1,1],chart:[.5,.31],page:[.5,.5],hp:[.5,.49]};let rest=null;
+function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;rest=kp?{fn:FX[name],t:kp[1],s:s||{rest:1}}:null};
+ if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
 /* 背景の切り替え演出を、いまのパステル配色になじませる（描いた所だけ白と背景色を重ねる） */
 function pastel(){
  /* 明るさだけを使って、作品のパステル配色（濃い色→チップ色→背景色→白）に塗り替える */
@@ -659,7 +668,8 @@ function loop(now){
  if(ipA){ip=cl((now-ipA.t0)/ipA.d,0,1);place();if(ip>=1)ipA=null}
  springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);motif(now);
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
- if(cur){const t=Math.min(1,(now-cur.t0)/cur.dur);if(!cur.half&&t>=.5){cur.half=1;cur.mid()}cur.fn(t,cur.s);if(t>=1){const r=cur.res;cur=null;r()}}
+ if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=cur&&cur.lib?bg2:g}
+ if(cur){const t=Math.min(cur.end,(now-cur.t0)/cur.dur);if(!cur.half&&t>=Math.min(.5,cur.end)){cur.half=1;rest=null;cur.mid()}cur.fn(t,cur.s);if(t>=cur.end){const r=cur.res,f=cur.fin;cur=null;f&&f();r()}}
  introDraw(now);
  requestAnimationFrame(loop);
 }
@@ -744,7 +754,7 @@ async function boot(data){
  mini();loadLogo();deckDraw();size();addEventListener('resize',size);
  requestAnimationFrame(loop);
  const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
- setRot(-hi*STEP);paint(hi);
+ setRot(-hi*STEP);paint(hi);{const k=KEEP[ALL[hi].fx];if(k)rest={fn:FX[ALL[hi].fx],t:k[1],s:{lib:1,rest:1}}}
  if(!(data&&data.v==='lib'))startIntro();
 }
 window.claude?.hot?.snapshot?.(()=>({v:'lib'}));
