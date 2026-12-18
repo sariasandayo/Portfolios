@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>さりあのあとりえ（試作）</title>
-<meta name="claude:search" content="ドット絵のゲーム棚で自作ゲームを紹介するポートフォリオサイト「さりあのあとりえ」の試作。下の棚に全作品が並び、選ぶたびに画面全体がその作品の世界に切り替わり、紹介と遊ぶボタンが出る。矢印キー・スワイプ・タップで選べる。ゲーム機のホーム画面やゲームライブラリに似た作り。">
+<meta name="description" content="さりあの自作ゲームとツールを集めたドット絵のポートフォリオ。回るパレットから作品を選ぶと、画面が作品の色と演出に切り替わります。">
+<meta name="claude:search" content="さりあの自作ブラウザゲームとツールを紹介するドット絵のポートフォリオサイト「さりあのあとりえ」。回るパレット（ダイヤル）に作品が並び、正面に回すと画面全体がその作品の色と演出に切り替わり、紹介文・あそぶボタン・詳細画面・共有が出る。下にSNSへの入口、右上に音（最初は消音）と共有のボタン。">
 <link rel="icon" href="logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +187,40 @@ img#mini{height:56px;image-rendering:pixelated}
 /* 重なり順（上から）：パレット、文字やボタン、SNS、演出、絵、作品の画面（サイネージ）、背景模様 */
 #lib #wall{z-index:0}#lib #sig{z-index:1}#lib #bfx{z-index:2}#lib #fx{z-index:3}#lib .snsbar{z-index:4}
 #lib .info{position:relative;z-index:5}#lib .top{z-index:5}#lib .dial{z-index:6}
+
+/* ===== 画面の大きさごとの調整（点検 2026-12-18） ===== */
+/* 1 背の低いスマホ縦（iPhone SE など）：ダイヤル・文字・SNSを小さくして、ボタンとSNSが重ならないようにする */
+@media(orientation:portrait) and (max-width:760px) and (max-height:700px){
+ :root{--D:min(72vw,43vh)}
+ .info h1{font-size:clamp(18px,5.6vw,24px);margin-bottom:2px}.desc{font-size:13px;margin:0 auto 8px;line-height:1.5}
+ .info{gap:2px}.tag,.more{font-size:13px}
+ .info .btn{min-height:46px;font-size:16px}
+ .snsbar{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.snsbar a{width:52px;font-size:10px}.snsbar img{width:30px;height:30px}.stage{bottom:58px}
+ #detail .dg{padding-top:50px;padding-bottom:16px;gap:10px}#detail h1{font-size:18px;margin-bottom:2px}#detail .desc{font-size:12.5px;line-height:1.5;margin-bottom:7px}#detail .facts{margin:0 0 10px}
+}
+@media(orientation:portrait) and (max-width:760px) and (max-height:600px){:root{--D:min(66vw,40vh)}.info h1{font-size:18px}.desc{font-size:12px}.snsbar a{width:46px}.snsbar a span,.snsbar a small{display:none}}
+/* 2 スマホの横向き（背が低い横長）：上の帯とSNSを細く、文字を小さく。詳細はアイコンを高さに収める */
+@media(orientation:landscape) and (max-height:520px){
+ .top{padding:4px clamp(12px,3vw,24px)}img#mini{height:40px}.tb{width:40px;height:40px}.tb canvas{width:28px}#toast{top:46px}
+ .stage{top:48px!important;bottom:46px;padding-bottom:6px}
+ :root{--D:min(68vh,44vw)}
+ .info h1{font-size:min(26px,3.4vw,9cqi)!important}.desc{font-size:min(14px,5cqi)!important;margin-bottom:8px}.info .btn{min-height:44px;font-size:15px}.acts{gap:12px}
+ .snsbar{padding:2px 12px calc(4px + env(safe-area-inset-bottom));gap:2px}.snsbar a{width:46px;font-size:0;gap:0}.snsbar img{width:28px;height:28px}
+ #detail .dg{grid-template-columns:auto minmax(0,1fr);padding:52px clamp(14px,4vw,40px) 16px;gap:clamp(16px,4vw,40px)}
+ #detail .big{width:min(28vw,46vh)}#detail h1{font-size:20px}#detail .desc{font-size:13px;line-height:1.5;margin:0 0 6px}#detail .facts{font-size:12px;margin:0 0 10px;gap:2px 10px}
+ #detail .btn{min-height:44px;font-size:15px;text-shadow:2px 2px 0 var(--wtsh,var(--wink))}#detail .back{top:4px}
+}
+/* 4 大きいPC画面：ダイヤルと文字を画面に合わせて大きくする */
+@media(min-width:1500px) and (min-height:860px) and (orientation:landscape){
+ :root{--D:min(72vh,820px,46vw)}
+ .stage{max-width:1760px}
+ img#mini{height:132px}#lib .stage{top:150px}
+ .info h1{font-size:min(68px,4vw,9.4cqi)}.desc{font-size:min(23px,5.6cqi)}.tag,.more{font-size:19px}.tag{padding:2px 16px}
+ .info .btn{min-height:72px;font-size:25px;padding:0 22px 8px}.acts{gap:28px}
+ .tb{width:80px;height:80px}.tb canvas{width:60px}
+ .snsbar a{width:80px;font-size:14px}.snsbar img{width:56px;height:56px}.stage{bottom:104px}
+ #detail .dg{max-width:1500px}#detail h1{font-size:54px}#detail .desc{font-size:21px}#detail .facts{font-size:18px}#detail .btn{min-height:72px;font-size:25px}#detail .back{width:72px;height:72px}#detail .back canvas{width:54px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1228,6 +1263,18 @@ addEventListener('pointerdown',function first(){if(SND.se){acOn();bgmSet(true)}r
 /* 別のタブやアプリに移ったら音を止め、戻ったら続きから */
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 sndIcons();
+/* 縦長の画面で、残る絵が文字やボタンに重なるときは、ドットの細かさを変えずに絵を下へずらす。ずらしきれないほど狭い画面では絵を出さない */
+const PORT=matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait),(orientation:landscape) and (max-height:520px)');let pfT=0,pfY=-1;
+function picFit(now){if(now-pfT<250)return;pfT=now;
+ if(!PORT.matches||lib.classList.contains('dgo')){if(pfY!==0){pfY=0;bfx.style.transform='';bfx.style.opacity=''}return}
+ /* 文字やボタンの列（左右の範囲）にかかる絵の、いちばん上の行を探す */
+ const ir=info.getBoundingClientRect(),x0=Math.max(0,Math.floor((ir.left-8)/P)),x1=Math.min(W,Math.ceil((ir.right+8)/P));
+ const d=bg2.getImageData(0,0,W,H).data;let top=-1;
+ for(let y=0;y<H&&top<0;y++){let n=0;for(let x=x0;x<x1;x++)if(d[(y*W+x)*4+3]>40)n++;if(n>=3)top=y}
+ if(top<0){if(pfY!==0){pfY=0;bfx.style.transform='';bfx.style.opacity=''}return}
+ const ib=ir.bottom+6,sb=$('#snsbar').getBoundingClientRect().top,tp=top*P;let off=Math.max(0,Math.ceil((ib-tp)/P))*P;
+ const hide=off>0&&(sb-ib)<(H*P-tp)*.35;const key=hide?-2:off;if(key===pfY)return;pfY=key;
+ bfx.style.transform=off&&!hide?`translateY(${off}px)`:'';bfx.style.opacity=hide?'0':''}
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
@@ -1249,7 +1296,7 @@ function loop(now){
  springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);motif(now);
  /* 演出の最中は画面表示より上の層に描く（文字やダイヤルが演出の上に残らないように）。残る絵は画面表示の下 */
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=g;
- if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=g}
+ if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=g;picFit(now)}
  if(cur){const t=Math.min(cur.end,(now-cur.t0)/cur.dur);if(!cur.half&&t>=Math.min(.5,cur.end)){cur.half=1;rest=null;cur.mid()}cur.fn(t,cur.s);if(t>=cur.end){const r=cur.res,f=cur.fin;cur=null;f&&f();r()}}
  heartsDraw(now);logoMorphDraw(now);dxStep(now);heroDraw(now);detAnim(now);
  introDraw(now);
