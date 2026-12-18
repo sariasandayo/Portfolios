@@ -23,8 +23,8 @@ button{font:inherit;color:inherit}
 #wall,#sig,#bfx{position:absolute;left:0;top:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);z-index:2}
 #mini{height:26px;width:auto}
-img#mini{height:42px;image-rendering:pixelated}
-@media(min-width:900px){img#mini{height:84px}#lib .stage{top:96px}}
+img#mini{height:56px;image-rendering:pixelated}
+@media(min-width:900px){img#mini{height:108px}#lib .stage{top:120px}}
 .stage{position:absolute;inset:56px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px);padding:0 clamp(20px,5vw,72px) 24px;max-width:1280px;margin:0 auto}
 :root{--D:min(70vh,600px)}
 .dial{position:relative;width:var(--D);height:var(--D);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -74,6 +74,32 @@ img#mini{height:42px;image-rendering:pixelated}
  .desc{font-size:15px;margin:0 auto 14px}
  .acts{justify-content:center;gap:14px}
 }
+/* 詳細への誘導と詳細画面 */
+.more{all:unset;cursor:pointer;justify-self:start;margin:-8px 0 18px;font-size:14px;color:var(--wink);border-bottom:2px dotted currentColor;padding:2px 0;-webkit-tap-highlight-color:transparent}
+.more::after{content:' ›'}
+@media(hover:hover){.more:hover{color:var(--wacc)}}
+.more:focus-visible{outline:3px dashed var(--wacc);outline-offset:6px}
+#detail{position:absolute;inset:0;z-index:8;display:none;color:var(--wink);overflow:auto}
+#detail.on{display:block;animation:dIn .32s steps(4) both}
+@keyframes dIn{0%{transform:translateX(18%);opacity:0}100%{transform:none;opacity:1}}
+#lib.dopen .stage,#lib.dopen .snsbar,#lib.dopen .top,#lib.dopen #sig,#lib.dopen #bfx,#lib.dopen #fx{visibility:hidden}
+#detail .back{all:unset;cursor:pointer;position:absolute;left:clamp(12px,3vw,32px);top:14px;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#detail .back canvas{width:36px;image-rendering:pixelated}
+#detail .back:focus-visible{outline:3px dashed var(--wacc);outline-offset:4px}
+#detail .dg{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:clamp(14px,4vw,56px);align-items:center;max-width:1040px;min-height:100%;margin:0 auto;padding:76px clamp(14px,5vw,64px) 28px;box-sizing:border-box}
+#detail .big{width:100%;height:auto;image-rendering:pixelated}
+#detail .tx{display:grid;gap:4px;align-content:center;justify-items:start;text-align:left;min-width:0}#detail .tx .tag{justify-self:start}
+#detail h1{margin:0 0 6px;font-weight:400;font-size:clamp(20px,3.4vw,40px);line-height:1.25;text-wrap:balance}
+#detail .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:4px 0 22px;font-size:14px}
+#detail dt{color:var(--wacc)}#detail dd{margin:0}
+#detail .acts{gap:16px}
+#detail .note{min-height:1.4em;margin:10px 0 0;font-size:13px}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){#detail .desc{font-size:13px;margin:0 0 10px}#detail .facts{font-size:12px;gap:4px 10px}#detail .btn{min-height:48px;font-size:16px}.more{justify-self:center;margin:-4px 0 14px}}
+#mini{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mini.tapb{animation:tapb .18s steps(2)}
+@keyframes tapb{50%{transform:translateY(-4px) scale(1.04)}}
+#mini.boom{animation:boom 1.1s steps(6) both}
+@keyframes boom{0%{transform:scale(1.25)}15%{transform:scale(0);opacity:0}70%{transform:scale(0);opacity:0}85%{transform:scale(1.15);opacity:1}100%{transform:none}}
 /* ---- パレット案 ---- */
 :root{--it:calc(var(--D)*.16)}
 .dial::before{display:none}
@@ -158,6 +184,7 @@ img#mini{height:42px;image-rendering:pixelated}
   </div>
   <nav id="snsbar" class="snsbar" aria-label="SNS"></nav>
   <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="detail" role="dialog" aria-modal="true" aria-label="作品の詳細"></div>
 </section>
 
 <script>
@@ -169,15 +196,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ===== 作品の一覧：1件足すと棚に1つ並ぶ =====
    id: アドレスの # に使う英数字、bg: 画面の色、acc: ボタンの色、icon: 12×12のドット絵
    fx: 選んだときの切り替え演出（省くと共通の演出）
+   start/upd: 制作を始めた日・最後に更新した日（新作・更新の印と詳細画面に使う）、tech: 詳細画面の「技術」
    shots: 実際の画面の枚数（shots/<id>-1.webp, -2.webp … を置く。縦390×844） */
 const WORKS=[
- {id:'banbanyugi',shots:4,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の/盤上遊戯の/「盤」と「駒」を/組み合わせて戦う。/20種類の/ボードゲームが/参戦。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'clash',pal:{bg:'#2e8b5a',ink:'#fff8ea',acc:'#f2c14e',lt:'#5fb987',dk:'#1f6e45',cover:'#123d28',chip:'#e2f5e8',dot:'#3f9c6a'}},
- {id:'karaage',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry',pal:{bg:'#f6b94e',ink:'#4a2810',acc:'#d8573a',lt:'#ffd88a',dk:'#e09a30',cover:'#5a3418',chip:'#fff0cc'}},
- {id:'purin',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding',pal:{bg:'#ffd66e',ink:'#5a3418',acc:'#d2652a',lt:'#ffe7a3',dk:'#f2b84b',cover:'#6b3a17',chip:'#fff1c4'}},
- {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'flow',pal:{bg:'#c63d55',ink:'#fff8ec',acc:'#ffc94a',lt:'#e06a80',dk:'#a92c44',cover:'#5a1a28',chip:'#ffe0e4',dot:'#d65e72'}},
- {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart',pal:{bg:'#2a2735',ink:'#f3ecd8',acc:'#e8c547',lt:'#4a4560',dk:'#1c1a25',cover:'#15131c',chip:'#e6e1f2',dot:'#433f52'}},
- {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#2c5bc8',ink:'#1a1a1a',acc:'#c8322f',icon:'dress',fx:'book',pal:{bg:'#4f7bd9',ink:'#fffaf5',acc:'#ff5a5f',lt:'#8fb0ee',dk:'#3559b0',cover:'#16244d',chip:'#e3ebff',dot:'#668ee0'}},
- {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',btn:'つかう',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
+ {id:'banbanyugi',start:'2026-11-29',upd:'2026-12-02',tech:'JavaScript / 効果音 / PWA',shots:4,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の/盤上遊戯の/「盤」と「駒」を/組み合わせて戦う。/20種類の/ボードゲームが/参戦。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'clash',pal:{bg:'#2e8b5a',ink:'#fff8ea',acc:'#f2c14e',lt:'#5fb987',dk:'#1f6e45',cover:'#123d28',chip:'#e2f5e8',dot:'#3f9c6a'}},
+ {id:'karaage',start:'2026-11-24',upd:'2026-12-17',tech:'JavaScript / Python（組み立て）/ PWA',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry',pal:{bg:'#f6b94e',ink:'#4a2810',acc:'#d8573a',lt:'#ffd88a',dk:'#e09a30',cover:'#5a3418',chip:'#fff0cc'}},
+ {id:'purin',start:'2026-11-06',upd:'2026-12-17',tech:'JavaScript / PWA',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding',pal:{bg:'#ffd66e',ink:'#5a3418',acc:'#d2652a',lt:'#ffe7a3',dk:'#f2b84b',cover:'#6b3a17',chip:'#fff1c4'}},
+ {id:'grandmaison',start:'2026-11-13',upd:'2026-12-17',tech:'JavaScript / PWA',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'flow',pal:{bg:'#c63d55',ink:'#fff8ec',acc:'#ffc94a',lt:'#e06a80',dk:'#a92c44',cover:'#5a1a28',chip:'#ffe0e4',dot:'#d65e72'}},
+ {id:'blackswan',start:'2026-10-30',upd:'2026-12-17',tech:'JavaScript / 実際の為替データ / PWA',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart',pal:{bg:'#2a2735',ink:'#f3ecd8',acc:'#e8c547',lt:'#4a4560',dk:'#1c1a25',cover:'#15131c',chip:'#e6e1f2',dot:'#433f52'}},
+ {id:'anohuku',start:'2026-12-15',upd:'2026-12-17',tech:'JavaScript / 効果音 / PWA',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#2c5bc8',ink:'#1a1a1a',acc:'#c8322f',icon:'dress',fx:'book',pal:{bg:'#4f7bd9',ink:'#fffaf5',acc:'#ff5a5f',lt:'#8fb0ee',dk:'#3559b0',cover:'#16244d',chip:'#e3ebff',dot:'#668ee0'}},
+ {id:'dameke',start:'2026-08-14',upd:'2026-12-17',tech:'JavaScript / GitHub Actions / PWA',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',btn:'つかう',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
 ];
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
 
@@ -692,7 +720,7 @@ const FX={
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
   const C={f:mix(P2.bg,'#ffffff',.55),d:mix(P2.bg,'#ffffff',.3),D:mix(P2.bg,'#ffffff',.4),w:'#ffffff'};
   /* 雑誌は左に大きく、服は右に寄せてまとめる */
-  const mw=lw?18:28,mh=lw?25:38,mx=Math.round(W*(lw?.625:.03)),by=Math.round(H*(lw?.93:.88));
+  const mw=lw?16:28,mh=lw?22:38,mx=Math.round(W*(lw?.625:.03)),by=Math.round(H*(lw?.97:.88));
   if(ap(0))magDraw(mx,by-mh-hop(0),mw,mh,C);
   const cl2=CLO.slice(1).filter((_,i)=>!lw||i!==2),gap=4,tot=cl2.reduce((a,g)=>a+g[0].length,0)+gap*(cl2.length-1);
   let xx=Math.round(W*(lw?.98:.97))-tot;const cy=by-Math.round(H*.03);cl2.forEach((g,i)=>{if(ap(i+1))palePix(g,xx,cy-g.length-hop(i+1),C);xx+=g[0].length+gap});
@@ -839,7 +867,7 @@ function infoSet(i){
  if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
  else if(w.soon)acts='';
  else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
- info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
+ info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}${w.start?'<button class="more" type="button">詳細</button>':''}<div class="acts">${acts}</div>`;
  info.classList.remove('ipop');void info.offsetWidth;info.classList.add('ipop');
 }
 /* ドット絵のボタン（3倍の16×16を9分割で伸ばす）：角を段で丸め、上に光、下に厚み */
@@ -892,7 +920,8 @@ addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
  spin=requestAnimationFrame(step);
 });
 let wl=0;dial.addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(n-wl<180)return;wl=n;go(ci+(e.deltaY>0||e.deltaX>0?1:-1))},{passive:false});
-ring.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const t=e.target.closest('.tile');if(t)go(+t.dataset.i)}});
+ring.addEventListener('keydown',e=>{
+ if(dOpen>=0){if(e.key==='Escape')closeDetail();return}if(e.key==='Enter'||e.key===' '){e.preventDefault();const t=e.target.closest('.tile');if(t)go(+t.dataset.i)}});
 addEventListener('keydown',e=>{
  if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();go(ci+1,'focus')}
  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(ci-1,'focus')}
@@ -1016,7 +1045,13 @@ function sigDraw(now){
 
 /* 選んでいる作品のアイコンの中の絵を、コマ送りで動かす */
 const MC={};let mT=null,mK='',mT0=0;
-function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),x=t.querySelector('.cv').getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0)}
+function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),x=t.querySelector('.cv').getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0);badgeDraw(x,ALL[+t.dataset.i])}
+/* 新作・更新の印（文字は使わない）：始めて30日以内は黄色い星、更新して14日以内は赤い点。日付は WORKS の start/upd */
+function ago(d){return d?(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5:1e9}
+function badgeOf(w){return !w||w.soon?'':ago(w.start)<=30?'new':ago(w.upd)<=14?'upd':''}
+function badgeDraw(x,w){const b=badgeOf(w);if(!b)return;
+ const P=b==='new'?[[20,1],[19,2],[20,2],[21,2],[18,3],[19,3],[20,3],[21,3],[22,3],[19,4],[20,4],[21,4],[19,5],[21,5]]:[[19,2],[20,2],[18,3],[19,3],[20,3],[21,3],[18,4],[19,4],[20,4],[21,4],[19,5],[20,5]];
+ x.fillStyle='#4a2d5e';for(const[a,c]of P)x.fillRect(a-1,c-1,3,3);x.fillStyle=b==='new'?'#ffd23e':'#ff5c7a';for(const[a,c]of P)x.fillRect(a,c,1,1);x.fillStyle='#ffffff';x.fillRect(P[1][0],P[1][1],1,1)}
 function motif(now){
  const t=ci>=0?tiles[ci]:null;
  if(t!==mT){if(mT){const w0=ALL[tiles.indexOf(mT)];chipPut(mT,pop(w0).chip,w0.icon)}mT=t;mK='';mT0=now}
@@ -1025,6 +1060,47 @@ function motif(now){
  if(k===mK)return;mK=k;const key=w.icon+'#'+k,col=pop(w).chip,id=col+key;
  chipPut(t,col,key);
 }
+/* ===== 詳細画面：左にアイコン、右に説明。戻るボタン・ブラウザの戻る・Esc で閉じる ===== */
+const detail=$('#detail');let dOpen=-1,dT0=0;
+const ymd=d=>{const[a,b,c]=d.split('-');return `${a}年${+b}月${+c}日`},ym=d=>{const[a,b]=d.split('-');return `${a}年${+b}月`};
+function backIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['....kk......','...kwk......','..kwwkkkkkk.','.kwwwwwwwwk.','kwwwwwwwwwk.','.kwwwwwwwwk.','..kwwkkkkkk.','...kwk......','....kk......'];
+ A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':getComputedStyle(lib).getPropertyValue('--wink').trim()||'#fff';x.fillRect(i,y+1,1,1)}));return c}
+function openDetail(i,push){
+ const w=ALL[i];if(!w||!w.start)return;dOpen=i;dT0=performance.now();
+ detail.innerHTML=`<button class="back" type="button" aria-label="もどる"></button><div class="dg"><canvas class="big" width="24" height="24" aria-hidden="true"></canvas><div class="tx"><p class="tag">${w.tag}</p><h1>${br(w.title)}</h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd><dt>技術</dt><dd>${w.tech||''}</dd></dl><div class="acts"><a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a><button class="btn share" type="button">共有</button></div><p class="note" aria-live="polite"></p></div></div>`;
+ detail.querySelector('.back').append(backIcon());
+ lib.classList.add('dopen');detail.classList.remove('on');void detail.offsetWidth;detail.classList.add('on');detail.scrollTop=0;
+ if(push)history.pushState({d:1},'','#'+w.id+'/detail');else history.replaceState(null,'','#'+w.id+'/detail');
+ detail.querySelector('.back').focus({preventScroll:true});
+}
+function closeDetail(fromPop){if(dOpen<0)return;const i=dOpen;dOpen=-1;detail.classList.remove('on');lib.classList.remove('dopen');
+ if(!fromPop&&history.state&&history.state.d)history.back();else history.replaceState(null,'','#'+ALL[ci>=0?ci:i].id);
+ const m=info.querySelector('.more');if(m)m.focus({preventScroll:true})}
+/* 詳細画面のアイコンも、ダイヤルと同じコマ送りで動かす */
+let dK='';function detAnim(now){if(dOpen<0)return;const w=ALL[dOpen],cv=detail.querySelector('.big');if(!cv)return;const sq=IA[w.icon];let k='0';
+ if(sq&&!reduce){const tot=sq.reduce((a,b)=>a+b[1],0);let e=(now-dT0)%tot;k=sq[0][0];for(const[f,d]of sq){if(e<d){k=f;break}e-=d}}
+ const key=sq?w.icon+'#'+k:w.icon;if(key+dOpen===dK&&cv.dataset.k===key)return;dK=key+dOpen;cv.dataset.k=key;const col=pop(w).chip,c=CC[col+key]||(CC[col+key]=chipCv(col,key)),x=cv.getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0)}
+info.addEventListener('click',e=>{if(e.target.closest('.more'))openDetail(+info.dataset.i,1)});
+detail.addEventListener('click',e=>{
+ if(e.target.closest('.back')){closeDetail();return}
+ if(e.target.closest('.share'))share(ALL[dOpen]);
+});
+addEventListener('popstate',()=>{const m=location.hash.match(/^#([\w-]+)\/detail$/);if(m){const i=ALL.findIndex(w=>w.id===m[1]);if(i>=0&&dOpen!==i)openDetail(i,0)}else closeDetail(true)});
+/* 共有：作品ごとの案内ページ（w/<id>/）のアドレス。SNSに貼ると作品の画像と説明が出る */
+async function share(w){if(!w)return;const url=new URL('w/'+w.id+'/',location.href.split('#')[0]).href,note=detail.querySelector('.note'),title=w.title.replaceAll('/','');
+ try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);note.textContent='リンクをコピーしました'}catch(e){if(e&&e.name==='AbortError')return;note.textContent=url}
+ setTimeout(()=>{if(note)note.textContent=''},2600)}
+/* ===== ロゴを連打すると、イーゼルのハートがはじけて画面に散る ===== */
+let taps=[];const HEARTS=[];
+lib.querySelector('.top').addEventListener('click',e=>{const m=e.target.closest('#mini');if(!m||lib.classList.contains('intro'))return;const n=performance.now();taps=taps.filter(t=>n-t<1600);taps.push(n);
+ if(taps.length>=5){taps=[];heartBurst(m)}else{m.classList.remove('tapb');void m.offsetWidth;m.classList.add('tapb')}});
+function heartBurst(m){const r=m.getBoundingClientRect(),cx=(r.left+r.width*.3)/P,cy=(r.top+r.height/2)/P;m.classList.remove('boom');void m.offsetWidth;m.classList.add('boom');
+ const n=reduce?0:46;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*3.2;HEARTS.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,t:performance.now(),life:1600+Math.random()*1200,s:Math.random()<.3?2:1,c:['#ff5c7a','#ffd23e','#ffffff','#ff9ac0'][i%4]})}}
+function heartsDraw(now){if(!HEARTS.length)return;X=g;const H0=['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'];
+ for(let i=HEARTS.length-1;i>=0;i--){const h=HEARTS[i],age=now-h.t;if(age>h.life||h.y>H+10){HEARTS.splice(i,1);continue}
+  h.vy+=.09;h.vx*=.99;h.x+=h.vx;h.y+=h.vy;if(age>h.life-400&&((age/80)|0)%2)continue;
+  const k=h.s,ox=Math.round(h.x-3.5*k),oy=Math.round(h.y-3*k);for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(H0[y][x]==='r'){rect('#4a2d5e',ox+x*k-1,oy+y*k-1,k+2,k+2)}
+  for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(H0[y][x]==='r')rect(h.c,ox+x*k,oy+y*k,k,k)}}
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
@@ -1048,6 +1124,7 @@ function loop(now){
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=g;
  if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=g}
  if(cur){const t=Math.min(cur.end,(now-cur.t0)/cur.dur);if(!cur.half&&t>=Math.min(.5,cur.end)){cur.half=1;rest=null;cur.mid()}cur.fn(t,cur.s);if(t>=cur.end){const r=cur.res,f=cur.fin;cur=null;f&&f();r()}}
+ heartsDraw(now);detAnim(now);
  introDraw(now);
  requestAnimationFrame(loop);
 }
@@ -1133,7 +1210,7 @@ async function boot(data){
  document.querySelectorAll('canvas[data-s]').forEach(c=>sprite(c,c.dataset.s));
  mini();loadLogo();deckDraw();size();addEventListener('resize',size);
  requestAnimationFrame(loop);
- const hi=Math.max(0,ALL.findIndex(w=>'#'+w.id===location.hash));
+ const hm=location.hash.match(/^#([\w-]+)(\/detail)?$/),hi=Math.max(0,ALL.findIndex(w=>hm&&w.id===hm[1]));if(hm&&hm[2])setTimeout(function od(){if(lib.classList.contains('intro')||cur){setTimeout(od,200);return}openDetail(hi,0)},300);
  setRot(-hi*STEP);paint(hi);{const f=ALL[hi].fx,k=KEEP[f];if(k&&k[1]!=null)rest={fn:FX[f],t:k[1],s:{lib:1,rest:1,t0:-1e9}}}
  if(!(data&&data.v==='lib'))startIntro();
 }
