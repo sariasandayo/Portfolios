@@ -75,7 +75,8 @@ img#mini{height:56px;image-rendering:pixelated}
  .acts{justify-content:center;gap:14px}
 }
 /* 詳細への誘導と詳細画面 */
-.more{all:unset;cursor:pointer;justify-self:start;margin:-8px 0 18px;font-size:14px;color:var(--wink);border-bottom:2px dotted currentColor;padding:2px 0;-webkit-tap-highlight-color:transparent}
+.tagr{display:flex;align-items:center;gap:12px;justify-self:start}.tagr .tag{justify-self:auto}
+.more{all:unset;cursor:pointer;font-size:14px;line-height:1.2;color:var(--wink);border-bottom:2px dotted currentColor;padding:2px 0;-webkit-tap-highlight-color:transparent}
 .more::after{content:' ›'}
 @media(hover:hover){.more:hover{color:var(--wacc)}}
 .more:focus-visible{outline:3px dashed var(--wacc);outline-offset:6px}
@@ -94,12 +95,14 @@ img#mini{height:56px;image-rendering:pixelated}
 #detail dt{color:var(--wacc)}#detail dd{margin:0}
 #detail .acts{gap:16px}
 #detail .note{min-height:1.4em;margin:10px 0 0;font-size:13px}
-@media(max-width:760px),(max-width:1100px) and (orientation:portrait){#detail .desc{font-size:13px;margin:0 0 10px}#detail .facts{font-size:12px;gap:4px 10px}#detail .btn{min-height:48px;font-size:16px}.more{justify-self:center;margin:-4px 0 14px}}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){#detail .desc{font-size:13px;margin:0 0 10px}#detail .facts{font-size:12px;gap:4px 10px}#detail .btn{min-height:48px;font-size:16px}.tagr{justify-self:center}}
 #mini{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mini.tapb{animation:tapb .18s steps(2)}
 @keyframes tapb{50%{transform:translateY(-4px) scale(1.04)}}
 #mini.boom{animation:boom .2s steps(2) both}
 @keyframes boom{0%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}}
+#mini.back{animation:mback .4s steps(5)}
+@keyframes mback{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:none}}
 #lgm{position:fixed;z-index:9;pointer-events:none;image-rendering:pixelated}
 /* ---- パレット案 ---- */
 :root{--it:calc(var(--D)*.16)}
@@ -868,7 +871,7 @@ function infoSet(i){
  if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
  else if(w.soon)acts='';
  else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
- info.innerHTML=`<p class="tag">${w.tag}</p><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}${w.start?'<button class="more" type="button">詳細</button>':''}<div class="acts">${acts}</div>`;
+ info.innerHTML=`<div class="tagr"><p class="tag">${w.tag}</p>${w.start?'<button class="more" type="button">詳細</button>':''}</div><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
  info.classList.remove('ipop');void info.offsetWidth;info.classList.add('ipop');
 }
 /* ドット絵のボタン（3倍の16×16を9分割で伸ばす）：角を段で丸め、上に光、下に厚み */
@@ -965,7 +968,7 @@ function sigSpot(){
  const dz=[1e9,1e9,-1e9,-1e9];tiles.forEach(t=>{const r=t.getBoundingClientRect();dz[0]=Math.min(dz[0],r.left);dz[1]=Math.min(dz[1],r.top);dz[2]=Math.max(dz[2],r.right);dz[3]=Math.max(dz[3],r.bottom)});
  dz[0]-=14;dz[1]-=14;dz[2]+=14;dz[3]+=dial.clientHeight*.08;
  /* 文字・ボタン・ロゴ・SNSの帯は、実際に描かれている所だけを避ける（余白には出してよい） */
- const nz=[...info.querySelectorAll('.tag,h1 span,.desc,.acts>*'),$('#mini'),...document.querySelectorAll('#snsbar a')].filter(Boolean).map(e=>{const r=e.getBoundingClientRect();return[r.left-12,r.top-10,r.right+12,r.bottom+10]}).filter(a=>a[2]>a[0]);
+ const nz=[...info.querySelectorAll('.tag,.more,h1 span,.desc,.acts>*'),$('#mini'),...document.querySelectorAll('#snsbar a')].filter(Boolean).map(e=>{const r=e.getBoundingClientRect();return[r.left-12,r.top-10,r.right+12,r.bottom+10]}).filter(a=>a[2]>a[0]);
  nz.push(dz);const m=10,ar=390/844;
  const ov=(x,y,w,h,a)=>Math.max(0,Math.min(x+w,a[2])-Math.max(x,a[0]))*Math.max(0,Math.min(y+h,a[3])-Math.max(y,a[1]));
  for(const f of[.7,.6,.5,.42,.35,.29,.24,.2]){const h=Math.min(f*innerHeight,innerHeight-m*2,680),w=h*ar;if(h<120)break;
@@ -1106,29 +1109,24 @@ lib.querySelector('.top').addEventListener('click',e=>{const m=e.target.closest(
 function heartBurst(m){const r=m.getBoundingClientRect(),cx=(r.left+r.width*.3)/P,cy=(r.top+r.height/2)/P;m.classList.remove('boom');void m.offsetWidth;m.classList.add('boom');
  const n=reduce?0:46;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*3.2;HEARTS.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,t:performance.now(),life:1300+Math.random()*900,s:Math.random()<.3?2:1,c:['#ff5c7a','#ffd23e','#ffffff','#ff9ac0'][i%4]})}
  logoMorph(m,r)}
-/* ハートが散り終えたら、始まりの演出と同じイーゼルのマークが落ちてきて、粒にほどけて文字のロゴに組み変わる */
+/* ハートが散り終えたら、始まりの演出と同じイーゼルのマークが落ちてきて、加速しながら回って消え、ロゴが戻る */
 let LM=null;
-function logoPix(im,ox,oy){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data,o=[];
- for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++){const k=(y*c.width+i)*4;if(d[k+3]>127)o.push({x:i+ox,y:y+oy,c:`rgb(${d[k]},${d[k+1]},${d[k+2]})`})}return o}
 function logoMorph(m,r){
  const mk=LOGO.mark,tx=LOGO.text;
- if(!mk||!tx||reduce){setTimeout(()=>{m.classList.remove('boom');LM=null},reduce?300:2400);LM=1;return}
- const tw=tx.naturalWidth,th=tx.naturalHeight,mw=mk.naturalWidth,mh=mk.naturalHeight,pad=4,up=th+mh,CW=Math.max(tw,mw)+pad*2,CH=th+up+pad*2,s=r.height/th;
+ if(!mk||!tx||reduce){LM=1;setTimeout(()=>{m.classList.remove('boom');LM=null},reduce?300:2400);return}
+ const th=tx.naturalHeight,mw=mk.naturalWidth,mh=mk.naturalHeight,S=r.height/th,CW=Math.ceil(Math.hypot(mw,mh))+4,CH=CW+mh*2;
  const cv=document.createElement('canvas');cv.id='lgm';cv.width=CW;cv.height=CH;
- cv.style.cssText+=`;left:${r.left-pad*s}px;top:${r.top-(up+pad)*s}px;width:${CW*s}px;height:${CH*s}px`;document.body.append(cv);
- const ox=pad,oy=up+pad,mx=ox+Math.round((tw-mw)/2),my=oy+Math.round((th-mh)/2);
- const A=logoPix(mk,mx,my).sort((a,b)=>a.x-b.x||a.y-b.y),B=logoPix(tx,ox,oy).sort((a,b)=>a.x-b.x||a.y-b.y);
- const N=Math.max(A.length,B.length),parts=[];for(let j=0;j<N;j++){const a=A[Math.floor(j*A.length/N)],b=B[Math.floor(j*B.length/N)];parts.push({a,b,d:Math.random()*.35+(b.x-ox)/tw*.25})}
- LM={cv,x:cv.getContext('2d'),m,t0:performance.now(),A,parts,my}}
-/* 0〜2.1秒：ハートが散る／2.1〜2.7秒：マークが落ちて弾む／〜3.1秒：ため／3.1〜4.2秒：粒が文字ロゴへ */
-function logoMorphDraw(now){if(!LM||!LM.cv)return;const L=LM,x=L.x,t=(now-L.t0)/1000;x.clearRect(0,0,L.cv.width,L.cv.height);
+ const cxp=r.left+r.width/2,cyp=r.top+r.height/2;
+ cv.style.cssText+=`;left:${cxp-CW/2*S}px;top:${cyp-(CH-CW/2)*S}px;width:${CW*S}px;height:${CH*S}px`;document.body.append(cv);
+ const x=cv.getContext('2d');x.imageSmoothingEnabled=false;LM={cv,x,m,mk,t0:performance.now(),cx:CW/2,cy:CH-CW/2}}
+/* 0〜2.1秒：ハートが散る／〜2.7秒：マークが落ちて弾む／〜2.95秒：ため／〜3.85秒：加速して回り、縮んで消える／ロゴが弾んで戻る */
+function logoMorphDraw(now){if(!LM||!LM.cv)return;const L=LM,x=L.x,t=(now-L.t0)/1000,mk=L.mk;x.clearRect(0,0,L.cv.width,L.cv.height);
  if(t<2.1)return;
- if(t<3.1){let dy=0;const f=t-2.1;if(f<.42){const k=f/.42;dy=-(L.cv.height)*(1-k*k)}else if(f<.6){const k=(f-.42)/.18;dy=-6*Math.sin(Math.PI*k)}
-  for(const p of L.A){x.fillStyle=p.c;x.fillRect(p.x,p.y+Math.round(dy),1,1)}return}
- const f=(t-3.1)/1.1;
- if(f>=1){L.cv.remove();L.m.classList.remove('boom');void L.m.offsetWidth;L.m.classList.add('tapb');LM=null;return}
- for(const p of L.parts){const k=ease(cl((f-p.d)/.4,0,1)),lift=Math.sin(Math.PI*k)*6;
-  x.fillStyle=k>.5?p.b.c:p.a.c;x.fillRect(Math.round(p.a.x+(p.b.x-p.a.x)*k),Math.round(p.a.y+(p.b.y-p.a.y)*k-lift),1,1)}}
+ let dy=0,a=0,k=1;const f=t-2.1;
+ if(f<.42){const q=f/.42;dy=-L.cy*(1-q*q)}else if(f<.6){dy=-5*Math.sin(Math.PI*(f-.42)/.18)}
+ else if(f>.85){const q=Math.min(1,(f-.85)/.9);a=Math.PI*2*5*q**2.4;k=q<.6?1:1-((q-.6)/.4)**1.6;
+  if(q>=1){L.cv.remove();L.m.classList.remove('boom');void L.m.offsetWidth;L.m.classList.add('back');setTimeout(()=>L.m.classList.remove('back'),450);LM=null;return}}
+ x.save();x.translate(L.cx,Math.round(L.cy+dy));x.rotate(Math.round(a/(Math.PI/16))*(Math.PI/16));x.scale(k,k);x.drawImage(mk,-mk.naturalWidth/2,-mk.naturalHeight/2);x.restore()}
 function heartsDraw(now){if(!HEARTS.length)return;X=g;const H0=['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'];
  for(let i=HEARTS.length-1;i>=0;i--){const h=HEARTS[i],age=now-h.t;if(age>h.life||h.y>H+10){HEARTS.splice(i,1);continue}
   h.vy+=.09;h.vx*=.99;h.x+=h.vx;h.y+=h.vy;if(age>h.life-400&&((age/80)|0)%2)continue;
