@@ -16,6 +16,7 @@
 <link rel="canonical" href="https://sariasandayo.github.io/">
 <meta name="claude:search" content="さりあの自作ブラウザゲームとツールを紹介するドット絵のポートフォリオサイト「さりあのあとりえ」。回るパレット（ダイヤル）に作品が並び、正面に回すと画面全体がその作品の色と演出に切り替わり、紹介文・あそぶボタン・詳細画面・共有が出る。下にSNSへの入口、右上に音（最初は消音）と共有のボタン。">
 <link rel="icon" href="logo-mark.png">
+<link rel="preload" as="image" href="logo-mark.png"><link rel="preload" as="image" href="logo-text.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -176,6 +177,8 @@ img#mini{height:56px;image-rendering:pixelated}
 /* 横長の画面：文の列の幅に合わせて文字の大きさを決め、文節がはみ出さないようにする */
 @media(min-width:761px) and (orientation:landscape),(min-width:1101px){.info{container-type:inline-size}.info h1{font-size:min(48px,4vw,9.4cqi)}.desc{font-size:min(17px,5.6cqi)}}
 .info h1{color:var(--wink)}
+/* 演出が文字の後ろを通っても読めるよう、地の色で細く縁取る（ふだんは地と同じ色なので見えない） */
+#lib .info h1,#lib .info .desc{text-shadow:1px 0 var(--wbg),-1px 0 var(--wbg),0 1px var(--wbg),0 -1px var(--wbg),1px 1px var(--wbg),-1px -1px var(--wbg),1px -1px var(--wbg),-1px 1px var(--wbg)}
 .info h1>span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--wacc) 50%,var(--wbg)) 60% 92%,transparent 92%)}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){.tag{justify-self:center}}
 /* SNSは輪とは別に、画面の下にいつも出しておく */
@@ -269,7 +272,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    start/upd: 制作を始めた日・最後に更新した日（新作・更新の印と詳細画面に使う）、about: 詳細画面の紹介文（「/」で折り返しの切れ目、\\n で段落）。新作の印は制作開始がいちばん新しい1作品だけ
    shots: 実際の画面の枚数（shots/<id>-1.webp, -2.webp … を置く。縦390×844） */
 const WORKS=[
- {id:'banbanyugi',start:'2026-11-29',upd:'2026-12-02',about:'チェスの駒で/将棋盤を戦う。/象棋の駒で/囲碁盤に挑む。/世界の/盤上遊戯から/「盤」20種と/「軍」15種を選んで/組み合わせる/対局ゲーム。\n駒の動きと/勝ち負けは/それぞれの/ボードゲーム準拠。/夢のコラボレーションを/楽しもう。\nCPU対局、/ふたり対局、/オンライン対局、/観戦、/実績集めなど、/遊び方いろいろ。',shots:4,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の/盤上遊戯の/「盤」と「駒」を/組み合わせて戦う。/20種類の/ボードゲームが/参戦。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'clash',pal:{bg:'#2e8b5a',ink:'#fff8ea',acc:'#f2c14e',lt:'#5fb987',dk:'#1f6e45',cover:'#123d28',chip:'#e2f5e8',dot:'#3f9c6a'}},
+ {id:'banbanyugi',start:'2026-11-29',upd:'2026-12-02',about:'チェスの駒で/将棋盤を戦う。/象棋の駒で/囲碁盤に挑む。/世界の/盤上遊戯から/「盤」20種と/「軍」15種を選んで/組み合わせる/対局ゲーム。\n駒の動きと/勝ち負けは/それぞれの/ボードゲームに準拠。/夢のコラボレーションを/楽しもう。\nCPU対局、/ふたり対局、/オンライン対局、/観戦、/実績集めなど、/遊び方いろいろ。',shots:4,title:'万盤遊戯',short:'万盤遊戯',tag:'ボードゲーム',url:'https://sariasandayo.github.io/banbanyugi-play/',desc:'世界の/盤上遊戯の/「盤」と「駒」を/組み合わせて戦う。/20種類の/ボードゲームが/参戦。',bg:'#235c43',ink:'#fff3df',acc:'#e8c56a',icon:'banban',fx:'clash',pal:{bg:'#2e8b5a',ink:'#fff8ea',acc:'#f2c14e',lt:'#5fb987',dk:'#1f6e45',cover:'#123d28',chip:'#e2f5e8',dot:'#3f9c6a'}},
  {id:'karaage',start:'2026-11-24',upd:'2026-12-17',about:'からあげ屋の/ひよりは、/金賞を取って/人気店になるのが/いや。/働きたくない。/でも、/まずいからあげも/出せない。\n肉・下味・粉・/油温・揚げる量…/工程ごとに/選びながら、/審査員の/金賞ラインの/すぐ下をねらう。/ゴールは/「提供不能」と/「金賞」のあいだ、/「無冠」。\nちょうどいい/からあげを/作ろう。',shots:4,title:'金賞じゃない/からあげって/あるんだろうか。',short:'からあげ',tag:'料理ゲーム',url:'https://sariasandayo.github.io/karaagekinsho/',desc:'おいしい/からあげを/作りたい。/でも/金賞だけは/取りたくない。/狙うは/「無冠」の/からあげ。',bg:'#f5ecdc',ink:'#3b2a1a',acc:'#c8641e',icon:'karaage',fx:'fry',pal:{bg:'#f6b94e',ink:'#4a2810',acc:'#d8573a',lt:'#ffd88a',dk:'#e09a30',cover:'#5a3418',chip:'#fff0cc'}},
  {id:'purin',start:'2026-11-06',upd:'2026-12-17',about:'妹のちひろが/帰ってくるまでに、/冷蔵庫の/デザートを/盗み食いする。/ただし、/ちひろの言いつけは/絶対。/ちひろのデザートに/手を出そうものなら/怒られちゃう。\nプリン、/パンナコッタ、/ババロア、/杏仁豆腐…。/見た目の似た/デザートを、/観察する・/揺らす・/味見するなどの/行動で/鑑定する。/強く調べるほど/傷が残る。\nもし食べてから/ちひろのものだったと/気付いたら……。/そのときは/作り直せばいい。\n制限時間までに、/ちひろの怒りを/買わないように/お腹を/満たせるか。/鑑定と/証拠隠滅の/ゲーム。',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding',pal:{bg:'#ffd66e',ink:'#5a3418',acc:'#d2652a',lt:'#ffe7a3',dk:'#f2b84b',cover:'#6b3a17',chip:'#fff1c4'}},
  {id:'grandmaison',start:'2026-11-13',upd:'2026-12-17',about:'ガラポンから/出てきた食材だけで、/5皿の/フルコースを/仕立てる。\n1皿ごとに/抽選して、/出た食材は/何であっても/全部使う。/調理法を/工夫して、/なんとか/料理として/成立させよう。\n食材300種、/調理法20種。/組み合わせによっては/ちゃんとした料理として/成立する。/好みの異なる/お客さまが/満足するよう、/ありあわせで/フルコースを/完成させよう。',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'flow',pal:{bg:'#c63d55',ink:'#fff8ec',acc:'#ffc94a',lt:'#e06a80',dk:'#a92c44',cover:'#5a1a28',chip:'#ffe0e4',dot:'#d65e72'}},
