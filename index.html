@@ -116,7 +116,7 @@ img#mini{height:56px;image-rendering:pixelated}
 #mini.boom{visibility:hidden;animation:none}
 #mini.back{animation:mback .4s steps(5)}
 @keyframes mback{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:none}}
-#sndb{margin-left:auto}#bgmb:not([hidden])+#sndb{margin-left:0}#bgmb{margin-left:auto}
+#sndb{margin-left:auto}
 .tb{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .tb canvas{width:36px;image-rendering:pixelated}@media(min-width:900px){.tb{width:64px;height:64px}.tb canvas{width:48px}}
 @media(hover:hover){.tb:hover{transform:translateY(-3px)}}.tb:focus-visible{outline:3px dashed var(--wacc);outline-offset:2px}
@@ -194,7 +194,7 @@ img#mini{height:56px;image-rendering:pixelated}
   <canvas id="wall" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
   <canvas id="sig" aria-hidden="true"></canvas>
-  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><button id="bgmb" class="tb" type="button" aria-label="BGM" aria-pressed="false" hidden></button><button id="sndb" class="tb" type="button" aria-label="効果音" aria-pressed="false"></button><button id="sitesh" class="tb" type="button" aria-label="このサイトを共有"></button><p id="toast" aria-live="polite"></p></header>
+  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><button id="sndb" class="tb" type="button" aria-label="効果音" aria-pressed="false"></button><button id="sitesh" class="tb" type="button" aria-label="このサイトを共有"></button><p id="toast" aria-live="polite"></p></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
       <div class="plane">
@@ -868,7 +868,7 @@ function place(){
   t.style.opacity=(i===hIdx&&heroOn)?'0':((.35+.65*near)*cl(gk*3,0,1)).toFixed(2);t.style.zIndex=Math.round(near*100);
   SH[i].style.transform=`translate(${X3.toFixed(1)}px,${(Y3+it*.1).toFixed(1)}px) scale(${(sc*Math.max(.05,gk)*(1-.3*f)).toFixed(3)},${(sc*.8*(1-.3*f)).toFixed(3)})`;SH[i].style.opacity=((.3+.7*near)*cl(gk*2,0,1)).toFixed(2)});
 }
-function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
+let tickI=null;function setRot(r){rot=r;{const k=nearest();if(tickI===null)tickI=k;else if(k!==tickI){tickI=k;tick(k)}}ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
 /* はじくと散らばる：回る速さに合わせて飛び散り、遅くなると弾んで戻る */
 let ip=1,ipA=null,dxp=0,heroOn=0,DX=null,hIdx=-1;const backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
@@ -914,7 +914,7 @@ function paint(i){
 const DEFW={bg:'#9d86e0',ink:'#fff3df',acc:'#f6b042'};
 let goTok=0;
 async function go(i,how){
- i=((i%N)+N)%N;if(i!==near&&near>=0)tick(i);want=i;near=i;turnTo(i);infoSet(i);const tok=++goTok;
+ i=((i%N)+N)%N;want=i;near=i;turnTo(i);infoSet(i);const tok=++goTok;
  if(how==='focus')tiles[i].focus({preventScroll:true});
  if(i===ci||cur&&cur.lib)return;
  if(reduce||ci<0){paint(i);return}
@@ -930,7 +930,7 @@ async function go(i,how){
 /* 回す：指を離した勢いでしばらく回り、項目を通るたびに針がカチッと揺れ、最後に一番近い項目で止まる */
 let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
-function mark(){const i=nearest();if(i!==near){if(near>=0)tick(i);near=i;infoSet(i);tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
+function mark(){const i=nearest();if(i!==near){near=i;infoSet(i);tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
 const ang=e=>{const r=dial.getBoundingClientRect(),k=.55;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
 dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
@@ -950,8 +950,8 @@ let wl=0;dial.addEventListener('wheel',e=>{e.preventDefault();const n=performanc
 ring.addEventListener('keydown',e=>{
  if(dOpen>=0){if(e.key==='Escape')closeDetail();return}if(e.key==='Enter'||e.key===' '){e.preventDefault();const t=e.target.closest('.tile');if(t)go(+t.dataset.i)}});
 addEventListener('keydown',e=>{
- if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();go(ci+1,'focus')}
- if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(ci-1,'focus')}
+ if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();go((want>=0?want:ci)+1,'focus')}
+ if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go((want>=0?want:ci)-1,'focus')}
 });
 
 /* 背景 */
@@ -1201,7 +1201,7 @@ function heartsDraw(now){if(!HEARTS.length)return;X=g;const H0=['.rr.rr.','rrrrr
 /* ===== 音：最初は消音。右上のボタンで効果音とBGMを別々に入れる（選んだ状態は端末に保存） ===== */
 /* 効果音は sfx/<名前>.mp3。BGM は BGM_URL に置けばボタンが出る。ダイヤルは通る項目ごとに音の高さを変える（ペンタトニック） */
 const SFXN=['dial','fx','open','logo','btn'],BGM_URL='bgm.mp3',BGM_LOOP=[.5,.5+67.5],DIALR=[1,1.122,1.26,1.498,1.682,2,2.245,2.52];
-var AC=null,SB={},bgmEl=null,bgmBuf=null,bgmG=null,SND={se:localStorage.getItem('saria-se')==='1',bgm:localStorage.getItem('saria-bgm')==='1'};
+var AC=null,SB={},bgmEl=null,bgmBuf=null,bgmG=null,SND={se:localStorage.getItem('saria-snd')==='1'};
 function acOn(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
   SFXN.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{if(b)SB[n]=b}).catch(()=>{}))}
  if(AC.state!=='running')AC.resume();return AC}
@@ -1209,23 +1209,22 @@ function sfx(n,rate=1){if(!SND.se||!AC||!SB[n])return;const s=AC.createBufferSou
 /* BGM：曲の末尾を頭に重ねてつないだ1周67.5秒。ファイルの中の0.5秒から1周分をくり返す（mp3の頭の無音に左右されない）。入り・止めは0.6秒でなめらかに */
 async function bgmSet(on){if(!BGM_URL||!acOn())return;
  if(!bgmG){bgmG=AC.createGain();bgmG.gain.value=0;bgmG.connect(AC.destination)}
- if(on&&!bgmBuf){try{const a=await (await fetch(BGM_URL)).arrayBuffer();bgmBuf=await new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))}catch(e){return}if(!SND.bgm)return}
+ if(on&&!bgmBuf){try{const a=await (await fetch(BGM_URL)).arrayBuffer();bgmBuf=await new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))}catch(e){return}if(!SND.se)return}
  const t=AC.currentTime;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setValueAtTime(bgmG.gain.value,t);
  if(on){if(!bgmEl){bgmEl=AC.createBufferSource();bgmEl.buffer=bgmBuf;bgmEl.loop=true;bgmEl.loopStart=BGM_LOOP[0];bgmEl.loopEnd=BGM_LOOP[1];bgmEl.connect(bgmG);bgmEl.start(t,BGM_LOOP[0])}bgmG.gain.linearRampToValueAtTime(.3,t+.6)}
  else if(bgmEl){const s=bgmEl;bgmEl=null;bgmG.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)}}
 function pixIcon(A){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':'#fffaf3';x.fillRect(i,y,1,1)}));return c}
 const IC={seOn:['............','.....kk.....','....kwk..k..','.kkkwwk...k.','.kwwwwk.k..k','.kwwwwk..k.k','.kwwwwk..k.k','.kwwwwk.k..k','.kkkwwk...k.','....kwk..k..','.....kk.....','............'],
  seOff:['............','.....kk.....','....kwk.....','.kkkwwk.....','.kwwwwk.k..k','.kwwwwk..kk.','.kwwwwk..kk.','.kwwwwk.k..k','.kkkwwk.....','....kwk.....','.....kk.....','............'],
- bgmOn:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............'],
+ /* BGMは効果音と同じボタン */ bgmOn:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............'],
  bgmOff:['k..k.kkkkkk.','.kk..kwwwwk.','.kk..kwkkkk.','k..k.kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............']};
-function sndIcons(){const a=document.getElementById('sndb'),b=document.getElementById('bgmb');if(!a||!SND||typeof IC==='undefined')return;
- a.replaceChildren(pixIcon(SND.se?IC.seOn:IC.seOff));a.setAttribute('aria-pressed',String(SND.se));a.setAttribute('aria-label',SND.se?'効果音を消す':'効果音を鳴らす');a.style.opacity=SND.se?'1':'.7';
- if(BGM_URL&&b){b.hidden=false;b.replaceChildren(pixIcon(SND.bgm?IC.bgmOn:IC.bgmOff));b.style.opacity=SND.bgm?'1':'.7';b.setAttribute('aria-pressed',String(SND.bgm));b.setAttribute('aria-label',SND.bgm?'BGMを止める':'BGMを流す')}}
+function sndIcons(){const a=document.getElementById('sndb');if(!a||!SND||typeof IC==='undefined')return;
+ a.replaceChildren(pixIcon(SND.se?IC.seOn:IC.seOff));a.setAttribute('aria-pressed',String(SND.se));a.setAttribute('aria-label',SND.se?'音を消す':'音を鳴らす（BGMと効果音）');a.style.opacity=SND.se?'1':'.7'}
 function hop(b){b.classList.remove('tapb');void b.offsetWidth;b.classList.add('tapb')}
-$('#sndb').addEventListener('click',e=>{SND.se=!SND.se;localStorage.setItem('saria-se',SND.se?'1':'0');acOn();sndIcons();hop(e.currentTarget);setTimeout(()=>sfx('btn'),60)});
-$('#bgmb').addEventListener('click',e=>{SND.bgm=!SND.bgm;localStorage.setItem('saria-bgm',SND.bgm?'1':'0');acOn();bgmSet(SND.bgm);sndIcons();hop(e.currentTarget)});
+/* ひとつのボタンで BGM と効果音をまとめて入れる・消す */
+$('#sndb').addEventListener('click',e=>{SND.se=!SND.se;localStorage.setItem('saria-snd',SND.se?'1':'0');acOn();bgmSet(SND.se);sndIcons();hop(e.currentTarget);setTimeout(()=>sfx('btn'),60)});
 /* iPhone は画面に触れるまで音を出せないので、最初に触れたときに準備する（鳴らすかどうかはボタン次第） */
-addEventListener('pointerdown',function first(){if(SND.se||SND.bgm){acOn();if(SND.bgm)bgmSet(true)}removeEventListener('pointerdown',first)},{passive:true});
+addEventListener('pointerdown',function first(){if(SND.se){acOn();bgmSet(true)}removeEventListener('pointerdown',first)},{passive:true});
 /* 別のタブやアプリに移ったら音を止め、戻ったら続きから */
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 sndIcons();
