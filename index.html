@@ -1200,18 +1200,24 @@ function heartsDraw(now){if(!HEARTS.length)return;X=g;const H0=['.rr.rr.','rrrrr
   for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(H0[y][x]==='r')rect(h.c,ox+x*k,oy+y*k,k,k)}}
 /* ===== 音：最初は消音。右上のボタンで効果音とBGMを別々に入れる（選んだ状態は端末に保存） ===== */
 /* 効果音は sfx/<名前>.mp3。BGM は BGM_URL に置けばボタンが出る。ダイヤルは通る項目ごとに音の高さを変える（ペンタトニック） */
-const SFXN=['dial','fx','open','logo','btn'],BGM_URL='',DIALR=[1,1.122,1.26,1.498,1.682,2,2.245,2.52];
-var AC=null,SB={},bgmEl=null,SND={se:localStorage.getItem('saria-se')==='1',bgm:localStorage.getItem('saria-bgm')==='1'};
+const SFXN=['dial','fx','open','logo','btn'],BGM_URL='bgm.mp3',BGM_LOOP=[.5,.5+67.5],DIALR=[1,1.122,1.26,1.498,1.682,2,2.245,2.52];
+var AC=null,SB={},bgmEl=null,bgmBuf=null,bgmG=null,SND={se:localStorage.getItem('saria-se')==='1',bgm:localStorage.getItem('saria-bgm')==='1'};
 function acOn(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
   SFXN.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{if(b)SB[n]=b}).catch(()=>{}))}
  if(AC.state!=='running')AC.resume();return AC}
 function sfx(n,rate=1){if(!SND.se||!AC||!SB[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];s.playbackRate.value=rate;g.gain.value=n==='dial'?.55:.8;s.connect(g).connect(AC.destination);s.start()}
-function bgmSet(on){if(!BGM_URL)return;if(!bgmEl){bgmEl=new Audio(BGM_URL);bgmEl.loop=true;bgmEl.volume=.35}if(on)bgmEl.play().catch(()=>{});else bgmEl.pause()}
+/* BGM：曲の末尾を頭に重ねてつないだ1周67.5秒。ファイルの中の0.5秒から1周分をくり返す（mp3の頭の無音に左右されない）。入り・止めは0.6秒でなめらかに */
+async function bgmSet(on){if(!BGM_URL||!acOn())return;
+ if(!bgmG){bgmG=AC.createGain();bgmG.gain.value=0;bgmG.connect(AC.destination)}
+ if(on&&!bgmBuf){try{const a=await (await fetch(BGM_URL)).arrayBuffer();bgmBuf=await new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))}catch(e){return}if(!SND.bgm)return}
+ const t=AC.currentTime;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setValueAtTime(bgmG.gain.value,t);
+ if(on){if(!bgmEl){bgmEl=AC.createBufferSource();bgmEl.buffer=bgmBuf;bgmEl.loop=true;bgmEl.loopStart=BGM_LOOP[0];bgmEl.loopEnd=BGM_LOOP[1];bgmEl.connect(bgmG);bgmEl.start(t,BGM_LOOP[0])}bgmG.gain.linearRampToValueAtTime(.3,t+.6)}
+ else if(bgmEl){const s=bgmEl;bgmEl=null;bgmG.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)}}
 function pixIcon(A){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':'#fffaf3';x.fillRect(i,y,1,1)}));return c}
 const IC={seOn:['............','.....kk.....','....kwk..k..','.kkkwwk...k.','.kwwwwk.k..k','.kwwwwk..k.k','.kwwwwk..k.k','.kwwwwk.k..k','.kkkwwk...k.','....kwk..k..','.....kk.....','............'],
  seOff:['............','.....kk.....','....kwk.....','.kkkwwk.....','.kwwwwk.k..k','.kwwwwk..kk.','.kwwwwk..kk.','.kwwwwk.k..k','.kkkwwk.....','....kwk.....','.....kk.....','............'],
  bgmOn:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............'],
- bgmOff:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','.k.k.k.k.k..','............']};
+ bgmOff:['k..k.kkkkkk.','.kk..kwwwwk.','.kk..kwkkkk.','k..k.kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............']};
 function sndIcons(){const a=document.getElementById('sndb'),b=document.getElementById('bgmb');if(!a||!SND||typeof IC==='undefined')return;
  a.replaceChildren(pixIcon(SND.se?IC.seOn:IC.seOff));a.setAttribute('aria-pressed',String(SND.se));a.setAttribute('aria-label',SND.se?'効果音を消す':'効果音を鳴らす');a.style.opacity=SND.se?'1':'.7';
  if(BGM_URL&&b){b.hidden=false;b.replaceChildren(pixIcon(SND.bgm?IC.bgmOn:IC.bgmOff));b.style.opacity=SND.bgm?'1':'.7';b.setAttribute('aria-pressed',String(SND.bgm));b.setAttribute('aria-label',SND.bgm?'BGMを止める':'BGMを流す')}}
@@ -1220,7 +1226,8 @@ $('#sndb').addEventListener('click',e=>{SND.se=!SND.se;localStorage.setItem('sar
 $('#bgmb').addEventListener('click',e=>{SND.bgm=!SND.bgm;localStorage.setItem('saria-bgm',SND.bgm?'1':'0');acOn();bgmSet(SND.bgm);sndIcons();hop(e.currentTarget)});
 /* iPhone は画面に触れるまで音を出せないので、最初に触れたときに準備する（鳴らすかどうかはボタン次第） */
 addEventListener('pointerdown',function first(){if(SND.se||SND.bgm){acOn();if(SND.bgm)bgmSet(true)}removeEventListener('pointerdown',first)},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!bgmEl)return;if(document.hidden)bgmEl.pause();else if(SND.bgm)bgmEl.play().catch(()=>{})});
+/* 別のタブやアプリに移ったら音を止め、戻ったら続きから */
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 sndIcons();
 /* ===== 描画ループ ===== */
 let cur=null;
