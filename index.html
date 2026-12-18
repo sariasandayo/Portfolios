@@ -129,9 +129,10 @@ img#mini{height:42px;image-rendering:pixelated}
 /* 開いた直後の演出 */
 #lib .info,#lib .snsbar,#lib .top,#lib .deck{transition:opacity .35s steps(4)}
 #lib.intro .info,#lib.intro .snsbar,#lib.intro .top,#lib.intro .deck{opacity:0;visibility:hidden}
-#fx{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
-/* 演出は画面表示より上、パレット（ダイヤル）はさらに上 */
-#lib .dial{z-index:60}
+#fx{position:fixed;left:0;top:0;pointer-events:none}
+/* 重なり順（上から）：パレット、文字やボタン、SNS、演出、絵、作品の画面（サイネージ）、背景模様 */
+#lib #wall{z-index:0}#lib #sig{z-index:1}#lib #bfx{z-index:2}#lib #fx{z-index:3}#lib .snsbar{z-index:4}
+#lib .info{position:relative;z-index:5}#lib .top{z-index:5}#lib .dial{z-index:6}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
