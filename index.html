@@ -200,7 +200,9 @@ img#mini{height:56px;image-rendering:pixelated}
 #lib.intro .info,#lib.intro .snsbar,#lib.intro .top,#lib.intro .deck{opacity:0;visibility:hidden}
 #fx{position:fixed;left:0;top:0;pointer-events:none}
 /* 重なり順（上から）：パレット、文字やボタン、SNS、演出、絵、作品の画面（サイネージ）、背景模様 */
-#lib #wall{z-index:0}#lib #sig{z-index:1}#lib #bfx{z-index:2}#lib #fx{z-index:3}#lib .snsbar{z-index:4}
+#lib #wall{z-index:0}#lib #sig{z-index:1}#lib #bfx{z-index:2}
+/* 自己紹介だけは、画面表示（全作品のタイトル画面）を絵より前に（本人指定） */
+#lib.sigf #sig{z-index:2}#lib.sigf #bfx{z-index:1}#lib #fx{z-index:3}#lib .snsbar{z-index:4}
 #lib .info{position:relative;z-index:5}#lib .top{z-index:5}#lib .dial{z-index:6}
 
 /* ===== 画面の大きさごとの調整（点検 2026-12-18） ===== */
@@ -1011,7 +1013,7 @@ function paint(i){
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  infoSet(i);
- lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
+ lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');lib.classList.toggle('sigf',!!w.profile);
  if(dOpen<0&&location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
  wallMk(pw);pinDraw(pw.acc);place();sigFor(w);snsPaint(mix(pw.chip,'#ffffff',.35))
 }
