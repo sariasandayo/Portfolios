@@ -29,7 +29,7 @@
 - 開発：Claude（Anthropic）
 - ロゴ：Muse
 - BGM：Suno
-- 効果音：[Lumina SFX](https://github.com/LuminaBench/lumina-sfx)（Lumina Open Game Audio License 1.0）の音を Claude が調整したものと、Claude が合成した音
+- 効果音：Claude（[Lumina SFX](https://github.com/LuminaBench/lumina-sfx) をもとに調整）
 - 書体：DotGothic16（Fontworks／SIL Open Font License 1.1、Google Fonts で配信）
 - 点検：Muse
 - 公開：GitHub Pages
