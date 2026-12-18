@@ -858,18 +858,18 @@ function place(){
  const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
  tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,q=scat*(.7+hash(i,90)*.6),da2=hash(i,91)*6.283;
   let x=Math.sin(th)*Rx*(1+q*.45)+Math.cos(da2)*q*D*.38,y=-Math.cos(th)*Ry*(1+q*.45)+Math.sin(da2)*q*D*.3,spinZ=(hash(i,92)-.5)*680*q,up=q*D*(.12+hash(i,93)*.32);
-  if(dxp>0&&i!==ci){const k=dxp*dxp*(1.6+hash(i,95)),dir=Math.atan2(y,x)+(hash(i,94)-.5)*.9,R=Math.max(innerWidth,innerHeight);x+=Math.cos(dir)*k*R;y+=Math.sin(dir)*k*R;spinZ+=(hash(i,96)-.5)*900*dxp}
+  if(dxp>0&&i!==hIdx){const k=dxp*dxp*(1.6+hash(i,95)),dir=Math.atan2(y,x)+(hash(i,94)-.5)*.9,R=Math.max(innerWidth,innerHeight);x+=Math.cos(dir)*k*R;y+=Math.sin(dir)*k*R;spinZ+=(hash(i,96)-.5)*900*dxp}
   /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
   let X3=x,Y3=y,gk=1;if(ip<1){gk=backOut(cl(ip*1.6-i*.08,0,1));X3=x*gk;Y3=y*gk}
   const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
   t.style.transform=`translate(${X3.toFixed(1)}px,${Y3.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)-up).toFixed(1)}px) rotate(${(spinZ+(1-gk)*-260).toFixed(1)}deg) scale(${(sc*Math.max(.05,gk)).toFixed(3)})`;
-  t.style.opacity=(i===ci&&heroOn)?'0':((.35+.65*near)*cl(gk*3,0,1)).toFixed(2);t.style.zIndex=Math.round(near*100);
+  t.style.opacity=(i===hIdx&&heroOn)?'0':((.35+.65*near)*cl(gk*3,0,1)).toFixed(2);t.style.zIndex=Math.round(near*100);
   SH[i].style.transform=`translate(${X3.toFixed(1)}px,${(Y3+it*.1).toFixed(1)}px) scale(${(sc*Math.max(.05,gk)*(1-.3*f)).toFixed(3)},${(sc*.8*(1-.3*f)).toFixed(3)})`;SH[i].style.opacity=((.3+.7*near)*cl(gk*2,0,1)).toFixed(2)});
 }
 function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
 /* はじくと散らばる：回る速さに合わせて飛び散り、遅くなると弾んで戻る */
-let ip=1,ipA=null,dxp=0,heroOn=0,DX=null;const backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
+let ip=1,ipA=null,dxp=0,heroOn=0,DX=null,hIdx=-1;const backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
 let scat=0,scatV=0,prevRot=0,velS=0,lastC=0;
 function scatterStep(now){
  if(reduce)return;const dt=Math.min(.05,(now-(lastC||now))/1000)||.016;lastC=now;
@@ -906,7 +906,7 @@ function paint(i){
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  infoSet(i);
  lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
- if(location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
+ if(dOpen<0&&location.hash!=='#'+w.id)history.replaceState(null,'','#'+w.id);
  wallMk(pw);pinDraw(pw.acc);place();sigFor(w);snsPaint(mix(pw.chip,'#ffffff',.35))
 }
 const DEFW={bg:'#9d86e0',ink:'#fff3df',acc:'#f6b042'};
@@ -1097,13 +1097,14 @@ function openDetail(i,push){
  detail.innerHTML=`<button class="back" type="button" aria-label="もどる"></button><div class="dg"><canvas class="big" width="24" height="24" aria-hidden="true"></canvas><div class="tx"><p class="tag">${w.tag}</p><h1>${br(w.title)}</h1>${(w.about||w.desc||'').split('\n').map(t=>t?`<p class="desc">${brS(t)}</p>`:'').join('')}<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd></dl><div class="acts"><a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a><button class="btn share" type="button">共有</button></div><p class="note" aria-live="polite"></p></div></div>`;
  detail.querySelector('.back').append(backIcon());
  if(push)history.pushState({d:1},'','#'+w.id+'/detail');else history.replaceState(null,'','#'+w.id+'/detail');
- const anim=push&&!reduce&&i===ci;
+ const anim=push&&!reduce&&!!tiles[i];hIdx=i;
  if(!anim){lib.classList.add('dopen');detail.className='on';detail.scrollTop=0;detail.querySelector('.back').focus({preventScroll:true});return}
  /* 文字やボタンを時間差で退場 → 他のチップが散る → アイコンが跳ねて左へ → 詳細の文が上から1行ずつ */
  stag();lib.classList.add('dgo');detail.className='on hid';detail.style.visibility='hidden';detail.scrollTop=0;
  const to=detail.querySelector('.big').getBoundingClientRect();heroGo(tiles[i],to,0);
  DX={t0:performance.now(),dir:1,dur:520,end:()=>{}};
- setTimeout(()=>{lib.classList.add('dopen');detail.style.visibility='';typeIn();},560);
+ /* 文はアイコンが跳んでいる間に出し始め、空白の時間を作らない */
+ setTimeout(()=>{detail.style.visibility='';typeIn()},380);setTimeout(()=>{if(dOpen===i)lib.classList.add('dopen')},560);
 }
 /* 退場の順番：ロゴ・共有 → 札 → 題 → 説明 → ボタン → SNS（左から） */
 function stag(){let n=0;const set=e=>e.style.setProperty('--dl',(n++*.045).toFixed(3)+'s');lib.querySelectorAll('.top>*').forEach(set);info.querySelectorAll(':scope>*').forEach(set);lib.querySelectorAll('.snsbar a').forEach(set)}
@@ -1131,8 +1132,9 @@ function heroDraw(now){if(!HERO)return;const h=HERO,t=cl((now-h.t0)/h.dur,0,1);l
 function dxStep(now){if(!DX)return;const t=cl((now-DX.t0)/DX.dur,0,1);dxp=DX.dir>0?t:1-t;place();if(t>=1){const e=DX.end;DX=null;e()}}
 function closeDetail(fromPop){if(dOpen<0||DX)return;const i=dOpen;dOpen=-1;
  if(!fromPop&&history.state&&history.state.d)history.back();else history.replaceState(null,'','#'+ALL[ci>=0?ci:i].id);
- const anim=!reduce&&i===ci&&lib.classList.contains('dopen')&&lib.classList.contains('dgo');
- const done=()=>{const m=info.querySelector('.more');if(m)m.focus({preventScroll:true})};
+ const anim=!reduce&&!!tiles[i]&&lib.classList.contains('dgo');hIdx=i;
+ /* 詳細を開いている間に演出で作品が変わっていたら、戻ったあとのアドレスを今の作品に合わせる */
+ const done=()=>{const m=info.querySelector('.more');if(m)m.focus({preventScroll:true});setTimeout(()=>{if(dOpen<0&&ci>=0&&location.hash!=='#'+ALL[ci].id)history.replaceState(null,'','#'+ALL[ci].id)},80)};
  if(!anim){detail.className='';lib.classList.remove('dopen','dgo','dback');heroOn=0;dxp=0;place();done();return}
  const from=detail.querySelector('.big').getBoundingClientRect();detail.classList.add('out');
  setTimeout(()=>{detail.className=''},170);
