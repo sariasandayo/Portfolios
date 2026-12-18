@@ -504,7 +504,8 @@ function flowIt(s){const T=(performance.now()-s.T0)/1600;let left=0;for(const o 
 function bbInit(s){if(!s.bb)s.bb=Array.from({length:Math.round(60+W*H/260)},(_,i)=>({ts:.24+hash(i,81)*1.2,x:hash(i,82),r:1+Math.floor(hash(i,83)*4),v:1.2+hash(i,84)*1.2,ph:hash(i,85)*6.28}))}
 function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600;bbInit(s);
  for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=H+6-a*o.v*H;if(y<-8)continue;const x=o.x*W+Math.sin(a*8+o.ph)*3,r=o.r;
-  for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));rect('#fff6dc',x-w,y+yy,1,1);rect('#fff6dc',x+w,y+yy,1,1)}rect('#fff6dc',x-r+1,y-r,Math.max(1,r*2-1),1);rect('#fff6dc',x-r+1,y+r,Math.max(1,r*2-1),1);if(r>1)rect('#ffffff',x-r+1,y-r+1,1,1)}}
+  bub(x,y,r)}}
+function bub(x,y,r){for(let yy=-r;yy<=r;yy++){const w=Math.round(Math.sqrt(r*r-yy*yy));rect('#fff6dc',x-w,y+yy,1,1);rect('#fff6dc',x+w,y+yy,1,1)}rect('#fff6dc',x-r+1,y-r,Math.max(1,r*2-1),1);rect('#fff6dc',x-r+1,y+r,Math.max(1,r*2-1),1);if(r>1)rect('#ffffff',x-r+1,y-r+1,1,1)}
 /* 揚がった肉：泡の最後尾を追って、下からゆっくり浮かび上がる（演出のあとも続く） */
 function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1600,lw=W>H,k=lw?2:4,im=spr('kaFry'),w=im.width*k,h=im.height*k,cx=Math.round(W*(lw?.74:.5));
  const y=H+h*.7-Math.max(0,T-1.25)*1.1*H;if(y<-h){s.risen=1;return}X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(cx-w/2+Math.sin(T*5)*2),Math.round(y-h/2),w,h)}
@@ -652,8 +653,15 @@ const FX={
    /* 新しい色は泡の通ったあとに広がる：列ごとに泡がいちばん上まで届いた高さを覚え、まわりへなだらかに広げる（取り残しは最後に下から埋める） */
    bbInit(s);const NC=Math.ceil(W/2)+1;if(!s.cf)s.cf=new Float32Array(NC).fill(H+8);const T=(performance.now()-s.T0)/1600;
    for(const o of s.bb){const a=T-o.ts;if(a<0)continue;const y=H+6-a*o.v*H,c=cl(Math.floor(o.x*W/2),0,NC-1);if(y+o.r<s.cf[c])s.cf[c]=Math.max(-8,y+o.r)}
-   if(t>.24){const fb=H*(1-ease(cl((t-.45)/.48,0,1)));for(let c=0;c<NC;c++){let m=fb;for(let j=Math.max(0,c-14);j<=Math.min(NC-1,c+14);j++){const v=s.cf[j]+Math.abs(c-j)*2.6;if(v<m)m=v}
-     const y=Math.round(m+Math.sin(c*.36+t*24)*1.5);if(y<H)rect(P2.bg,c*2,y,2,H-y+2)}}
+   if(t>.24){const fb=H*(1-ease(cl((t-.45)/.48,0,1)));let f=new Float32Array(NC);
+     for(let c=0;c<NC;c++){let m=fb;for(let j=Math.max(0,c-14);j<=Math.min(NC-1,c+14);j++){const v=s.cf[j]+Math.abs(c-j)*2.6;if(v<m)m=v}f[c]=Math.min(H+8,m)}
+     /* 境目はなだらかな波：広くならして（3回）、ゆっくり動く大きな波を重ねる */
+     const R=Math.max(4,Math.round(NC/7));for(let k=0;k<3;k++){const o=new Float32Array(NC);for(let c=0;c<NC;c++){let a=0,n=0;for(let j=c-R;j<=c+R;j++){a+=f[cl(j,0,NC-1)];n++}o[c]=a/n}f=o}
+     const yAt=c=>f[cl(c,0,NC-1)]+Math.sin(c*2*.07+t*7)*3+Math.sin(c*2*.031-t*4)*2.5;
+     for(let c=0;c<NC;c++){const y=Math.round(yAt(c));if(y<H)rect(P2.bg,c*2,y,2,H-y+2)}
+     /* 境目に沿って泡を多めに：境目をまたいで小さく揺れながら上がる */
+     const nb=Math.round(W/2.2);for(let i=0;i<nb;i++){const x=hash(i,91)*W,y0=yAt(Math.floor(x/2));if(y0>H+4||y0<-6)continue;
+      const ph=hash(i,92)*6.28,y=y0-2+Math.sin(t*16+ph)*3-hash(i,93)*7+((t*9+hash(i,94))%1)*-4;bub(Math.round(x+Math.sin(t*10+ph)*2),Math.round(y),1+Math.floor(hash(i,95)*3))}}
    bubbles(s);
    /* 落ちた瞬間のしぶき：油の冠と飛び散る粒 */
    if(t>=.18&&t<.52){const q=(t-.18)/.34;for(let i=0;i<60;i++){const a=Math.PI*(.08+hash(i,61)*.84),sp=H*(.12+hash(i,62)*.4),x=bx+Math.cos(a)*sp*q*(lw?1:.7),y=H-Math.sin(a)*sp*q*2+q*q*H*.7,z=hash(i,63)<.4?3:2;if(y<H)rect(i%3?'#fff2c8':P2.bg,x,y,z,z)}
