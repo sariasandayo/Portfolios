@@ -284,8 +284,8 @@ const IA={};
  /* あの服：黒いドレスと帽子。ドレスのすそが風でなびく */
  B=SP.dress.g;
  mkF('dress','0',B,0);
- /* 風が左から吹く：左の端はほとんど動かず、流れる右ほど大きく外へ。いちばん流れている間に、すその端が細かく波打つ */
- mkF('dress','f1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','......kk.kkk.kkk'],0);mkF('dress','p1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','......kkkkkkkkkk','......k.kkk.kkkk'],0);mkF('dress','p2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','......kkkkkkkkkk','......kkk.kk.kkk'],0);mkF('dress','f3',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','......kk.kkk.kk.'],0);
+ /* 風が左から吹く：左の端は少しだけ内へ、流れる右ほど大きく外へ。いちばん流れている間に、右のすその端が細かく波打つ */
+ mkF('dress','f1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','.......k.kkk.kkk'],0);mkF('dress','p1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','.......kkkkkkkkk','.......kk.kkk.kk'],0);mkF('dress','p2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','.......kkkkkkkkk','.......kk.kkkk.k'],0);mkF('dress','f3',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','......kk.kkk.kkk'],0);
  IA.dress=[['0',1000],['f1',130],['p1',110],['p2',110],['p1',110],['p2',110],['p1',120],['f3',150],['0',800]];
  /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
  B=SP.hp.g;
@@ -1034,8 +1034,9 @@ function pastel(){
 function loop(now){
  if(ipA){ip=cl((now-ipA.t0)/ipA.d,0,1);place();if(ip>=1)ipA=null}
  springStep(now);scatterStep(now);wallDraw(now);sigDraw(now);guide(now);motif(now);
- g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=cur&&cur.lib?bg2:g;
- if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=cur&&cur.lib?bg2:g}
+ /* 演出の最中は画面表示より上の層に描く（文字やダイヤルが演出の上に残らないように）。残る絵は画面表示の下 */
+ g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=g;
+ if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=g}
  if(cur){const t=Math.min(cur.end,(now-cur.t0)/cur.dur);if(!cur.half&&t>=Math.min(.5,cur.end)){cur.half=1;rest=null;cur.mid()}cur.fn(t,cur.s);if(t>=cur.end){const r=cur.res,f=cur.fin;cur=null;f&&f();r()}}
  introDraw(now);
  requestAnimationFrame(loop);
