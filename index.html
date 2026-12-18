@@ -618,7 +618,10 @@ const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
  atelier(t,s){ // 自己紹介：まん中からハートがはじけて新しい色が丸く広がる。そのあとアトリエの絵（イーゼル・パレット・筆立て）
   const P2=ALL.find(w=>w.fx==='atelier'),lw=W>H,bg=P2.bg;
-  if(t<1){const cx=W/2,cy=H*.42,Rm=Math.hypot(W,H)*.62,R=Rm*ease(cl(t/.8,0,1));disc(cx,cy,R,bg);
+  /* 円の内側だけが新しい背景になる：切り替え前の背景を写しておき、円の外側にだけ重ねる */
+  if(t<1){const cx=W/2,cy=H*.42,Rm=Math.hypot(W,H)*.62,R=Rm*ease(cl(t/.8,0,1));
+   if(!s.old&&t<MIDT.atelier){s.old=document.createElement('canvas');s.old.width=wall.width;s.old.height=wall.height;s.old.getContext('2d').drawImage(wall,0,0)}
+   if(s.old&&R<Rm){X.save();X.beginPath();X.rect(0,0,W,H);X.arc(cx,cy,Math.max(0,R),0,Math.PI*2);X.clip('evenodd');X.imageSmoothingEnabled=false;X.drawImage(s.old,0,0,W,H);X.restore()}
    const HT=['.h.h.','hhhhh','hhhhh','.hhh.','..h..'];
    for(let i=0;i<26;i++){const a=hash(i,41)*6.28,rr=R+(hash(i,42)-.3)*H*.06;if(rr<4)continue;const x=Math.round(cx+Math.cos(a)*rr),y=Math.round(cy+Math.sin(a)*rr),c=i%3?'#ffb3c6':'#ffffff';
     for(let r=0;r<5;r++)for(let k=0;k<5;k++)if(HT[r][k]==='h')rect(c,x+k-2,y+r-2,1,1)}
@@ -633,9 +636,11 @@ const FX={
   const A=SP._atl,C={w:mix('#d9b48a',bg,.45),c:mix('#ffffff',bg,.15),h:mix('#ff8fab',bg,.3),p:mix('#f1d6a6',bg,.35),a:mix('#ff8fab',bg,.2),b:mix('#8fc4ff',bg,.2),d:mix('#ffd86a',bg,.2),j:mix('#ffffff',bg,.45),f:mix('#ffffff',bg,.4)};
   C.b2=C.b;const Jc={...C,b:mix('#e8c79a',bg,.3)};
   const tot=19+4+15+3+9,x0=Math.round(lw?W*.97-tot:W/2-tot/2),by=Math.round(H*(lw?.88:.86));
+  X.globalAlpha=.6;
   if(ap(0))palePix(A.E,x0,by-A.E.length-hop(0),C);
   if(ap(1))palePix(A.PL,x0+23,by-A.PL.length-hop(1),C);
   if(ap(2))palePix(A.J,x0+41,by-A.J.length-hop(2),Jc);
+  X.globalAlpha=1;
  },
  clash(t,s){ // 巨大なキングと将棋の駒の一騎打ち。そのあと駒の勢揃い
   const P2=ALL.find(w=>w.fx==='clash').pal,lw=W>H;X.imageSmoothingEnabled=false;
@@ -923,7 +928,7 @@ const EXTRA=[
  {id:'next',title:'何か/作っているかも/しれない。',short:'制作中',tag:'制作中',bg:'#3b2552',ink:'#fff3df',acc:'#f6b042',icon:'soon',soon:1,desc:'できたら/ここに/並ぶかも/しれない。'},
 ];
 /* 自己紹介（本人決定：輪の先頭。開いたときはここから） */
-const PROFILE={id:'saria',title:'さりあ',short:'さりあ',tag:'つくった人',bg:'#9d86e0',ink:'#3b2552',acc:'#f6b042',icon:'easel',profile:1,fx:'atelier',desc:'はじめまして、/さりあです。/プログラミング知識0で/色んなもの/作ってます。/遊んで暮らしたい。',
+const PROFILE={id:'saria',title:'さりあ',short:'さりあ',tag:'つくった人',bg:'#f29bb8',ink:'#4a2d5e',acc:'#ffffff',icon:'easel',profile:1,fx:'atelier',desc:'はじめまして、/さりあです。/プログラミング知識0で/色んなもの/作ってます。/遊んで暮らしたい。',
  /* クレジット（表示が不要なものも、記録のためにすべて載せる） */
  credits:[['企画・制作','さりあ'],['プログラム','Claude（Anthropic）'],['ロゴ','Muse'],['BGM','Suno'],['効果音','Claude（Lumina SFX をもとに調整）'],['書体','DotGothic16（Fontworks／SIL Open Font License 1.1、Google Fonts で配信）'],['点検','Muse'],['公開','GitHub Pages']]};
 const ALL=[PROFILE].concat(WORKS,EXTRA);
@@ -1350,7 +1355,7 @@ let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
 const KEEP={atelier:[1,1],clash:[1,1],fry:[1,1],pudding:[1,1],flow:[1,1],chart:[1,1],book:[1,1],hp:[1,1]};let rest=null;
 /* 新しい配色に切り替える時点（ふつうは半分。からあげは泡が上まで届いてから） */
-const MIDT={fry:.96};
+const MIDT={fry:.96,atelier:.04};
 /* 演出の長さ（ふつうは1600ms） */
 const FXDUR={book:2300};
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;/* 途中で別の作品に切り替わった時は、実際に表示している作品の絵を残す */
