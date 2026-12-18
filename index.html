@@ -170,7 +170,7 @@ const WORKS=[
  {id:'purin',shots:4,title:'「プリン」は/絶対食べるなよ！！',short:'プリン',tag:'鑑定ゲーム',url:'https://sariasandayo.github.io/purinkuuna/',desc:'妹の/デザートを/見分けつつ、/お腹を満たす。/食べちゃったら/作れば/いいよ。',bg:'#e3ecf6',ink:'#4a3628',acc:'#d98030',icon:'purin',fx:'pudding',pal:{bg:'#ffd66e',ink:'#5a3418',acc:'#d2652a',lt:'#ffe7a3',dk:'#f2b84b',cover:'#6b3a17',chip:'#fff1c4'}},
  {id:'grandmaison',shots:4,title:'ありあわせの/グランメゾン',short:'グランメゾン',tag:'料理ゲーム',url:'https://sariasandayo.github.io/grandmaison/',desc:'ガラポンから/出た食材だけで/コースを/仕立てる。/出てきた食材は/余さず使おう。',bg:'#5a1a28',ink:'#fff3df',acc:'#e8b84a',icon:'cloche',fx:'flow',pal:{bg:'#c63d55',ink:'#fff8ec',acc:'#ffc94a',lt:'#e06a80',dk:'#a92c44',cover:'#5a1a28',chip:'#ffe0e4',dot:'#d65e72'}},
  {id:'blackswan',shots:4,title:'BLACK SWAN',short:'BLACK SWAN',tag:'FX × 部隊運営',url:'https://sariasandayo.github.io/BLACK-SWAN/',desc:'世界が/滅びるまで/120日。/過去の/実際の相場で/FXを回し、/部隊を整えて/立ち向かう。',bg:'#0b0f0d',ink:'#e8e6d9',acc:'#e8c547',icon:'swan',fx:'chart',pal:{bg:'#2a2735',ink:'#f3ecd8',acc:'#e8c547',lt:'#4a4560',dk:'#1c1a25',cover:'#15131c',chip:'#e6e1f2',dot:'#433f52'}},
- {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#c8322f',ink:'#1a1a1a',acc:'#c8322f',icon:'dress',fx:'book',pal:{bg:'#e65a62',ink:'#fffaf5',acc:'#2b2630',lt:'#f28d92',dk:'#b83a45',cover:'#4a1820',chip:'#fde6e6',dot:'#ec7278'}},
+ {id:'anohuku',shots:4,title:'あの日見た/服の名前を/僕達はまだ知らない。',short:'あの服',tag:'スタイリストゲーム',url:'https://sariasandayo.github.io/anohuku-play/',desc:'服の見た目は/分からない。/名前だけで選んで、/雑誌の1ページを/仕上げる。',bg:'#2c5bc8',ink:'#1a1a1a',acc:'#c8322f',icon:'dress',fx:'book',pal:{bg:'#4f7bd9',ink:'#fffaf5',acc:'#ff5a5f',lt:'#8fb0ee',dk:'#3559b0',cover:'#16244d',chip:'#e3ebff',dot:'#668ee0'}},
  {id:'dameke',shots:4,title:'だめけー Web',short:'だめけー',tag:'対戦ツール',url:'https://sariasandayo.github.io/dameke/',desc:'ポケモン/チャンピオンズ向けの/非公式ファンツール。/ダメージ計算から/育成の調整まで。',bg:'#111827',ink:'#f1f5f9',acc:'#f2c12e',icon:'hp',fx:'hp',btn:'つかう',pal:{bg:'#ff8095',ink:'#4a1426',acc:'#ffe45c',lt:'#ffb3c1',dk:'#f0587a',cover:'#3a1222',chip:'#ffe3e8'}},
 ];
 const SNS=[{n:'X',u:'https://x.com/saitosanjan'},{n:'note',u:'https://note.com/saitosanjan'},{n:'GitHub',u:'https://github.com/sariasandayo'},{n:'YouTube',u:'https://youtube.com/channel/UCnbT1PTbidmdz28_2e7b-9Q'},{n:'niconico',u:'https://www.nicovideo.jp/user/52093791'}];
@@ -283,8 +283,9 @@ const IA={};
  IA.swan=[['0',2600],['1',110],['0',1400]];
  /* あの服：黒いドレスと帽子。ドレスのすそが風でなびく */
  B=SP.dress.g;
- mkF('dress','0',B,0);mkF('dress','a',gMv(B,5,11,15,13,1,0),0);mkF('dress','b',gMv(B,5,9,15,13,1,0),0);mkF('dress','c',gMv(B,5,11,15,13,-1,0),0);
- IA.dress=[['0',900],['a',200],['b',320],['a',200],['0',600],['c',220],['0',700]];
+ mkF('dress','0',B,0);/* すその形を描き分けて、風をはらんで右へ流れ、戻る */
+ mkF('dress','a',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','.......kkkkkkkkk','.......kkkkkkkkk','........kk.kkkk.'],0);mkF('dress','b',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkkk.','.......kkkwkkkkk','.......kkkkkkkkk','........kkkkkkkk','........kkk.kkkk'],0);mkF('dress','c',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkkk','......kkkkkkkkk.','.......kk.kkk.kk'],0);
+ IA.dress=[['0',800],['a',160],['b',360],['a',180],['c',200],['0',900]];
  /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
  B=SP.hp.g;
  /* 外形はそのまま、中の柄（帯とボタン）だけを傾けて、ボールが左右に揺れて見えるようにする */
@@ -402,25 +403,33 @@ function bubbles(s){if(!s.T0)return;const T=(performance.now()-s.T0)/1600;
 /* 揚がった肉：泡の最後尾を追って、下からゆっくり浮かび上がる（演出のあとも続く） */
 function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1600,lw=W>H,k=lw?2:4,im=spr('kaFry'),w=im.width*k,h=im.height*k,cx=Math.round(W*(lw?.74:.5));
  const y=H+h*.7-Math.max(0,T-1.25)*1.1*H;if(y<-h){s.risen=1;return}X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(cx-w/2+Math.sin(T*5)*2),Math.round(y-h/2),w,h)}
-/* あの服：雑誌のページ（文字は描かず、文字があるような線）。左ページ・右ページ・表紙を別々の小さな絵にしておく */
-function mkBook(pw,ph){
+/* あの服：雑誌（文字は描かず、文字があるような線）。表紙・中のページ・ページの裏を画面の大きさで作っておく */
+function mkMag(W,H,lw){
+ const pw=lw?Math.floor(W/2):W,sp=lw?W-pw:0,ph=H,m=Math.max(3,Math.round(Math.min(pw,ph)*.07));
  const mk=()=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;return c};
- const m=Math.max(2,Math.round(pw*.07)),col={x:m,w:pw-m*2,h:Math.round(ph*.4)};col.y=ph-m-col.h;
- const lines=(x,X0,Y0,w,h,sd)=>{x.fillStyle='#b8b0a6';let n=0;for(let y=Y0;y<Y0+h;y+=2){n++;const end=n%5===0;if(n%6===0)continue;x.fillRect(X0,y,Math.round(w*(end?.45:.7+.3*hash(sd,y))),1)}};
- const sil=(x,X0,Y0,k,ink,q)=>{const g=SP.dress.g;for(let y=0;y<g.length;y++)for(let i=5;i<16;i++){const c=g[y][i];if(c==='.')continue;x.fillStyle=c==='w'?q:ink;x.fillRect(X0+(i-5)*k,Y0+y*k,k,k)}};
- const paper=(x,gut)=>{x.fillStyle='#f7f3ec';x.fillRect(0,0,pw,ph);x.fillStyle='#e6dfd3';x.fillRect(gut?pw-2:0,0,2,ph)};
- const L=mk(),R=mk(),C=mk();
- {const x=L.getContext('2d');paper(x,1);x.fillStyle='#231e2a';x.fillRect(m,m,Math.round(pw*.55),2);
-  const phH=Math.round(ph*.46);x.fillStyle='#ded6ca';x.fillRect(m,m+4,pw-m*2,phH);const k=Math.max(1,Math.floor(Math.min((pw-m*2)/12,phH/16)));sil(x,Math.round(pw/2-5.5*k),m+4+phH-14*k,k,'#231e2a','#ded6ca');
-  const ly=m+4+phH+3,cw=Math.floor((pw-m*2-2)/2);lines(x,m,ly,cw,ph-m-ly,1);lines(x,m+cw+2,ly,cw,ph-m-ly,2)}
- {const x=R.getContext('2d');paper(x,0);x.fillStyle='#231e2a';x.fillRect(m,m,Math.round(pw*.35),2);
-  const cw=Math.floor((pw-m*2-2)/2),h=col.y-3-(m+4);lines(x,m,m+4,cw,h,3);lines(x,m+cw+2,m+4,cw,h,4)}
- {const x=C.getContext('2d');x.fillStyle='#ece4d8';x.fillRect(0,0,pw,ph);x.fillStyle='#231e2a';x.fillRect(m,m,pw-m*2,4);
-  x.fillStyle='#c8322f';x.fillRect(m,m+6,Math.round(pw*.3),1);
-  const k=Math.max(1,Math.floor(Math.min((pw-m*2)/11,(ph-m*2-8)/15)));sil(x,Math.round(pw/2-5.5*k),ph-m-14*k,k,'#231e2a','#ece4d8');
-  x.fillStyle='#b8b0a6';for(let i=0;i<3;i++)x.fillRect(m,ph-m-12-i*3,Math.round(pw*.22),1);x.fillStyle='#cfc6b8';x.fillRect(pw-1,0,1,ph)}
- const comp=document.createElement('canvas');comp.width=pw*2;comp.height=ph+2;
- return{pw,L,R,C,col,comp};
+ const lines=(x,X0,Y0,w,h,sd)=>{x.fillStyle='#b8b0a6';let n=0;for(let y=Y0;y<Y0+h;y+=2){n++;if(n%6===0)continue;x.fillRect(X0,y,Math.round(w*(n%6===5?.45:.7+.3*hash(sd,y))),1)}};
+ const sil=(x,X0,Y0,k,bg)=>{const g=SP.dress.g;for(let y=0;y<g.length;y++)for(let i=5;i<16;i++){const c=g[y][i];if(c==='.')continue;x.fillStyle=c==='w'?bg:'#231e2a';x.fillRect(X0+(i-5)*k,Y0+y*k,k,k)}};
+ const silFit=(x,X0,Y0,w,h,bg)=>{const k=Math.max(1,Math.floor(Math.min(w/11,h/14)));sil(x,Math.round(X0+w/2-5.5*k),Y0+h-14*k,k,bg)};
+ const paper=(x,left)=>{x.fillStyle='#f7f3ec';x.fillRect(0,0,pw,ph);x.fillStyle='#e6dfd3';x.fillRect(left?pw-2:0,0,2,ph);x.fillStyle='#d9d1c4';x.fillRect(left?0:pw-1,0,1,ph)};
+ const cols=(x,Y0,h,sd)=>{const cw=Math.floor((pw-m*2-3)/2);lines(x,m,Y0,cw,h,sd);lines(x,m+cw+3,Y0,cw,h,sd+1)};
+ const head=(x,w,sd)=>{x.fillStyle='#231e2a';x.fillRect(m,m,Math.round(pw*w),2);x.fillStyle='#c8322f';x.fillRect(m,m+4,Math.round(pw*.12),1)};
+ const photo=(x,X0,Y0,w,h,tone)=>{x.fillStyle=tone;x.fillRect(X0,Y0,w,h);silFit(x,X0+2,Y0+2,w-4,h-2,tone)};
+ const page=(kind,sd,left)=>{const c=mk(),x=c.getContext('2d');paper(x,left);
+  if(kind==='photo'){head(x,.5);const h=Math.round(ph*.5);photo(x,m,m+8,pw-m*2,h,'#ded6ca');cols(x,m+12+h,ph-m*2-12-h,sd)}
+  else if(kind==='side'){head(x,.4);const h=Math.round(ph*.34),w=Math.round((pw-m*2)*.55);photo(x,pw-m-w,m+8,w,h,'#e4dccf');lines(x,m,m+8,pw-m*2-w-3,h,sd);cols(x,m+12+h,ph-m*2-12-h,sd+2)}
+  else if(kind==='text'){head(x,.6);cols(x,m+8,ph-m*2-8,sd)}
+  else{head(x,.35);const h=Math.round(ph*.42);cols(x,m+8,ph-m-8-h-m-6,sd)}
+  return c};
+ const cover=()=>{const c=mk(),x=c.getContext('2d');x.fillStyle='#ece4d8';x.fillRect(0,0,pw,ph);
+  x.fillStyle='#231e2a';x.fillRect(m,m,pw-m*2,Math.max(5,Math.round(ph*.06)));x.fillStyle='#c8322f';x.fillRect(m,m+Math.max(5,Math.round(ph*.06))+3,Math.round(pw*.35),2);
+  silFit(x,m,Math.round(ph*.2),pw-m*2,Math.round(ph*.75)-m,'#ece4d8');
+  x.fillStyle='#b8b0a6';for(let i=0;i<3;i++)x.fillRect(m,Math.round(ph*.62)+i*4,Math.round(pw*.22),2);x.fillStyle='#c8322f';x.fillRect(pw-m-Math.round(pw*.18),Math.round(ph*.7),Math.round(pw*.18),2);
+  x.fillStyle='#cfc6b8';x.fillRect(pw-1,0,1,ph);return c};
+ const K=['photo','text','side','photo','text'],pages=[cover()];K.forEach((k,i)=>pages.push(page(k,i*3+1,0)));pages.push(page('final',40,0));
+ const backs=pages.slice(0,-1).map((_,i)=>page(['text','side','photo','text','side','photo'][i%6],i*5+20,1));
+ const colH=Math.round(ph*.42),col={x:m,w:pw-m*2,h:colH,y:ph-m-colH};
+ const comp=document.createElement('canvas');comp.width=W;comp.height=H;
+ return{W,H,pw,sp,pages,backs,col,comp};
 }
 /* 淡い色で塗り、まわりに白い線を引く（背景の絵用） */
 function palePix(g,x0,y0,C){const h=g.length,w=g[0].length,f=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&g[y][x]!=='.';
@@ -581,43 +590,43 @@ const FX={
    const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));rect(col,x,a,3,Math.max(1,b-a+1))}
   if(s.f){X.imageSmoothingEnabled=false;fall(s,performance.now())}
  },
- book(t,s){ // 雑誌を開き、中のコラムに寄っていく（文字は描かず、文字があるような線だけ）。寄り切ったコラムの色が新しい色。そのあと雑誌と服の絵
+ book(t,s){ // 雑誌の表紙が画面いっぱいに出て、ページがぱらぱらとめくれ、ひとつのコラムを赤ペンで囲んで寄っていく。寄り切ったコラムの色が新しい色。そのあと雑誌と服の絵
   const P2=ALL.find(w=>w.fx==='book').pal,lw=W>H;X.imageSmoothingEnabled=false;
-  if(t<.5){
-   const pw=Math.round(lw?Math.min(W*.3,H*.42):Math.min(W*.45,H*.32)),ph=Math.round(pw*1.36),BW=pw*2,BH=ph+2;
-   if(!s.bk||s.bk.pw!==pw)s.bk=mkBook(pw,ph);
-   const B=s.bk,cv=B.comp,x=cv.getContext('2d'),col=B.col;x.imageSmoothingEnabled=false;
-   const q=ease(cl((t-.05)/.14,0,1)),cq=cl((t-.2)/.08,0,1),z=cl((t-.27)/.21,0,1),ze=z*z*(3-2*z);
-   x.clearRect(0,0,BW,BH);
-   /* 閉じた本の厚み（下に紙の重なり） */
-   x.fillStyle='#d9d1c4';x.fillRect(q<.5?pw:Math.round(pw*(1-q)),ph,q<.5?pw:Math.round(pw*(1+q)),2);
-   x.drawImage(B.R,pw,0);
-   /* 表紙がめくれて、左のページが開く（横に縮めて回っているように見せる） */
-   if(q<.5){const w=Math.round(pw*Math.cos(Math.PI*q));if(w>0)x.drawImage(B.C,pw,0,w,ph)}
-   else{const w=Math.round(-pw*Math.cos(Math.PI*q));if(w>0)x.drawImage(B.L,pw-w,0,w,ph)}
+  if(t<1){
+   if(!s.mg||s.mg.W!==W||s.mg.H!==H)s.mg=mkMag(W,H,lw);
+   const M=s.mg,pw=M.pw,sp=M.sp,cv=M.comp,x=cv.getContext('2d'),col=M.col,n=M.pages.length-1;x.imageSmoothingEnabled=false;
+   /* めくる時刻：はじめはゆっくり、途中で速く、最後のページで止まる */
+   const st=j=>.1+.46*Math.pow(j/n,1.25),du=j=>j===0?.13:.09;
+   let started=0;for(let j=0;j<n;j++)if(t>=st(j))started=j+1;
+   x.clearRect(0,0,W,H);
+   /* 左（広い画面だけ）：最後にめくり終えたページの裏 */
+   let done=-1;for(let j=0;j<n;j++)if(t>=st(j)+du(j))done=j;
+   if(lw&&done>=0)x.drawImage(M.backs[done],0,0);
+   x.drawImage(M.pages[started],sp,0);
    /* コラム：寄るにつれて地の色が新しい色に、中の線は消えていく */
-   const fill=mix(P2.chip,P2.bg,ze),cx0=pw+col.x;
-   x.fillStyle=mix('#231e2a',fill,ze);x.fillRect(cx0-1,col.y-1,col.w+2,col.h+2);
-   x.fillStyle=fill;x.fillRect(cx0,col.y,col.w,col.h);
-   x.fillStyle=mix('#c8322f',fill,ze);x.fillRect(cx0+2,col.y+2,Math.round(col.w*.4),2);
-   x.fillStyle=mix('#a49c94',fill,ze);for(let yy=col.y+6;yy<col.y+col.h-2;yy+=2){const l=Math.round((col.w-4)*(.55+.45*hash(yy,7)));x.fillRect(cx0+2,yy,l,1)}
-   /* 赤ペンでコラムを丸く囲む */
-   if(cq>0){x.fillStyle='#c8322f';const ex=cx0+col.w/2,ey=col.y+col.h/2,rx=col.w/2+3,ry=col.h/2+3;
-    for(let a=0;a<cq*6.9;a+=.02){const A=-2.3+a,r=1+.05*Math.sin(A*2.5)+a*.006;x.fillRect(Math.round(ex+Math.cos(A)*rx*r),Math.round(ey+Math.sin(A)*ry*r),1,1)}}
-   /* 置き場所：閉じている間は右のページが真ん中、開くと見開きが真ん中。下から上がってくる */
-   const cx=Math.round(W*.5),cy=Math.round(H*(lw?.5:.6)),up=(1-ease(cl(t/.06,0,1)))*H*.7;
-   const ox=cx-BW/2-(1-q)*pw/2,oy=cy-BH/2+up;
-   const S=Math.exp(Math.log(Math.max(W/col.w,H/col.h)*1.1)*ze),ccx=cx0+col.w/2,ccy=col.y+col.h/2;
-   const px=ox+ccx+(W/2-(ox+ccx))*ze,py=oy+ccy+(H/2-(oy+ccy))*ze;
-   X.drawImage(cv,Math.round(px-ccx*S),Math.round(py-ccy*S),Math.round(BW*S),Math.round(BH*S));
-   if(t>=.48)rect(P2.bg,0,0,W,H);
+   const z=cl((t-.74)/.2,0,1),ze=z*z*(3-2*z);
+   if(started===n){const fill=mix(P2.chip,P2.bg,ze),cx0=sp+col.x;
+    x.fillStyle=mix('#231e2a',fill,ze);x.fillRect(cx0-1,col.y-1,col.w+2,col.h+2);x.fillStyle=fill;x.fillRect(cx0,col.y,col.w,col.h);
+    x.fillStyle=mix('#c8322f',fill,ze);x.fillRect(cx0+2,col.y+2,Math.round(col.w*.4),2);
+    x.fillStyle=mix('#a49c94',fill,ze);for(let yy=col.y+6;yy<col.y+col.h-2;yy+=2){if((yy-col.y)%12===10)continue;x.fillRect(cx0+2,yy,Math.round((col.w-4)*(.55+.45*hash(yy,7))),1)}
+    const cq=cl((t-.62)/.1,0,1);
+    if(cq>0){x.fillStyle='#c8322f';const ex=cx0+col.w/2,ey=col.y+col.h/2,rx=col.w/2+3,ry=col.h/2+3;
+     for(let a=0;a<cq*6.9;a+=.015){const A=-2.3+a,r=1+.05*Math.sin(A*2.5)+a*.006;x.fillRect(Math.round(ex+Math.cos(A)*rx*r),Math.round(ey+Math.sin(A)*ry*r),2,1)}}}
+   /* めくれているページ：とじ目を軸に、表は右で縮み、裏は左で広がる。めくれ具合で影を落とす */
+   for(let j=0;j<n;j++){const q=(t-st(j))/du(j);if(q<0||q>=1)continue;const c=Math.cos(Math.PI*ease(q));
+    if(c>0){const w=Math.round(pw*c);if(w>0){x.drawImage(M.pages[j],sp,0,w,H);x.fillStyle='rgba(40,30,30,'+(.25*(1-c))+')';x.fillRect(sp,0,w,H);x.fillStyle='rgba(40,30,30,.18)';x.fillRect(sp+w,0,Math.max(1,Math.round(pw*.04*(1-c))),H)}}
+    else if(lw){const w=Math.round(-pw*c);if(w>0){x.drawImage(M.backs[j],sp-w,0,w,H);x.fillStyle='rgba(40,30,30,'+(.25*(1+c))+')';x.fillRect(sp-w,0,w,H)}}}
+   /* 出てくるとき：少し小さい所から画面いっぱいに。寄るときはコラムの中心を画面の中心へ */
+   const pop=ease(cl(t/.1,0,1)),S0=.55+.45*pop,ccx=sp+col.x+col.w/2,ccy=col.y+col.h/2,Smax=Math.max(W/col.w,H/col.h)*1.1,S=S0*Math.exp(Math.log(Smax)*ze);
+   const ax=sp+pw/2,ay=H/2,bx=ax+(ccx-ax)*ze,by=ay+(ccy-ay)*ze,tx=ax+(W/2-ax)*ze,ty=ay+(H/2-ay)*ze;
+   X.drawImage(cv,Math.round(tx-bx*S),Math.round(ty-by*S),Math.round(W*S),Math.round(H*S));
+   if(t>=.94)rect(P2.bg,0,0,W,H);
    return}
   /* 雑誌と服（1ドット、白い線と淡い色）。左から順にぽんと出る */
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
   const C={f:mix(P2.bg,'#ffffff',.55),d:mix(P2.bg,'#ffffff',.3),D:mix(P2.bg,'#ffffff',.4),w:'#ffffff'};
-  const items=CLO.filter((_,i)=>!lw||i<5);
-  const x0=W*(lw?.54:.06),x1=W*(lw?.98:.94),by=Math.round(H*(lw?.88:.86)),tot=items.reduce((a,g)=>a+g[0].length,0),gap=Math.max(2,(x1-x0-tot)/(items.length+1));
-  let xx=x0+gap;items.forEach((g,i)=>{const e=ap(i);if(e)palePix(g,Math.round(xx),by-g.length-hop(i),C);xx+=g[0].length+gap});
+  const x0=W*(lw?.54:.4),x1=W*(lw?.98:.97),by=Math.round(H*(lw?.88:.86)),tot=CLO.reduce((a,g)=>a+g[0].length,0),gap=Math.max(2,(x1-x0-tot)/(CLO.length+1));
+  let xx=x0+gap;CLO.forEach((g,i)=>{const e=ap(i);if(e)palePix(g,Math.round(xx),by-g.length-hop(i),C);xx+=g[0].length+gap});
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
