@@ -78,7 +78,8 @@ img#mini{height:42px;image-rendering:pixelated}
 :root{--it:calc(var(--D)*.16)}
 .dial::before{display:none}
 .tile{background:none;box-shadow:none;--inset:2px}
-.tile::before{content:'';position:absolute;inset:0;background:var(--chip) center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 90%}
+/* チップの絵は背景画像でなくキャンバスに描く（背景画像を差し替えると iPhone で一瞬消えて点滅するため） */
+.tile .cv{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 90%;pointer-events:none}
 .tile canvas{display:none}
 .tile:focus-visible{outline:none}
 
@@ -742,7 +743,7 @@ function pop(w){if(POPC[w.id])return POPC[w.id];let[h,s2]=hsl(w.bg);const[ah,as]
 function look(w){const p=pop(w),q=w.pal||w;return{...w,chip:p.chip,dot:w.pal?(q.dot||mix(q.bg,'#ffffff',.45)):mix(q.bg,q.ink,.1),bg:q.bg,ink:q.ink,acc:q.acc}}
 function shade(h,t){return t>0?mix(h,'#ffffff',t):mix(h,'#000000',-t)}
 /* 浮かぶチップ：角の丸い四角に、光と影の段 */
-function chip(col,icon){
+function chipCv(col,icon){
  /* 枠と絵を同じ細かさで1枚に描く：やわらかい紫の線、丸み、つや、まん中に作品の絵 */
  const S=24,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
  const inR=(px,py,k)=>{const m=k,r=7-k;const cx=cl(px,m+r,S-1-m-r),cy=cl(py,m+r,S-1-m-r);return Math.hypot(px-cx,py-cy)<=r};
@@ -752,8 +753,9 @@ function chip(col,icon){
   x.fillStyle=f;x.fillRect(X2,y,1,1)}
  x.fillStyle='rgba(255,255,255,.9)';x.fillRect(4,3,4,1);x.fillRect(3,4,1,3);
  const ic=spr(icon),bk=icon.split('#')[0],bh=SP[bk]?SP[bk].g.length+2:ic.height,oy=(SP[icon]&&SP[icon].oy)||0;x.drawImage(ic,(S-ic.width)>>1,((S-bh)>>1)-oy);
- return c.toDataURL();
+ return c;
 }
+function chip(col,icon){return chipCv(col,icon).toDataURL()}
 function deckDraw(){const cv=$('#deck');cv.width=150;cv.height=144}
 /* 回せることの案内：点が軌道を流れ、左右と手前に向きの矢印 */
 let guideRot=null,guideT=0,settled=0;
@@ -795,8 +797,10 @@ if(!reduce)setInterval(()=>{if(document.hidden||$('#lib').classList.contains('in
 const lib=$('#lib'),ring=$('#ring'),hub=$('#hub'),info=$('#info'),dial=$('#dial');
 const N=ALL.length,STEP=360/N;let ci=-1,want=-1,rot=0;
 const br=t=>t.split('/').map(x=>`<span class="ph">${x}</span>`).join('<wbr>'),brS=t=>t.split(/(?<=。)\//).map(x=>`<span class="sn">${br(x)}</span>`).join('<wbr>');
-ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg};--chip:url(${chip(pop(w).chip,w.icon)})" data-fx="${w.fx||(w.soon?'soon':'')}" aria-selected="false" aria-current="false" aria-label="${w.title.replaceAll('/','')}"><canvas data-s="${w.icon}"></canvas></button>`).join('');
+const CC={};
+ring.innerHTML=ALL.map((w,i)=>`<button class="tile" role="option" data-i="${i}" style="--a:${i*STEP};--tb:${w.bg}" data-fx="${w.fx||(w.soon?'soon':'')}" aria-selected="false" aria-current="false" aria-label="${w.title.replaceAll('/','')}"><canvas data-s="${w.icon}"></canvas><canvas class="cv" width="24" height="24"></canvas></button>`).join('');
 const tiles=[...ring.querySelectorAll('.tile')];
+tiles.forEach((t,i)=>chipPut(t,pop(ALL[i]).chip,ALL[i].icon));
 /* パレット案：板は動かさず、絵の具だけが楕円の縁を回る。動きはばねで計算 */
 let rotT=0,rotV=0,spring=false,lastS=0;
 const SH=tiles.map(()=>{const d=document.createElement('i');d.className='sh';ring.prepend(d);return d});
@@ -1012,13 +1016,14 @@ function sigDraw(now){
 
 /* 選んでいる作品のアイコンの中の絵を、コマ送りで動かす */
 const MC={};let mT=null,mK='',mT0=0;
+function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),x=t.querySelector('.cv').getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0)}
 function motif(now){
  const t=ci>=0?tiles[ci]:null;
- if(t!==mT){if(mT){const w0=ALL[tiles.indexOf(mT)];mT.style.setProperty('--chip',`url(${chip(pop(w0).chip,w0.icon)})`)}mT=t;mK='';mT0=now}
+ if(t!==mT){if(mT){const w0=ALL[tiles.indexOf(mT)];chipPut(mT,pop(w0).chip,w0.icon)}mT=t;mK='';mT0=now}
  if(!t||reduce)return;const w=ALL[ci],sq=IA[w.icon];if(!sq)return;
  const tot=sq.reduce((a,b)=>a+b[1],0);let e=(now-mT0)%tot,k=sq[0][0];for(const[f,d]of sq){if(e<d){k=f;break}e-=d}
  if(k===mK)return;mK=k;const key=w.icon+'#'+k,col=pop(w).chip,id=col+key;
- t.style.setProperty('--chip',`url(${MC[id]||(MC[id]=chip(col,key))})`);
+ chipPut(t,col,key);
 }
 /* ===== 描画ループ ===== */
 let cur=null;
