@@ -79,7 +79,7 @@ img#mini{height:42px;image-rendering:pixelated}
 .dial::before{display:none}
 .tile{background:none;box-shadow:none;--inset:2px}
 /* チップの絵は背景画像でなくキャンバスに描く（背景画像を差し替えると iPhone で一瞬消えて点滅するため） */
-.tile .cv{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 90%;pointer-events:none}
+.tile .cv,.tile:hover .cv,.tile:active .cv,.tile[aria-current=true] .cv{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 90%;pointer-events:none;transform:none;animation:none;transition:none}
 .tile canvas{display:none}
 .tile:focus-visible{outline:none}
 
