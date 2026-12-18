@@ -41,6 +41,8 @@ img#mini{height:42px;image-rendering:pixelated}
 .tile[aria-current=true]{box-shadow:0 -4px var(--wacc),0 4px var(--wacc),-4px 0 var(--wacc),4px 0 var(--wacc),0 0 0 9px color-mix(in srgb,var(--wacc) 35%,transparent)}
 .tile[aria-current=true] canvas{transform:scale(1.18);animation:bob .5s steps(2) infinite}
 .tile:focus-visible{outline:3px dashed var(--wacc);outline-offset:8px}
+/* タップしたときの四角い判定の色（iPhone など）を出さない。キーボードで選んだときの枠は残す */
+.dial,.tile,.btn,.hub{-webkit-tap-highlight-color:transparent}.tile:focus:not(:focus-visible){outline:none}
 :root{--it:calc(var(--D)*.15)}
 .pin{position:absolute;left:50%;top:calc(var(--D)*var(--pt,-.13));width:calc(var(--D)*.06);margin-left:calc(var(--D)*-.03);pointer-events:none;transform-origin:50% 0;z-index:3}
 .pin canvas{width:100%;height:auto;animation:poke 1s steps(2) infinite}
