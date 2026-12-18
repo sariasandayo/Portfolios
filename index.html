@@ -301,6 +301,8 @@ const SP={
  '............','.kkk........','rkykk.......','..kkk.......','...kk.......','...kk..kkk..','...kkkkkkkk.','..kkkkkkkkkk','..kkkkkkkkk.','...kkkkkkk..','b.b.b.b.b.b.']},
  dress:{p:{k:'#231e2a',w:'#ffffff'},g:[
  '........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......kk.kkk.kk.']},
+ easel:{bare:1,p:{a:'#4a2d5e',d:'#ffffff',c:'#ff8fab'},g:[
+ '......aa......','.....acca.....','......aa......','aaaaaaaaaaaaaa','adddddddddddda','adddccddccddda','addccccccccdda','addccccccccdda','adddccccccddda','addddccccdddda','adddddccddddda','adddddddddddda','aaaaaaaaaaaaaa','..a...aa...a..','.a....aa....a.','a.....aa.....a']},
  soon:{p:{q:'#fff3df',Q:'#8d75a8'},g:[
  '...qqqqq....','..qqQQQqq...','..qq...qq...','.......qq...','......qqQ...','.....qqQ....','.....qq.....','.....QQ.....','............','.....qq.....','.....QQ.....']},
  hp:{p:{r:'#ef4444',h:'#ff9a9a',k:'#1f2937',w:'#f8fafc',s:'#cbd5e1',c:'#6b8fd6',g:'#c7f0a0',y:'#ffffff',o:'#4a2d5e'},g:[]},
@@ -897,7 +899,9 @@ function tick(i){sfx('dial',DIALR[((i%DIALR.length)+DIALR.length)%DIALR.length])
 const EXTRA=[
  {id:'next',title:'何か/作っているかも/しれない。',short:'制作中',tag:'制作中',bg:'#3b2552',ink:'#fff3df',acc:'#f6b042',icon:'soon',soon:1,desc:'できたら/ここに/並ぶかも/しれない。'},
 ];
-const ALL=WORKS.concat(EXTRA);
+/* 自己紹介（本人決定：輪の先頭。開いたときはここから） */
+const PROFILE={id:'saria',title:'さりあ',short:'さりあ',tag:'つくった人',bg:'#9d86e0',ink:'#3b2552',acc:'#f6b042',icon:'easel',profile:1,desc:'（ここに/自己紹介の文が/入ります）'};
+const ALL=[PROFILE].concat(WORKS,EXTRA);
 /* SNSの帯：ダイヤルのチップと同じ作りで、中に各サービスのロゴ風のドット絵 */
 const SNSI={X:'sns_x',note:'sns_note',GitHub:'sns_gh',YouTube:'sns_yt',niconico:'sns_nico'};
 $('#snsbar').innerHTML=SNS.map(s=>`<a href="${s.u}" target="_blank" rel="noopener"><img alt="" data-i="${SNSI[s.n]}"><span>${s.n}</span></a>`).join('');
@@ -953,7 +957,7 @@ addEventListener('resize',()=>place());
 function infoSet(i){
  if(info.dataset.i===String(i))return;info.dataset.i=i;const w=ALL[i];let acts;
  if(w.sns)acts=SNS.map(s=>s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`:`<span class="btn ghost off">${s.n}（仮）</span>`).join('');
- else if(w.soon)acts='';
+ else if(w.soon||w.profile)acts='';
  else acts=`<a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a>`;
  info.innerHTML=`<div class="tagr"><p class="tag">${w.tag}</p>${w.start?'<button class="more" type="button">詳細</button>':''}</div><h1><span>${br(w.title)}</span></h1>${w.desc?`<p class="desc">${brS(w.desc)}</p>`:''}<div class="acts">${acts}</div>`;
  info.classList.remove('ipop');void info.offsetWidth;info.classList.add('ipop');
@@ -1140,7 +1144,7 @@ function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),
 function ago(d){return d?(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5:1e9}
 /* 新作：制作開始がいちばん新しい1作品だけ（制作中は除く）。更新：14日以内に更新したもの */
 var NEWID=null;function newest(){if(NEWID===null){let b=null;for(const w of WORKS)if(!w.soon&&w.start&&(!b||w.start>b.start))b=w;NEWID=b?b.id:''}return NEWID}
-function badgeOf(w){return !w||w.soon?'':w.id===newest()?'new':ago(w.upd)<=14?'upd':''}
+function badgeOf(w){return !w||w.soon||w.profile?'':w.id===newest()?'new':ago(w.upd)<=14?'upd':''}
 function badgeDraw(x,w){const b=badgeOf(w);if(!b)return;
  if(b==='new'){/* 「NEW」の札（本人指定でここだけ文字）：濃い縁、黄色の地、濃い文字。右上に */
   const G=[['1..1','11.1','1.11','1..1','1..1'],['111','1..','111','1..','111'],['1...1','1...1','1.1.1','11.11','1...1']],x0=8,y0=2;
