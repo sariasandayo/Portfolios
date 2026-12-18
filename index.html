@@ -81,8 +81,21 @@ img#mini{height:56px;image-rendering:pixelated}
 @media(hover:hover){.more:hover{color:var(--wacc)}}
 .more:focus-visible{outline:3px dashed var(--wacc);outline-offset:6px}
 #detail{position:absolute;inset:0;z-index:8;display:none;color:var(--wink);overflow:auto}
-#detail.on{display:block;animation:dIn .32s steps(4) both}
-@keyframes dIn{0%{transform:translateX(18%);opacity:0}100%{transform:none;opacity:1}}
+#detail.on{display:block}
+/* 詳細への切り替え：文字やボタンは時間差で退場、他のチップは画面外へ散り、正面のアイコンが跳ねて移る */
+#lib.dgo .info>*,#lib.dgo .top>*,#lib.dgo .snsbar a{animation:uiOut .24s steps(3) both;animation-delay:var(--dl,0s)}
+#lib.dgo .snsbar a{animation-name:uiOutD}
+#lib.dgo #sig,#lib.dgo #bfx,#lib.dgo #fx,#lib.dgo .deck,#lib.dgo .sh,#lib.dgo .pinw,#lib.dgo .hub{animation:fOut .3s steps(3) both}
+#lib.dback .info>*,#lib.dback .top>*,#lib.dback .snsbar a{animation:uiIn .24s steps(3) both;animation-delay:var(--dl,0s)}
+#lib.dback .snsbar a{animation-name:uiInD}
+#lib.dback #sig,#lib.dback #bfx,#lib.dback #fx,#lib.dback .deck,#lib.dback .sh,#lib.dback .pinw,#lib.dback .hub{animation:fIn .3s steps(3) both;animation-delay:.3s}
+@keyframes uiOut{to{transform:translateY(-16px);opacity:0}}@keyframes uiOutD{to{transform:translateY(16px);opacity:0}}@keyframes fOut{to{opacity:0}}@keyframes uiIn{from{transform:translateY(-16px);opacity:0}}@keyframes uiInD{from{transform:translateY(16px);opacity:0}}@keyframes fIn{from{opacity:0}}
+#detail .ph{display:inline-block}
+#detail.ty .ty{animation:tyIn .2s steps(4) both;animation-delay:var(--dl,0s)}
+@keyframes tyIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#detail.hid .big{visibility:hidden}
+#detail.out{animation:fOut .16s steps(2) both}
+#hero{position:fixed;left:0;top:0;z-index:9;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%}
 #lib.dopen .stage,#lib.dopen .snsbar,#lib.dopen .top,#lib.dopen #sig,#lib.dopen #bfx,#lib.dopen #fx{visibility:hidden}
 #detail .back{all:unset;cursor:pointer;position:absolute;left:clamp(12px,3vw,32px);top:14px;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 #detail .back canvas{width:36px;image-rendering:pixelated}
@@ -844,18 +857,19 @@ const SH=tiles.map(()=>{const d=document.createElement('i');d.className='sh';rin
 function place(){
  const D=dial.clientWidth,it=tiles[0].offsetWidth,Ry=D/2-it/2-2,Rx=Ry*1.22,tx=58;
  tiles.forEach((t,i)=>{const th=(i*STEP+rot+180)*Math.PI/180,q=scat*(.7+hash(i,90)*.6),da2=hash(i,91)*6.283;
-  const x=Math.sin(th)*Rx*(1+q*.45)+Math.cos(da2)*q*D*.38,y=-Math.cos(th)*Ry*(1+q*.45)+Math.sin(da2)*q*D*.3,spinZ=(hash(i,92)-.5)*680*q,up=q*D*(.12+hash(i,93)*.32);
+  let x=Math.sin(th)*Rx*(1+q*.45)+Math.cos(da2)*q*D*.38,y=-Math.cos(th)*Ry*(1+q*.45)+Math.sin(da2)*q*D*.3,spinZ=(hash(i,92)-.5)*680*q,up=q*D*(.12+hash(i,93)*.32);
+  if(dxp>0&&i!==ci){const k=dxp*dxp*(1.6+hash(i,95)),dir=Math.atan2(y,x)+(hash(i,94)-.5)*.9,R=Math.max(innerWidth,innerHeight);x+=Math.cos(dir)*k*R;y+=Math.sin(dir)*k*R;spinZ+=(hash(i,96)-.5)*900*dxp}
   /* 手前ほど大きく濃く、奥ほど小さく薄く。正面に来たものはさらに大きく浮く */
   let X3=x,Y3=y,gk=1;if(ip<1){gk=backOut(cl(ip*1.6-i*.08,0,1));X3=x*gk;Y3=y*gk}
   const near=(1-Math.cos(th))/2,da=Math.abs((((th*180/Math.PI)%360)+360)%360-180),f=Math.max(0,1-da/STEP),sc=(.55+.45*near)*(1+.75*f*f*(3-2*f));
   t.style.transform=`translate(${X3.toFixed(1)}px,${Y3.toFixed(1)}px) translateY(${(it*.1).toFixed(1)}px) rotateX(${-tx}deg) translateY(${(-it*(.4+.45*f)-up).toFixed(1)}px) rotate(${(spinZ+(1-gk)*-260).toFixed(1)}deg) scale(${(sc*Math.max(.05,gk)).toFixed(3)})`;
-  t.style.opacity=((.35+.65*near)*cl(gk*3,0,1)).toFixed(2);t.style.zIndex=Math.round(near*100);
+  t.style.opacity=(i===ci&&heroOn)?'0':((.35+.65*near)*cl(gk*3,0,1)).toFixed(2);t.style.zIndex=Math.round(near*100);
   SH[i].style.transform=`translate(${X3.toFixed(1)}px,${(Y3+it*.1).toFixed(1)}px) scale(${(sc*Math.max(.05,gk)*(1-.3*f)).toFixed(3)},${(sc*.8*(1-.3*f)).toFixed(3)})`;SH[i].style.opacity=((.3+.7*near)*cl(gk*2,0,1)).toFixed(2)});
 }
 function setRot(r){rot=r;ring.style.setProperty('--rot',r+'deg');dial.style.setProperty('--rot',r+'deg');place()}
 function turnTo(i){const t=-i*STEP;let d=((t-rot)%360+540)%360-180;if(reduce){setRot(rot+d);return}rotT=rot+d;if(!spring){spring=true;lastS=performance.now()}}
 /* はじくと散らばる：回る速さに合わせて飛び散り、遅くなると弾んで戻る */
-let ip=1,ipA=null;const backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
+let ip=1,ipA=null,dxp=0,heroOn=0,DX=null;const backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
 let scat=0,scatV=0,prevRot=0,velS=0,lastC=0;
 function scatterStep(now){
  if(reduce)return;const dt=Math.min(.05,(now-(lastC||now))/1000)||.016;lastC=now;
@@ -1079,16 +1093,52 @@ const ymd=d=>{const[a,b,c]=d.split('-');return `${a}年${+b}月${+c}日`},ym=d=>
 function backIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['....kk......','...kwk......','..kwwkkkkkk.','.kwwwwwwwwk.','kwwwwwwwwwk.','.kwwwwwwwwk.','..kwwkkkkkk.','...kwk......','....kk......'];
  A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':getComputedStyle(lib).getPropertyValue('--wink').trim()||'#fff';x.fillRect(i,y+1,1,1)}));return c}
 function openDetail(i,push){
- const w=ALL[i];if(!w||!w.start)return;dOpen=i;dT0=performance.now();
+ const w=ALL[i];if(!w||!w.start||DX)return;dOpen=i;dT0=performance.now();
  detail.innerHTML=`<button class="back" type="button" aria-label="もどる"></button><div class="dg"><canvas class="big" width="24" height="24" aria-hidden="true"></canvas><div class="tx"><p class="tag">${w.tag}</p><h1>${br(w.title)}</h1>${(w.about||w.desc||'').split('\n').map(t=>t?`<p class="desc">${brS(t)}</p>`:'').join('')}<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd></dl><div class="acts"><a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a><button class="btn share" type="button">共有</button></div><p class="note" aria-live="polite"></p></div></div>`;
  detail.querySelector('.back').append(backIcon());
- lib.classList.add('dopen');detail.classList.remove('on');void detail.offsetWidth;detail.classList.add('on');detail.scrollTop=0;
  if(push)history.pushState({d:1},'','#'+w.id+'/detail');else history.replaceState(null,'','#'+w.id+'/detail');
- detail.querySelector('.back').focus({preventScroll:true});
+ const anim=push&&!reduce&&i===ci;
+ if(!anim){lib.classList.add('dopen');detail.className='on';detail.scrollTop=0;detail.querySelector('.back').focus({preventScroll:true});return}
+ /* 文字やボタンを時間差で退場 → 他のチップが散る → アイコンが跳ねて左へ → 詳細の文が上から1行ずつ */
+ stag();lib.classList.add('dgo');detail.className='on hid';detail.style.visibility='hidden';detail.scrollTop=0;
+ const to=detail.querySelector('.big').getBoundingClientRect();heroGo(tiles[i],to,0);
+ DX={t0:performance.now(),dir:1,dur:520,end:()=>{}};
+ setTimeout(()=>{lib.classList.add('dopen');detail.style.visibility='';typeIn();},560);
 }
-function closeDetail(fromPop){if(dOpen<0)return;const i=dOpen;dOpen=-1;detail.classList.remove('on');lib.classList.remove('dopen');
+/* 退場の順番：ロゴ・共有 → 札 → 題 → 説明 → ボタン → SNS（左から） */
+function stag(){let n=0;const set=e=>e.style.setProperty('--dl',(n++*.045).toFixed(3)+'s');lib.querySelectorAll('.top>*').forEach(set);info.querySelectorAll(':scope>*').forEach(set);lib.querySelectorAll('.snsbar a').forEach(set)}
+function stagBack(){const a=[...lib.querySelectorAll('.top>*'),...info.querySelectorAll(':scope>*'),...lib.querySelectorAll('.snsbar a')];a.forEach((e,k)=>e.style.setProperty('--dl',(.32+k*.035).toFixed(3)+'s'))}
+/* 詳細の文：見た目の行ごとに、上から順にコマ送りで現れる */
+function typeIn(){const els=[...detail.querySelectorAll('.tx .tag,.tx .ph,.tx dt,.tx dd,.tx .acts>*')];const tops=[];
+ els.forEach(e=>{const r=e.getBoundingClientRect(),t=Math.round(r.top/6);if(!tops.includes(t))tops.push(t);e._t=t;e._x=r.left});tops.sort((a,b)=>a-b);
+ const x0=detail.querySelector('.tx').getBoundingClientRect().left;
+ els.forEach(e=>{e.classList.add('ty');e.style.setProperty('--dl',(tops.indexOf(e._t)*.05+(e._x-x0)/1600).toFixed(3)+'s')});
+ detail.classList.add('ty');setTimeout(()=>detail.classList.remove('ty'),tops.length*50+900)}
+/* 跳ねるアイコン：沈む → 放物線で跳ぶ（大きくなる）→ 着地でつぶれて戻る */
+let HERO=null;
+function heroGo(tile,to,back){const cv=document.createElement('canvas');cv.id='hero';cv.width=cv.height=24;const src=tile.querySelector('.cv');
+ if(src)cv.getContext('2d').drawImage(src,0,0,24,24);else{const w=ALL[+tile.dataset.i];cv.getContext('2d').drawImage(chipCv(pop(w).chip,w.icon),0,0)}
+ document.body.append(cv);const fr=tile.querySelector('.cv')?tile.querySelector('.cv').getBoundingClientRect():tile.getBoundingClientRect();
+ const a=back?to:fr,b=back?fr:to;HERO={cv,a:{x:a.left,y:a.top,s:a.width},b:{x:b.left,y:b.top,s:b.width},t0:performance.now(),dur:700,back};heroOn=1;place()}
+function heroDraw(now){if(!HERO)return;const h=HERO,t=cl((now-h.t0)/h.dur,0,1);let u=0,sy=1,sx=1,arc=0;
+ if(t<.18){const k=t/.18;sy=1-.22*Math.sin(Math.PI*k*.5);sx=1+.12*Math.sin(Math.PI*k*.5)}
+ else if(t<.78){const k=(t-.18)/.6;u=ease(k);arc=Math.sin(Math.PI*k);sy=1+.12*arc;sx=1-.06*arc}
+ else{u=1;const k=(t-.78)/.22;sy=1-.2*Math.sin(Math.PI*k)*(1-k*.4);sx=1+.12*Math.sin(Math.PI*k)}
+ const S=h.a.s+(h.b.s-h.a.s)*u,x=h.a.x+(h.b.x-h.a.x)*u,y=h.a.y+(h.b.y-h.a.y)*u-arc*Math.max(80,Math.abs(h.b.y-h.a.y)*.5+innerHeight*.08);
+ const q=Math.round(S/24)||1,s2=S;h.cv.style.cssText=`width:${s2}px;height:${s2}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+ if(t>=1){h.cv.remove();HERO=null;if(h.back){heroOn=0;place()}else{detail.classList.remove('hid')}}}
+/* 散る・戻るの進み具合 */
+function dxStep(now){if(!DX)return;const t=cl((now-DX.t0)/DX.dur,0,1);dxp=DX.dir>0?t:1-t;place();if(t>=1){const e=DX.end;DX=null;e()}}
+function closeDetail(fromPop){if(dOpen<0||DX)return;const i=dOpen;dOpen=-1;
  if(!fromPop&&history.state&&history.state.d)history.back();else history.replaceState(null,'','#'+ALL[ci>=0?ci:i].id);
- const m=info.querySelector('.more');if(m)m.focus({preventScroll:true})}
+ const anim=!reduce&&i===ci&&lib.classList.contains('dopen')&&lib.classList.contains('dgo');
+ const done=()=>{const m=info.querySelector('.more');if(m)m.focus({preventScroll:true})};
+ if(!anim){detail.className='';lib.classList.remove('dopen','dgo','dback');heroOn=0;dxp=0;place();done();return}
+ const from=detail.querySelector('.big').getBoundingClientRect();detail.classList.add('out');
+ setTimeout(()=>{detail.className=''},170);
+ lib.classList.remove('dopen');stagBack();lib.classList.replace('dgo','dback');dxp=1;place();heroGo(tiles[i],from,1);
+ setTimeout(()=>{DX={t0:performance.now(),dir:-1,dur:480,end:()=>{}}},180);
+ setTimeout(()=>{lib.classList.remove('dback');done()},1300)}
 /* 詳細画面のアイコンも、ダイヤルと同じコマ送りで動かす */
 let dK='';function detAnim(now){if(dOpen<0)return;const w=ALL[dOpen],cv=detail.querySelector('.big');if(!cv)return;const sq=IA[w.icon];let k='0';
  if(sq&&!reduce){const tot=sq.reduce((a,b)=>a+b[1],0);let e=(now-dT0)%tot;k=sq[0][0];for(const[f,d]of sq){if(e<d){k=f;break}e-=d}}
@@ -1167,7 +1217,7 @@ function loop(now){
  g.clearRect(0,0,W,H);bg2.clearRect(0,0,W,H);X=g;
  if(rest&&!(cur&&cur.half)){X=bg2;rest.fn(rest.t,rest.s);X=g}
  if(cur){const t=Math.min(cur.end,(now-cur.t0)/cur.dur);if(!cur.half&&t>=Math.min(.5,cur.end)){cur.half=1;rest=null;cur.mid()}cur.fn(t,cur.s);if(t>=cur.end){const r=cur.res,f=cur.fin;cur=null;f&&f();r()}}
- heartsDraw(now);logoMorphDraw(now);detAnim(now);
+ heartsDraw(now);logoMorphDraw(now);dxStep(now);heroDraw(now);detAnim(now);
  introDraw(now);
  requestAnimationFrame(loop);
 }
