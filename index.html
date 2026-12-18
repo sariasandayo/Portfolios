@@ -692,7 +692,7 @@ const FX={
   const mw=lw?18:28,mh=lw?25:38,mx=Math.round(W*(lw?.625:.03)),by=Math.round(H*(lw?.93:.88));
   if(ap(0))magDraw(mx,by-mh-hop(0),mw,mh,C);
   const cl2=CLO.slice(1).filter((_,i)=>!lw||i!==2),gap=4,tot=cl2.reduce((a,g)=>a+g[0].length,0)+gap*(cl2.length-1);
-  let xx=Math.round(W*(lw?.98:.97))-tot;const cy=by-Math.round(H*.05);cl2.forEach((g,i)=>{if(ap(i+1))palePix(g,xx,cy-g.length-hop(i+1),C);xx+=g[0].length+gap});
+  let xx=Math.round(W*(lw?.98:.97))-tot;const cy=by-Math.round(H*.03);cl2.forEach((g,i)=>{if(ap(i+1))palePix(g,xx,cy-g.length-hop(i+1),C);xx+=g[0].length+gap});
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
