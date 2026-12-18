@@ -284,9 +284,9 @@ const IA={};
  /* あの服：黒いドレスと帽子。ドレスのすそが風でなびく */
  B=SP.dress.g;
  mkF('dress','0',B,0);
- /* すそだけに小さな波が走る（布のはためき）。ふくらませない */
- mkF('dress','a',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......k.kkk.kkk.'],0);mkF('dress','b',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','.......kkk.kkkk.'],0);mkF('dress','c',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......kkk.kkk.k.'],0);
- IA.dress=[['0',700],['a',170],['b',200],['c',170],['0',500],['a',170],['c',170],['0',900]];
+ /* 大きく風をはらんだあと、同じ向きにすその端だけが細かく波打つ */
+ mkF('dress','a',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','.......kkkkkkkkk','.......kkkkkkkkk','........kk.kkkk.'],0);mkF('dress','b',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkkk.','.......kkkwkkkkk','.......kkkkkkkkk','........kkkkkkkk','........kkk.kkkk'],0);mkF('dress','w1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......k.kkk.kkk.'],0);mkF('dress','w2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','.......kkk.kkkk.'],0);
+ IA.dress=[['0',800],['a',140],['b',300],['a',150],['w1',110],['w2',110],['w1',110],['w2',120],['w1',140],['0',1000]];
  /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
  B=SP.hp.g;
  /* 外形はそのまま、中の柄（帯とボタン）だけを傾けて、ボールが左右に揺れて見えるようにする */
@@ -406,7 +406,7 @@ function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1
  const y=H+h*.7-Math.max(0,T-1.25)*1.1*H;if(y<-h){s.risen=1;return}X.imageSmoothingEnabled=false;X.drawImage(im,Math.round(cx-w/2+Math.sin(T*5)*2),Math.round(y-h/2),w,h)}
 const MODEL={'skirt':['....hhh....','...hhhhh...','...hssshh..','...hssshh..','...hssshh..','....sss.h..','.....s.....','...ttttt...','..ttttttt..','.sttttttts.','.s.ttttt.s.','.s.ttttt.s.','.s..ttt..s.','..sbbbbbs..','...bbbbbb..','..bbbbbbb..','..bbbbbbbb.','.bbbbbbbbb.','...s...s...','...s...s...','...s...s...','...s....s..','..ff....ff.'],'pants':['....hhh....','...hhhhh...','..hhssshh..','..hhssshh..','..hhssshh..','..hh.sss...','.....s.....','...ttttt...','..ttttttt..','.ttttttttt.','.tttttttts.','.s.tttttss.','.s.tttts...','.s.bbbbb...','..sbbbbb...','...bbbbbb..','...bb..bb..','...bb..bb..','...bb...bb.','...bb...bb.','...bb...bb.','...bb...bb.','..fff...fff'],'coat':['....hhh....','...hhhhhh..','...hssshh..','...hssshh..','...hssshhh.','....sss.hh.','....tts....','...tttttt..','..tttttttt.','..tttttttt.','.stttttttts','.stttttttts','..tttttttt.','..tttttttt.','..tttttttt.','..tttttttt.','..ttttttttt','...s....s..','...s....s..','...s....s..','...s....s..','...s....s..','..ff....ff.']};
 /* あの服：ファッション雑誌（文字は描かず、文字があるような線）。ほとんどが写真の欄で、写真にはモデル。表紙・中のページ・ページの裏を画面の大きさで作っておく */
-const MDC={h:['#3a2626','#6b4630','#1d1a24','#b8864a'],s:['#f3cdb0','#e3b494','#c68e6a'],t:['#e8737f','#f2c14e','#5aa0d8','#ffffff','#2b2630','#8fc79a','#c8322f'],b:['#3d4f8a','#2b2630','#c9a07a','#efe8da','#7a3b3b'],f:['#2b2630','#7a4a30','#ffffff'],bg:['#e9dfd2','#d7e3ea','#eed8dc','#e3e8d6','#efe3c8','#d9d4e8']};
+const MDC={sil:['#e8737f','#e9a93a','#5a8fd0','#2b2630','#6fae86','#c8322f','#9a7ac8','#4a5a7a'],h:['#3a2626','#6b4630','#1d1a24','#b8864a'],s:['#f3cdb0','#e3b494','#c68e6a'],t:['#e8737f','#f2c14e','#5aa0d8','#ffffff','#2b2630','#8fc79a','#c8322f'],b:['#3d4f8a','#2b2630','#c9a07a','#efe8da','#7a3b3b'],f:['#2b2630','#7a4a30','#ffffff'],bg:['#e9dfd2','#d7e3ea','#eed8dc','#e3e8d6','#efe3c8','#d9d4e8']};
 function mkMag(W,H,lw){
  const pw=lw?Math.floor(W/2):W,sp=lw?W-pw:0,ph=H,m=Math.max(3,Math.round(Math.min(pw,ph)*.06));
  const mk=()=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;return c};
@@ -415,7 +415,7 @@ function mkMag(W,H,lw){
  /* 写真：淡い地にモデルが立つ。幅に合わせて1〜3人 */
  const photo=(x,X0,Y0,w,h,sd)=>{x.fillStyle=pick(MDC.bg,sd);x.fillRect(X0,Y0,w,h);x.fillStyle='rgba(0,0,0,.06)';x.fillRect(X0,Y0+Math.round(h*.78),w,h-Math.round(h*.78));
   const k=Math.max(1,Math.floor(Math.min((h-2)/23,w/11))),mw=11*k,n=Math.max(1,Math.min(3,Math.floor(w/(mw*1.25))));
-  for(let i=0;i<n;i++){const ty=Object.keys(MODEL)[Math.floor(hash(sd,i+.3)*3)],g=MODEL[ty],c={h:pick(MDC.h,sd+i*7),s:pick(MDC.s,sd+i*11),t:pick(MDC.t,sd+i*13),b:pick(MDC.b,sd+i*17),f:pick(MDC.f,sd+i*19)};
+  for(let i=0;i<n;i++){const ty=Object.keys(MODEL)[Math.floor(hash(sd,i+.3)*3)],g=MODEL[ty],cc=pick(MDC.sil,sd+i*13),c={h:cc,s:cc,t:cc,b:cc,f:cc};
    const ox=Math.round(X0+w*(i+.5)/n-mw/2),oy=Y0+h-23*k-1,fl=hash(sd,i+9)<.5;
    for(let y=0;y<23;y++)for(let xx=0;xx<11;xx++){const ch=g[y][fl?10-xx:xx];if(ch==='.')continue;x.fillStyle=c[ch];x.fillRect(ox+xx*k,oy+y*k,k,k)}}};
  const paper=(x,left)=>{x.fillStyle='#f7f3ec';x.fillRect(0,0,pw,ph);x.fillStyle='#e6dfd3';x.fillRect(left?pw-2:0,0,2,ph);x.fillStyle='#d9d1c4';x.fillRect(left?0:pw-1,0,1,ph)};
@@ -440,6 +440,11 @@ function mkMag(W,H,lw){
 /* 淡い色で塗り、まわりに白い線を引く（背景の絵用） */
 function palePix(g,x0,y0,C){const h=g.length,w=g[0].length,f=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&g[y][x]!=='.';
  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){if(f(x,y))rect(C[g[y][x]]||C.f,x0+x,y0+y,1,1);else if(f(x+1,y)||f(x-1,y)||f(x,y+1)||f(x,y-1))rect('#ffffff',x0+x,y0+y,1,1)}}
+/* 背景の絵の雑誌：表紙に題字の帯、写真の欄、白いモデルのシルエット、文字があるような線 */
+function magBig(w,h){const g=Array.from({length:h},()=>Array(w).fill('f'));const R=(x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(g[y]&&g[y][x])g[y][x]=c};
+ R(2,2,w-3,4,'D');R(2,6,Math.round(w*.4),6,'w');const py0=8,py1=h-7;R(2,py0,w-3,py1,'d');
+ const M=MODEL.skirt,ox=Math.round(w/2-5.5),oy=py1-22;for(let y=0;y<23;y++)for(let x=0;x<11;x++)if(M[y][x]!=='.'&&oy+y>=py0)g[oy+y][ox+x]='w';
+ R(2,h-5,Math.round(w*.6),h-5,'w');R(2,h-3,Math.round(w*.35),h-3,'w');return g.map(r=>r.join(''))}
 const CLO=[
  ['ffffffffffff','fDDDDDDDDDDf','ffffffffffff','ffDDDDDDDfff','ffDDDwDDDfwf','ffDDwwwDDfff','ffDDDwDDDfwf','ffDDwwwDDfff','ffDDwwwDDfwf','ffDwwwwwDfff','ffDwwwwwDfff','ffffffffffff','fwwwwwffffff','ffffffffffff','fwwwfffwwwff','ffffffffffff'],
  ['..f...f..','..f...f..','..fffff..','..fffff..','...fff...','..fffff..','..fffff..','.fffffff.','.fffffff.','.fffffff.','fffffffff','fffffffff','fffffffff','ff.fff.ff'],
@@ -631,8 +636,11 @@ const FX={
   /* 雑誌と服（1ドット、白い線と淡い色）。左から順にぽんと出る */
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
   const C={f:mix(P2.bg,'#ffffff',.55),d:mix(P2.bg,'#ffffff',.3),D:mix(P2.bg,'#ffffff',.4),w:'#ffffff'};
-  const x0=W*(lw?.54:.4),x1=W*(lw?.98:.97),by=Math.round(H*(lw?.88:.86)),tot=CLO.reduce((a,g)=>a+g[0].length,0),gap=Math.max(2,(x1-x0-tot)/(CLO.length+1));
-  let xx=x0+gap;CLO.forEach((g,i)=>{const e=ap(i);if(e)palePix(g,Math.round(xx),by-g.length-hop(i),C);xx+=g[0].length+gap});
+  /* 雑誌は左に大きく、服は右に並べる */
+  const mw=lw?22:26,mh=lw?30:34,mg=s.mag||(s.mag=magBig(mw,mh)),mx=Math.round(W*(lw?.52:.05)),by=Math.round(H*(lw?.88:.86));
+  if(ap(0))palePix(mg,mx,by-mh-hop(0),C);
+  const cl2=CLO.slice(1),x0=mx+mw+4,x1=W*(lw?.98:.97),tot=cl2.reduce((a,g)=>a+g[0].length,0),gap=Math.max(2,(x1-x0-tot)/(cl2.length+1));
+  let xx=x0+gap;cl2.forEach((g,i)=>{const e=ap(i+1);if(e)palePix(g,Math.round(xx),by-g.length-hop(i+1),C);xx+=g[0].length+gap});
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
   const P2=ALL.find(w=>w.fx==='hp').pal,lw=W>H,cy=H*.42;
