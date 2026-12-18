@@ -1299,7 +1299,8 @@ function picFit(now){const key=(rest&&rest.fn&&rest.fn.name||'')+W+'x'+H+(SHORT.
  for(let k=0;k<N;k++)pfM[k]&=d[k*4+3]>40?1:0;if(++pfN<3)return;
  let top=-1;const need=Math.max(4,(x1-x0)*.08);for(let y=0;y<H&&top<0;y++){let n=0;for(let x=x0;x<x1;x++)n+=pfM[y*W+x];if(n>=need)top=y}
  if(top<0)return;const ib=ir.bottom+6,sb=$('#snsbar').getBoundingClientRect().top,tp=top*P,off=Math.max(0,Math.ceil((ib-tp)/P))*P;if(!off)return;
- if((sb-ib)<(H*P-tp)*.35)bfx.style.opacity='0';else bfx.style.transform=`translateY(${off}px)`}
+ /* 絵は隠さない。下に十分な空きがある時だけずらし、ない時はそのまま（文字は絵より上の層） */
+ if((sb-ib)>=(H*P-tp)*.35)bfx.style.transform=`translateY(${off}px)`}
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
