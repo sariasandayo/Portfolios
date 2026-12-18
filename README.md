@@ -28,6 +28,8 @@
 - 制作：さりあ
 - 開発：Claude（Anthropic）
 - ロゴ：さりあ（Muse で作成）
-- BGM：Suno
+- BGM：さりあ（Suno で作成）
 - 効果音：[Lumina SFX](https://github.com/LuminaBench/lumina-sfx)（Lumina Open Game Audio License 1.0）をもとに調整したものと、自作の音
-- 書体：DotGothic16（SIL Open Font License）
+- 書体：DotGothic16（Fontworks／SIL Open Font License 1.1、Google Fonts で配信）
+- 点検：Muse
+- 公開：GitHub Pages
