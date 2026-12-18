@@ -116,10 +116,11 @@ img#mini{height:56px;image-rendering:pixelated}
 #mini.boom{visibility:hidden;animation:none}
 #mini.back{animation:mback .4s steps(5)}
 @keyframes mback{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:none}}
-#sitesh{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;margin-left:auto}
-#sitesh canvas{width:36px;image-rendering:pixelated}@media(min-width:900px){#sitesh{width:64px;height:64px}#sitesh canvas{width:48px}}
-@media(hover:hover){#sitesh:hover{transform:translateY(-3px)}}#sitesh:focus-visible{outline:3px dashed var(--wacc);outline-offset:2px}
-#sitesh.tapb{animation:tapb .18s steps(2)}
+#sndb{margin-left:auto}#bgmb:not([hidden])+#sndb{margin-left:0}#bgmb{margin-left:auto}
+.tb{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.tb canvas{width:36px;image-rendering:pixelated}@media(min-width:900px){.tb{width:64px;height:64px}.tb canvas{width:48px}}
+@media(hover:hover){.tb:hover{transform:translateY(-3px)}}.tb:focus-visible{outline:3px dashed var(--wacc);outline-offset:2px}
+.tb.tapb{animation:tapb .18s steps(2)}
 #toast{position:absolute;right:clamp(16px,4vw,40px);top:66px;margin:0;font-size:13px;color:var(--wink);text-shadow:1px 1px 0 var(--wbg),-1px -1px 0 var(--wbg),1px -1px 0 var(--wbg),-1px 1px 0 var(--wbg);pointer-events:none;max-width:70vw;word-break:break-all}
 @media(min-width:900px){#toast{top:auto;bottom:-6px}}
 #lgm{position:fixed;z-index:9;pointer-events:none;image-rendering:pixelated}
@@ -193,7 +194,7 @@ img#mini{height:56px;image-rendering:pixelated}
   <canvas id="wall" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
   <canvas id="sig" aria-hidden="true"></canvas>
-  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><button id="sitesh" type="button" aria-label="このサイトを共有"></button><p id="toast" aria-live="polite"></p></header>
+  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><button id="bgmb" class="tb" type="button" aria-label="BGM" aria-pressed="false" hidden></button><button id="sndb" class="tb" type="button" aria-label="効果音" aria-pressed="false"></button><button id="sitesh" class="tb" type="button" aria-label="このサイトを共有"></button><p id="toast" aria-live="polite"></p></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
       <div class="plane">
@@ -827,7 +828,7 @@ function guide(now){
 }
 const pinCv=$('#pin canvas');
 function pinDraw(acc){SP.arrow.p.a=acc;sprite(pinCv,'arrow')}
-function tick(){const p=$('#pin');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick')}
+function tick(i){sfx('dial',DIALR[((i%DIALR.length)+DIALR.length)%DIALR.length]);const p=$('#pin');p.classList.remove('tick');void p.offsetWidth;p.classList.add('tick')}
 
 /* ===== 棚 ===== */
 const EXTRA=[
@@ -913,7 +914,7 @@ function paint(i){
 const DEFW={bg:'#9d86e0',ink:'#fff3df',acc:'#f6b042'};
 let goTok=0;
 async function go(i,how){
- i=((i%N)+N)%N;if(i!==near&&near>=0)tick();want=i;near=i;turnTo(i);infoSet(i);const tok=++goTok;
+ i=((i%N)+N)%N;if(i!==near&&near>=0)tick(i);want=i;near=i;turnTo(i);infoSet(i);const tok=++goTok;
  if(how==='focus')tiles[i].focus({preventScroll:true});
  if(i===ci||cur&&cur.lib)return;
  if(reduce||ci<0){paint(i);return}
@@ -922,14 +923,14 @@ async function go(i,how){
  /* 指が触れている間・回っている間は待ち、止まった状態が0.35秒続いたら始める */
  let calm=0;while(calm<350){await wait(50);if(want!==i||tok!==goTok)return;calm=(spring||spin||drag||Math.abs(scat)>=.01)?0:calm+50}
  if(cur&&cur.lib)return;
- await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
+ sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
  if(want!==ci)go(want);
 }
 /* 回す：押す・ドラッグ・ホイール */
 /* 回す：指を離した勢いでしばらく回り、項目を通るたびに針がカチッと揺れ、最後に一番近い項目で止まる */
 let drag=null,spin=null,near=-1;
 const nearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
-function mark(){const i=nearest();if(i!==near){if(near>=0)tick();near=i;infoSet(i);tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
+function mark(){const i=nearest();if(i!==near){if(near>=0)tick(i);near=i;infoSet(i);tiles.forEach((t,j)=>t.setAttribute('aria-current',String(j===i)))}}
 const ang=e=>{const r=dial.getBoundingClientRect(),k=.55;return Math.atan2((e.clientY-(r.top+r.height/2))/k,e.clientX-(r.left+r.width/2))*180/Math.PI};
 dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnimationFrame(spin);spin=null;dial.classList.remove('drag')}drag={a:ang(e),moved:0,id:e.pointerId,t:e.target.closest('.tile'),v:0,lt:performance.now()};near=nearest()});
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
@@ -1101,7 +1102,7 @@ function openDetail(i,push){
  const anim=push&&!reduce&&!!tiles[i];hIdx=i;
  if(!anim){lib.classList.add('dopen');detail.className='on';detail.scrollTop=0;detail.querySelector('.back').focus({preventScroll:true});return}
  /* 文字やボタンを時間差で退場 → 他のチップが散る → アイコンが跳ねて左へ → 詳細の文が上から1行ずつ */
- stag();lib.classList.add('dgo');detail.className='on hid';detail.style.visibility='hidden';detail.scrollTop=0;
+ sfx('open');stag();lib.classList.add('dgo');detail.className='on hid';detail.style.visibility='hidden';detail.scrollTop=0;
  const to=detail.querySelector('.big').getBoundingClientRect();heroGo(tiles[i],to,0);
  DX={t0:performance.now(),dir:1,dur:520,end:()=>{}};
  /* 文はアイコンが跳んでいる間に出し始め、空白の時間を作らない */
@@ -1137,7 +1138,7 @@ function closeDetail(fromPop){if(dOpen<0||DX)return;const i=dOpen;dOpen=-1;
  /* 詳細を開いている間に演出で作品が変わっていたら、戻ったあとのアドレスを今の作品に合わせる */
  const done=()=>{const m=info.querySelector('.more');if(m)m.focus({preventScroll:true});setTimeout(()=>{if(dOpen<0&&ci>=0&&location.hash!=='#'+ALL[ci].id)history.replaceState(null,'','#'+ALL[ci].id)},80)};
  if(!anim){detail.className='';lib.classList.remove('dopen','dgo','dback');heroOn=0;dxp=0;place();done();return}
- const from=detail.querySelector('.big').getBoundingClientRect();detail.classList.add('out');
+ sfx('open',.84);const from=detail.querySelector('.big').getBoundingClientRect();detail.classList.add('out');
  setTimeout(()=>{detail.className=''},170);
  lib.classList.remove('dopen');stagBack();lib.classList.replace('dgo','dback');dxp=1;place();heroGo(tiles[i],from,1);
  setTimeout(()=>{DX={t0:performance.now(),dir:-1,dur:480,end:()=>{}}},180);
@@ -1166,13 +1167,13 @@ function share(w){if(!w)return;shareLink(new URL('w/'+w.id+'/',location.href.spl
 /* サイト全体の共有（右上） */
 function shareIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['.....kk.....','....kwwk....','...kwwwwk...','..kkkwwkkk..','....kwwk....','.kkkkwwkkkk.','.kwwkwwkwwk.','.kwk.kk.kwk.','.kwk....kwk.','.kwkkkkkkwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],wc='#fffaf3';
  A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':wc;x.fillRect(i,y,1,1)}));return c}
-const sitesh=$('#sitesh');function shIcon(){const b=document.getElementById('sitesh');if(b)b.replaceChildren(shareIcon())}shIcon();
-sitesh.addEventListener('click',()=>{sitesh.classList.remove('tapb');void sitesh.offsetWidth;sitesh.classList.add('tapb');shareLink(location.href.split('#')[0],'さりあのあとりえ',$('#toast'))});
+const sitesh=$('#sitesh');function shIcon(){const b=document.getElementById('sitesh');if(b)b.replaceChildren(shareIcon());if(typeof sndIcons==='function')sndIcons()}shIcon();
+sitesh.addEventListener('click',()=>{sfx('btn');sitesh.classList.remove('tapb');void sitesh.offsetWidth;sitesh.classList.add('tapb');shareLink(location.href.split('#')[0],'さりあのあとりえ',$('#toast'))});
 /* ===== ロゴを連打すると、イーゼルのハートがはじけて画面に散る ===== */
 let taps=[];const HEARTS=[];
 lib.querySelector('.top').addEventListener('click',e=>{const m=e.target.closest('#mini');if(!m||lib.classList.contains('intro')||LM)return;const n=performance.now();taps=taps.filter(t=>n-t<1600);taps.push(n);
  if(taps.length>=5){taps=[];heartBurst(m)}else{m.classList.remove('tapb');void m.offsetWidth;m.classList.add('tapb')}});
-function heartBurst(m){const r=m.getBoundingClientRect(),cx=(r.left+r.width*.3)/P,cy=(r.top+r.height/2)/P;m.classList.remove('boom');void m.offsetWidth;m.classList.add('boom');
+function heartBurst(m){sfx('logo');const r=m.getBoundingClientRect(),cx=(r.left+r.width*.3)/P,cy=(r.top+r.height/2)/P;m.classList.remove('boom');void m.offsetWidth;m.classList.add('boom');
  const n=reduce?0:46;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*3.2;HEARTS.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,t:performance.now(),life:1300+Math.random()*800,s:Math.random()<.3?2:1,c:['#ff5c7a','#ffd23e','#ffffff','#ff9ac0'][i%4]})}
  logoMorph(m,r)}
 /* ハートが散り終えたら、始まりの演出と同じイーゼルのマークが落ちてきて、加速しながら回って消え、ロゴが戻る */
@@ -1197,6 +1198,30 @@ function heartsDraw(now){if(!HEARTS.length)return;X=g;const H0=['.rr.rr.','rrrrr
   h.vy+=.09;h.vx*=.99;h.x+=h.vx;h.y+=h.vy;if(age>h.life-400&&((age/80)|0)%2)continue;
   const k=h.s,ox=Math.round(h.x-3.5*k),oy=Math.round(h.y-3*k);for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(H0[y][x]==='r'){rect('#4a2d5e',ox+x*k-1,oy+y*k-1,k+2,k+2)}
   for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(H0[y][x]==='r')rect(h.c,ox+x*k,oy+y*k,k,k)}}
+/* ===== 音：最初は消音。右上のボタンで効果音とBGMを別々に入れる（選んだ状態は端末に保存） ===== */
+/* 効果音は sfx/<名前>.mp3。BGM は BGM_URL に置けばボタンが出る。ダイヤルは通る項目ごとに音の高さを変える（ペンタトニック） */
+const SFXN=['dial','fx','open','logo','btn'],BGM_URL='',DIALR=[1,1.122,1.26,1.498,1.682,2,2.245,2.52];
+var AC=null,SB={},bgmEl=null,SND={se:localStorage.getItem('saria-se')==='1',bgm:localStorage.getItem('saria-bgm')==='1'};
+function acOn(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  SFXN.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{if(b)SB[n]=b}).catch(()=>{}))}
+ if(AC.state!=='running')AC.resume();return AC}
+function sfx(n,rate=1){if(!SND.se||!AC||!SB[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SB[n];s.playbackRate.value=rate;g.gain.value=n==='dial'?.55:.8;s.connect(g).connect(AC.destination);s.start()}
+function bgmSet(on){if(!BGM_URL)return;if(!bgmEl){bgmEl=new Audio(BGM_URL);bgmEl.loop=true;bgmEl.volume=.35}if(on)bgmEl.play().catch(()=>{});else bgmEl.pause()}
+function pixIcon(A){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':'#fffaf3';x.fillRect(i,y,1,1)}));return c}
+const IC={seOn:['............','.....kk.....','....kwk..k..','.kkkwwk...k.','.kwwwwk.k..k','.kwwwwk..k.k','.kwwwwk..k.k','.kwwwwk.k..k','.kkkwwk...k.','....kwk..k..','.....kk.....','............'],
+ seOff:['............','.....kk.....','....kwk.....','.kkkwwk.....','.kwwwwk.k..k','.kwwwwk..kk.','.kwwwwk..kk.','.kwwwwk.k..k','.kkkwwk.....','....kwk.....','.....kk.....','............'],
+ bgmOn:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','............','............'],
+ bgmOff:['.....kkkkkk.','.....kwwwwk.','.....kwkkkk.','.....kwk..k.','.....kwk..k.','.....kwk..k.','..kkkkwkkkk.','.kwwwwkwwwwk','.kwwwwkwwwwk','..kkkk.kkkk.','.k.k.k.k.k..','............']};
+function sndIcons(){const a=document.getElementById('sndb'),b=document.getElementById('bgmb');if(!a||!SND||typeof IC==='undefined')return;
+ a.replaceChildren(pixIcon(SND.se?IC.seOn:IC.seOff));a.setAttribute('aria-pressed',String(SND.se));a.setAttribute('aria-label',SND.se?'効果音を消す':'効果音を鳴らす');a.style.opacity=SND.se?'1':'.7';
+ if(BGM_URL&&b){b.hidden=false;b.replaceChildren(pixIcon(SND.bgm?IC.bgmOn:IC.bgmOff));b.style.opacity=SND.bgm?'1':'.7';b.setAttribute('aria-pressed',String(SND.bgm));b.setAttribute('aria-label',SND.bgm?'BGMを止める':'BGMを流す')}}
+function hop(b){b.classList.remove('tapb');void b.offsetWidth;b.classList.add('tapb')}
+$('#sndb').addEventListener('click',e=>{SND.se=!SND.se;localStorage.setItem('saria-se',SND.se?'1':'0');acOn();sndIcons();hop(e.currentTarget);setTimeout(()=>sfx('btn'),60)});
+$('#bgmb').addEventListener('click',e=>{SND.bgm=!SND.bgm;localStorage.setItem('saria-bgm',SND.bgm?'1':'0');acOn();bgmSet(SND.bgm);sndIcons();hop(e.currentTarget)});
+/* iPhone は画面に触れるまで音を出せないので、最初に触れたときに準備する（鳴らすかどうかはボタン次第） */
+addEventListener('pointerdown',function first(){if(SND.se||SND.bgm){acOn();if(SND.bgm)bgmSet(true)}removeEventListener('pointerdown',first)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!bgmEl)return;if(document.hidden)bgmEl.pause();else if(SND.bgm)bgmEl.play().catch(()=>{})});
+sndIcons();
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
@@ -1289,7 +1314,7 @@ async function intro(){
  ip=1;ipA=null;place();lib.classList.remove('intro');lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  /* 続けて、正面の作品の切り替え演出を1回流す（既定の背景から作品の色へ） */
  const i=ci,w=ALL[i];want=i;
- await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
+ sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
  if(want!==ci)go(want);
 }
 
