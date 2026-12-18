@@ -182,7 +182,7 @@ const SP={
  mascot:{p:{m:'#ff8fab',M:'#d9607f',k:'#2a1838',w:'#ffffff',c:'#ffc2d1'},g:[
  '..m......m..','.mmm....mmm.','.mcmmmmmmcm.','mmmmmmmmmmmm','mmwkmmmmwkmm','mmkkmmmmkkmm','mcmmmMMmmmcm','mmmmmmmmmmmm','.mmmmmmmmmm.','.MmmmmmmmmM.','..MM....MM..']},
  banban:{no:'c',p:{c:'#e2f5e8',k:'#f6f1e6',s:'#c9bfa8',e:'#34304a',w:'#f0c878',l:'#dcae5e',d:'#c08a42',b:'#e8b65a',g:'#a8743a',f:'#b8803a'},g:[
- '................','................','....k...........','..kkkk..........','.kkkkkk.........','.kkkkkkk........','kkkkkkkk........','kkkkk...........','kkkk........w...','kkkkk......www..','.kkkkk....wwwww.','.ssssss...wwlww.','..kkkk....wwwww.','.kkkkkk...wwwlw.','ssssssss..ddddd.','bgbbgbbgbbgbbgbb','ffffffffffffffff']},
+ '................','................','....k...........','..kkkk..........','.kkkkkk.........','.kkkkkkk........','kkkkkkkk....w...','kkkkk.....wwwww.','kkkk......wwwww.','kkkkk.....wwlww.','.kkkkk...wwwwwww','.ssssss..wwwwwww','..kkkk...wwwwlww','.kkkkkk..wwwwwww','ssssssss.ddddddd','bgbbgbbgbbgbbgbb','ffffffffffffffff']},
  karaage:{p:{g:'#e9a23b',o:'#b8641e',y:'#ffd77a',r:'#d8433a',m:'#ffcc33'},g:[
  '..mm........','.mmmm.......','.mmmm.......','..rr..gg....','.r..rggggg..','....ggyggogg','...gyggggggo','..ggggoggggg','..gggggggog.','...ggogggg..','....gggoo...']},
  purin:{p:{c:'#7a3b12',p:'#ffd25e',h:'#fff0a8',s:'#ffffff',S:'#a89cc0'},g:[
@@ -233,9 +233,9 @@ const IA={};
 (()=>{
  /* 万盤遊戯：ナイトがぴょんと跳ね、そのあと将棋の駒を持ち上げて盤にパチッと打つ（火花は輪郭なし） */
  let B=SP.banban.g;
- const ko=(g,dy)=>gSet(gMv(g,10,8,14,14,0,dy),Array.from({length:-dy*5},(_,i)=>[10+i%5,15+dy+Math.floor(i/5),'c'])),hop=(g,dy)=>gSet(gMv(g,0,2,7,14,0,dy),Array.from({length:-dy*8},(_,i)=>[i%8,15+dy+Math.floor(i/8),'c']));
+ const ko=(g,dy)=>gSet(gMv(g,9,6,15,14,0,dy),Array.from({length:-dy*7},(_,i)=>[9+i%7,15+dy+Math.floor(i/7),'c'])),hop=(g,dy)=>gSet(gMv(g,0,2,7,14,0,dy),Array.from({length:-dy*8},(_,i)=>[i%8,15+dy+Math.floor(i/8),'c']));
  mkF('banban','0',B,0);mkF('banban','j1',hop(B,-1),0);mkF('banban','j2',hop(B,-2),0);mkF('banban','u1',ko(B,-1),0);mkF('banban','u2',ko(B,-2),0);
- mkF('banban','hit',gSet(B,[[9,13,'y'],[9,11,'y'],[15,7,'y']]),0,{y:'#fff3a0'});SP['banban#hit'].no='yc';
+ mkF('banban','hit',gSet(B,[[8,13,'y'],[8,11,'y'],[15,5,'y']]),0,{y:'#fff3a0'});SP['banban#hit'].no='yc';
  IA.banban=[['0',1800],['j1',90],['j2',200],['j1',90],['0',600],['u1',140],['u2',380],['u1',60],['hit',110],['0',900]];
  /* からあげ：衣のでこぼこを細かく、金メダルは少し大きく。動きはメダルの光だけ */
  {const KA=KAG;
@@ -410,10 +410,10 @@ const FX={
   const P2=ALL.find(w=>w.fx==='clash').pal,lw=W>H;X.imageSmoothingEnabled=false;
   if(t<1){
    /* 王と王の一騎打ち：左から巨大なキング、右から巨大な将棋の駒。構えてため、突進して激突。閃光・揺れ・衝撃の輪のあと、火花の輪に包まれて新しい色に */
-   if(!SP.bigK){SP.bigK={o:'#1d1a24',p:{p:'#34304a',h:'#8e88aa'},g:['.....pp.....','....pppp....','.....pp.....','...pppppp...','..pphppppp..','..pphppppp..','...pppppp...','....pppp....','....phpp....','....phpp....','...pppppp...','..pppppppp..','...pppppp...','..phpppppp..','.pppppppppp.','pppppppppppp']};
+   if(!SP.bigK){SP.bigK={o:'#1d1a24',p:{p:'#34304a',h:'#8e88aa'},g:['.......p.......','......ppp......','.......p.......','.....phppp.....','....phppppp....','....phppppp....','....phppppp....','.....phppp.....','...ppppppppp...','.....phppp.....','.....phppp.....','.....phppp.....','.....phppp.....','....phppppp....','....phppppp....','...phppppppp...','..ppppppppppp..','...phppppppp...','..phppppppppp..','.phppppppppppp.','.phppppppppppp.','phppppppppppppp','phppppppppppppp']};
     /* 王将（ここだけ文字を使ってよい）。立てて置く */
     SP.bigS={o:'#5a3418',p:{w:'#f0c878',l:'#e2b462',d:'#c08a42',h:'#fbe2a8',k:'#3a2412'},g:['.......w.......','.....wwwww.....','...wwwwwwwww...','.hwwwwwwwwwwww.','.hwwkkkkkkkwww.','.hwwwwwkwwwwww.','.hwwwwwkwwwwww.','.hwwwkkkkkwwlw.','.hwwwwwkwwwwww.','.hlwwwwkwwwwww.','.hwwwwwkwwwwww.','.hwkkkkkkkkkww.','.hwwwwwwwwwwww.','hwwwwkwwwwkkwww','hwwkwkwwkkwwwlw','hwwwkkwkwkwkwww','hwwwwkwwwwwwwww','hwlwwkwkkkkkwww','hwwwkkwwwwkwwww','hwwkwkwwkwkwwww','hwwwwkwwwwkwwlw','hwwwwkwwwkkwwww','ddddddddddddddd']}}
-   const k=lw?Math.max(3,Math.round(H/40)):Math.max(2,Math.floor(W*.94/31)),A=spr('bigK'),Bk=spr('bigS'),aw=A.width*k,ah=A.height*k,bw=Bk.width*k,bh=Bk.height*k,cy=Math.round(H*.5),mid=lw?W/2:Math.round((W-aw-bw)/2+aw);
+   const k=lw?Math.max(3,Math.round(H/40)):Math.max(2,Math.floor(W*.94/34)),A=spr('bigK'),Bk=spr('bigS'),aw=A.width*k,ah=A.height*k,bw=Bk.width*k,bh=Bk.height*k,cy=Math.round(H*.5),mid=lw?W/2:Math.round((W-aw-bw)/2+aw);
    const t1=.14,t2=.36,tc=.5,hs=.07;
    let ax,bx,ay=cy,by=cy+(ah-bh)/2;
    const home=W*.14;
