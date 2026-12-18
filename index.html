@@ -1211,7 +1211,7 @@ function backIcon(){const c=document.createElement('canvas');c.width=c.height=12
  A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':'#fffaf3';x.fillRect(i,y+1,1,1)}));return c}
 function openDetail(i,push){
  const w=ALL[i];if(!w||!(w.start||w.profile)||DX)return;dOpen=i;dT0=performance.now();
- const facts=w.profile?`<p class="tag">クレジット</p><dl class="facts cred">${w.credits.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:`<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd></dl>`,
+ const facts=w.profile?`<p class="tag">クレジット</p><dl class="facts cred">${w.credits.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:`<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd>${w.time?`<dt>1プレイ</dt><dd>${w.time}</dd>`:''}</dl>`,
   acts=w.profile?'':`<div class="acts"><a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a><button class="btn share" type="button">共有</button></div>`;
  detail.innerHTML=`<button class="back" type="button" aria-label="もどる"></button><div class="dg"><canvas class="big" width="24" height="24" aria-hidden="true"></canvas><div class="tx"><p class="tag">${w.tag}</p><h1>${br(w.title)}</h1>${(w.about||w.desc||'').split('\n').map(t=>t?`<p class="desc">${brS(t)}</p>`:'').join('')}${facts}${acts}<p class="note" aria-live="polite"></p></div></div>`;
  detail.querySelector('.back').append(backIcon());
