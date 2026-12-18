@@ -284,9 +284,9 @@ const IA={};
  /* あの服：黒いドレスと帽子。ドレスのすそが風でなびく */
  B=SP.dress.g;
  mkF('dress','0',B,0);
- /* 風が左から吹く：すその左は内へ、右は外へ流れ、下ほど大きく動く。そのあと端だけが同じ向きに細かく波打つ */
- mkF('dress','f1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','.......k.kkk.kkk'],0);mkF('dress','f2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkkk','.......kkkkkkkkk','........kk.kkkkk'],0);mkF('dress','f3',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','.......kk.kkk.kk'],0);mkF('dress','w1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......k.kkk.kkk.'],0);mkF('dress','w2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkk.','......kkk.kk.kk.'],0);
- IA.dress=[['0',900],['f1',120],['f2',280],['f3',140],['w1',110],['w2',110],['w1',120],['w2',150],['0',900]];
+ /* 風が左から吹く：左の端はほとんど動かず、流れる右ほど大きく外へ。いちばん流れている間に、すその端が細かく波打つ */
+ mkF('dress','f1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','......kk.kkk.kkk'],0);mkF('dress','p1',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','......kkkkkkkkkk','......k.kkk.kkkk'],0);mkF('dress','p2',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkkk','......kkkkkkkkkk','......kkkkkkkkkk','......kkk.kk.kkk'],0);mkF('dress','f3',['........k...k...','.........k.k....','.........kkk....','........kkkkk...','.kkk.....kkk....','.kkk....kkkkk...','kkkkk...kwwwk...','.......kkkkwkk..','.......kkkwkkk..','.......kkkkkkk..','......kkkkwkkkk.','......kkkkkkkkk.','......kkkkkkkkkk','......kk.kkk.kk.'],0);
+ IA.dress=[['0',1000],['f1',130],['p1',110],['p2',110],['p1',110],['p2',110],['p1',120],['f3',150],['0',800]];
  /* だめけー：ボールがコトッ、コトッと左右に揺れて止まる */
  B=SP.hp.g;
  /* 外形はそのまま、中の柄（帯とボタン）だけを傾けて、ボールが左右に揺れて見えるようにする */
@@ -686,9 +686,9 @@ const FX={
   if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
   const C={f:mix(P2.bg,'#ffffff',.55),d:mix(P2.bg,'#ffffff',.3),D:mix(P2.bg,'#ffffff',.4),w:'#ffffff'};
   /* 雑誌は左に大きく、服は右に寄せてまとめる */
-  const mw=lw?26:34,mh=lw?36:46,mx=Math.round(W*(lw?.5:.03)),by=Math.round(H*(lw?.88:.86));
+  const mw=lw?18:28,mh=lw?25:38,mx=Math.round(W*(lw?.625:.03)),by=Math.round(H*(lw?.93:.88));
   if(ap(0))magDraw(mx,by-mh-hop(0),mw,mh,C);
-  const cl2=CLO.slice(1),gap=4,tot=cl2.reduce((a,g)=>a+g[0].length,0)+gap*(cl2.length-1);
+  const cl2=CLO.slice(1).filter((_,i)=>!lw||i!==2),gap=4,tot=cl2.reduce((a,g)=>a+g[0].length,0)+gap*(cl2.length-1);
   let xx=Math.round(W*(lw?.98:.97))-tot;cl2.forEach((g,i)=>{if(ap(i+1))palePix(g,xx,by-g.length-hop(i+1),C);xx+=g[0].length+gap});
  },
  hp(t,s){ // 戦闘に入るときのように帯で閉じ、種族値チャートと電卓が左右から飛び込み、六角形に開く
