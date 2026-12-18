@@ -221,6 +221,8 @@ img#mini{height:56px;image-rendering:pixelated}
  .snsbar a{width:80px;font-size:14px}.snsbar img{width:56px;height:56px}.stage{bottom:104px}
  #detail .dg{max-width:1500px}#detail h1{font-size:54px}#detail .desc{font-size:21px}#detail .facts{font-size:18px}#detail .btn{min-height:72px;font-size:25px}#detail .back{width:72px;height:72px}#detail .back canvas{width:54px}
 }
+/* 横並びの画面では、SNSの列をダイヤルの真下にそろえる（中心は JS で --snsx に入れる） */
+@media(min-width:761px) and (orientation:landscape),(min-width:1101px){.snsbar{left:var(--snsx,50%);right:auto;transform:translateX(-50%);width:max-content;max-width:100vw}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1372,7 +1374,9 @@ async function intro(){
 }
 
 /* ===== 起動 ===== */
+function snsX(){const r=dial.getBoundingClientRect();if(r.width)document.documentElement.style.setProperty('--snsx',Math.round(r.left+r.width/2)+'px')}
 function size(){
+ requestAnimationFrame(snsX);
  P=innerWidth<520?3:Math.max(4,Math.round(Math.min(innerWidth,innerHeight)/115));W=Math.ceil(innerWidth/P);H=Math.ceil(innerHeight/P);
  for(const c of[fx,bfx]){c.width=W;c.height=H;c.style.width=W*P+'px';c.style.height=H*P+'px'}
  wallSize();sigSize();
