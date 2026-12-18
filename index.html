@@ -406,19 +406,28 @@ function meatRise(s){if(!s.T0||s.risen)return;const T=(performance.now()-s.T0)/1
 const cx2=W2=>W2/2;
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
- clash(t,s){ // 上と下から駒の軍勢が押し寄せ、中央でぶつかる。ぶつかった線から新しい色が上下に開き、駒ははじき飛ばされる。そのあと駒の勢揃い
+ clash(t,s){ // 巨大なキングと将棋の駒の一騎打ち。そのあと駒の勢揃い
   const P2=ALL.find(w=>w.fx==='clash').pal,lw=W>H;X.imageSmoothingEnabled=false;
-  if(t<1){const k=lw?2:3,cy=H/2,TOP=[['king','B'],['knight','B'],['rook','B'],['pawn','B'],['stone','S'],['disc','Y']],BOT=[['koma','K'],['knight','W'],['king','W'],['pawn','W'],['stone','T'],['disc','X']];
-   if(!s.p){s.p=[];const n=Math.max(4,Math.floor(W/(12*k)));for(const side of[-1,1])for(let r=0;r<3;r++)for(let i=0;i<n;i++){const L=side<0?TOP:BOT,q=L[Math.floor(hash(i*7+r,side+91)*L.length)];s.p.push({side,r,x:(i+.5+(r%2)*.5)*W/n,ty:q[0],c:q[1],vx:(hash(i,r+93)-.5)*2.4,vy:.6+hash(i,r+97)*1.2})}}
-   const tc=.46,hs=.07;
-   /* 加速しながら押し寄せ、ぶつかった瞬間に一瞬止まって白く光り、画面が揺れる。衝撃の輪と大きな火花、そのあと火花に包まれて色が変わる */
-   const sh=t>tc&&t<tc+.35?(1-(t-tc)/.35)*(lw?3:4):0;X.save();X.translate(Math.round((hash(Math.floor(t*90),3)-.5)*2*sh),Math.round((hash(Math.floor(t*90),4)-.5)*2*sh));
-   for(const o of s.p){const im=spr(pcKey(o.ty,o.c)),w=im.width*k,h=im.height*k;const home=cy-o.side*(-h*.6-o.r*h*1.15);
-    const y=t<tc?home+o.side*(1-Math.pow(t/tc,2.2))*(H*.6+o.r*h):home+(t>tc+hs?Math.sin((t-tc)*60+o.x)*1.5:0);X.drawImage(im,Math.round(o.x-w/2),Math.round(y-h/2),w,h)}
-   if(t>tc+hs){const u=t-tc-hs,q=ease(cl(u/.4,0,1)),fh=H*.62*q,bh=Math.max(0,fh-H*.06);rect(P2.bg,0,cy-bh,W,bh*2);
-    for(let r=0;r<2;r++){const R2=(u-r*.06)*W*2.2;if(R2>0&&R2<W*1.3)for(let a=0;a<6.28;a+=.02)rect('#ffffff',cx2(W)+Math.cos(a)*R2,cy+Math.sin(a)*R2*.45,2,2)}
-    if(u<.25)for(let i=0;i<40;i++){const a=hash(i,99)*6.28,d=u*(W*.4+hash(i,100)*W*.8);const x=W/2+Math.cos(a)*d,y=cy+Math.sin(a)*d*.6;rect('#fff3a0',x-2,y,5,1);rect('#fff3a0',x,y-2,1,5);rect('#ffffff',x-1,y-1,3,3)}
-    const n=Math.round(W/2);for(let i=0;i<n*5;i++){const x=hash(i,95)*W,j=hash(i,96),y=(j<.5?cy-fh:cy+fh)+(hash(i,97)-.5)*H*.12*(.3+q),tw=((t*14+hash(i,98)*6)|0)%3;
+  if(t<1){
+   /* 王と王の一騎打ち：左から巨大なキング、右から巨大な将棋の駒。構えてため、突進して激突。閃光・揺れ・衝撃の輪のあと、火花の輪に包まれて新しい色に */
+   if(!SP.bigK){SP.bigK={o:'#1d1a24',p:{p:'#34304a',h:'#8e88aa'},g:['.....pp.....','....pppp....','.....pp.....','...pppppp...','..pphppppp..','..pphppppp..','...pppppp...','....pppp....','....phpp....','....phpp....','...pppppp...','..pppppppp..','...pppppp...','..phpppppp..','.pppppppppp.','pppppppppppp']};
+    SP.bigS={o:'#5a3418',p:{w:'#f0c878',l:'#e2b462',d:'#c08a42',h:'#fbe2a8'},g:['......w......','.....www.....','....whwww....','...whwwwww...','..whwwwwwww..','.whwwwwwwwww.','wwwwwwwwwwwww','whwwlwwwwwwww','wwwwwlwwwwlww','whwwwwlwwwwlw','wwwwwwwlwwwww','whlwwwwwwwwww','wwwlwwwwwlwww','wwwwlwwwwwlww','ddddddddddddd']}}
+   const k=lw?Math.max(3,Math.round(H/40)):Math.max(3,Math.round(W/26)),A=spr('bigK'),Bk=spr('bigS'),aw=A.width*k,ah=A.height*k,bw=Bk.width*k,bh=Bk.height*k,cy=Math.round(H*.5),mid=W/2;
+   const t1=.14,t2=.36,tc=.5,hs=.07;
+   let ax,bx,ay=cy,by=cy+(ah-bh)/2;
+   const home=W*.14;
+   if(t<t1){const q=ease(t/t1);ax=-aw/2+(home+aw/2)*q;bx=W+bw/2-(home+bw/2)*q}
+   else if(t<t2){const q=(t-t1)/(t2-t1),back=Math.sin(q*Math.PI/2)*W*.06,j=Math.sin(t*120)*q*1.5;ax=home-back+j;bx=W-home+back-j}
+   else if(t<tc){const q=Math.pow((t-t2)/(tc-t2),2.4);ax=home-W*.06+(mid-aw/2-(home-W*.06))*q;bx=W-home+W*.06+((mid+bw/2)-(W-home+W*.06))*q}
+   else{ax=mid-aw/2+(t>tc+hs?Math.sin(t*80)*1.5:0);bx=mid+bw/2-(t>tc+hs?Math.sin(t*80+1)*1.5:0)}
+   const sh=t>tc&&t<tc+.38?(1-(t-tc)/.38)*(lw?3:4):0;X.save();X.translate(Math.round((hash(Math.floor(t*90),3)-.5)*2*sh),Math.round((hash(Math.floor(t*90),4)-.5)*2*sh));
+   /* 突進中の残像 */
+   if(t>t2&&t<tc){X.globalAlpha=.25;X.drawImage(A,Math.round(ax-aw/2-W*.05),Math.round(ay-ah/2),aw,ah);X.drawImage(Bk,Math.round(bx-bw/2+W*.05),Math.round(by-bh/2),bw,bh);X.globalAlpha=1}
+   X.drawImage(A,Math.round(ax-aw/2),Math.round(ay-ah/2),aw,ah);X.drawImage(Bk,Math.round(bx-bw/2),Math.round(by-bh/2),bw,bh);
+   if(t>tc+hs){const u=t-tc-hs,R=Math.hypot(W,H)*.6*ease(cl(u/.42,0,1));disc(mid,cy,Math.max(0,R-4),P2.bg);
+    for(let r=0;r<2;r++){const R2=(u-r*.06)*W*2.4;if(R2>0&&R2<W*1.4)for(let a=0;a<6.28;a+=.02)rect('#ffffff',mid+Math.cos(a)*R2,cy+Math.sin(a)*R2*.6,2,2)}
+    if(u<.28)for(let i=0;i<50;i++){const a=hash(i,99)*6.28,d=u*(W*.4+hash(i,100)*W*.9);const x=mid+Math.cos(a)*d,y=cy+Math.sin(a)*d*.7;rect('#fff3a0',x-2,y,5,1);rect('#fff3a0',x,y-2,1,5);rect('#ffffff',x-1,y-1,3,3)}
+    const n=Math.round((W+H)*2);for(let i=0;i<n;i++){const a=hash(i,95)*6.28,rr=R+(hash(i,97)-.5)*H*.08,x=mid+Math.cos(a)*rr,y=cy+Math.sin(a)*rr,tw=((t*14+hash(i,98)*6)|0)%3;
      if(tw===0)star(x,y,'#fff3a0');else if(tw===1)rect('#ffffff',x,y,3,3);else rect('#ffd45a',x,y,2,2)}}
    X.restore();
    if(t>tc&&t<tc+hs+.08){X.globalAlpha=t<tc+hs?.85:.85*(1-(t-tc-hs)/.08);rect('#ffffff',0,0,W,H);X.globalAlpha=1}
