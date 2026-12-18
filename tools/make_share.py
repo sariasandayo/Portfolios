@@ -3,7 +3,7 @@
 SNS に貼ると og/<id>.png と作品の説明が出て、開くとサイトのその作品へ移る。
 公開先のアドレスが変わったら SITE を直して作り直す。画像は tools/og_shots.js で撮る。"""
 import re, html, pathlib
-SITE = 'https://sariasandayo.github.io/Portfolios/'
+SITE = 'https://sariasandayo.github.io/'
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / 'index.html').read_text(encoding='utf-8')
 block = src[src.index('const WORKS=['):src.index('];', src.index('const WORKS=['))]
