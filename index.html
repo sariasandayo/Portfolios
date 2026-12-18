@@ -628,7 +628,7 @@ const FX={
    if(t>t2&&t<tc){X.globalAlpha=.25;X.drawImage(A,Math.round(ax-aw/2-W*.05),Math.round(ay-ah/2),aw,ah);X.drawImage(Bk,Math.round(bx-bw/2+W*.05),Math.round(by-bh/2),bw,bh);X.globalAlpha=1}
    X.drawImage(A,Math.round(ax-aw/2),Math.round(ay-ah/2),aw,ah);X.drawImage(Bk,Math.round(bx-bw/2),Math.round(by-bh/2),bw,bh);
    if(t>tc+hs){const u=t-tc-hs,R=Math.hypot(W,H)*.6*ease(cl(u/.42,0,1));disc(mid,cy,Math.max(0,R-4),P2.bg);
-    for(let r=0;r<2;r++){const R2=(u-r*.06)*W*2.4;if(R2>0&&R2<W*1.4)for(let a=0;a<6.28;a+=.02)rect('#ffffff',mid+Math.cos(a)*R2,cy+Math.sin(a)*R2*.6,2,2)}
+    /* 衝撃の輪は演出が終わる前に画面の外まで広がり切る */const Rm=Math.max(W*.6,H*.92);for(let r=0;r<2;r++){const R2=(u-r*.05)/.33*Rm;if(R2>0&&R2<Rm*1.08)for(let a=0;a<6.28;a+=.02)rect('#ffffff',mid+Math.cos(a)*R2,cy+Math.sin(a)*R2*.6,2,2)}
     if(u<.28)for(let i=0;i<50;i++){const a=hash(i,99)*6.28,d=u*(W*.4+hash(i,100)*W*.9);const x=mid+Math.cos(a)*d,y=cy+Math.sin(a)*d*.7;rect('#fff3a0',x-2,y,5,1);rect('#fff3a0',x,y-2,1,5);rect('#ffffff',x-1,y-1,3,3)}
     const n=Math.round((W+H)*2);for(let i=0;i<n;i++){const a=hash(i,95)*6.28,rr=R+(hash(i,97)-.5)*H*.08,x=mid+Math.cos(a)*rr,y=cy+Math.sin(a)*rr,tw=((t*14+hash(i,98)*6)|0)%3;
      if(tw===0)star(x,y,'#fff3a0');else if(tw===1)rect('#ffffff',x,y,3,3);else rect('#ffd45a',x,y,2,2)}}
@@ -768,6 +768,8 @@ const FX={
  book(t,s){ // 雑誌の表紙が画面いっぱいに出て、ページがぱらぱらとめくれ、ひとつのコラムを赤ペンで囲んで寄っていく。寄り切ったコラムの色が新しい色。そのあと雑誌と服の絵
   const P2=ALL.find(w=>w.fx==='book').pal,lw=W>H;X.imageSmoothingEnabled=false;
   if(t<1){
+   /* めくる場面だけゆっくり：実時間（全体 2300ms）を、もとの進み具合（めくりは .1〜.65）に読み替える */
+   {const m=t*2300;t=m<160?m/1600:m<1740?.1+(m-160)/1580*.55:.65+(m-1740)/1600}
    if(!s.mg||s.mg.W!==W||s.mg.H!==H)s.mg=mkMag(W,H,lw);
    const M=s.mg,pw=M.pw,sp=M.sp,cv=M.comp,x=cv.getContext('2d'),col=M.col,n=M.pages.length-1;x.imageSmoothingEnabled=false;
    /* めくる時刻：はじめはゆっくり、途中で速く、最後のページで止まる */
@@ -980,7 +982,7 @@ async function go(i,how){
  /* 指が触れている間・回っている間は待ち、止まった状態が0.35秒続いたら始める */
  let calm=0;while(calm<350){await wait(50);if(want!==i||tok!==goTok)return;calm=(spring||spin||drag||Math.abs(scat)>=.01)?0:calm+50}
  if(cur&&cur.lib)return;
- sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
+ sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?(FXDUR[w.fx]||1600):600);
  if(want!==ci)go(want);
 }
 /* 回す：押す・ドラッグ・ホイール */
@@ -1304,6 +1306,8 @@ let cur=null;
 const KEEP={clash:[1,1],fry:[1,1],pudding:[1,1],flow:[1,1],chart:[1,1],book:[1,1],hp:[1,1]};let rest=null;
 /* 新しい配色に切り替える時点（ふつうは半分。からあげは泡が上まで届いてから） */
 const MIDT={fry:.96};
+/* 演出の長さ（ふつうは1600ms） */
+const FXDUR={book:2300};
 function play(name,mid,s,dur){return new Promise(res=>{const kp=KEEP[name];const fin=()=>{if(s)s.rest=1;/* 途中で別の作品に切り替わった時は、実際に表示している作品の絵を残す */
   const f=ci>=0?ALL[ci].fx:null,k2=KEEP[f];rest=k2&&k2[1]!=null?{fn:FX[f],t:k2[1],s:f===name&&s?s:{lib:1,rest:1}}:null};
  if(reduce){mid();fin();res();return}cur={fn:FX[name]||FX.dissolve,t0:performance.now(),dur:dur||(name==='dissolve'?700:1500),mid,res,s:s||{},half:0,mt:MIDT[name]||.5,lib:s&&s.lib,end:kp?kp[0]:1,fin}})}
@@ -1392,7 +1396,7 @@ async function intro(){
  ip=1;ipA=null;place();lib.classList.remove('intro');lib.classList.remove('swap');void lib.offsetWidth;lib.classList.add('swap');
  /* 続けて、正面の作品の切り替え演出を1回流す（既定の背景から作品の色へ） */
  const i=ci,w=ALL[i];want=i;
- sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?1600:600);
+ sfx('fx');await play(w.fx||'dissolve',()=>paint(i),w.fx?{lib:1}:{c:pop(w).bg,lib:1},w.fx?(FXDUR[w.fx]||1600):600);
  if(want!==ci)go(want);
 }
 
