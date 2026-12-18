@@ -144,6 +144,7 @@ img#mini{height:56px;image-rendering:pixelated}
 /* チップの絵は背景画像でなくキャンバスに描く（背景画像を差し替えると iPhone で一瞬消えて点滅するため） */
 .tile .cv,.tile:hover .cv,.tile:active .cv,.tile[aria-current=true] .cv{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 90%;pointer-events:none;transform:none;animation:none;transition:none}
 .tile canvas{display:none}
+.tile .nw{display:block;position:absolute;left:37.5%;top:-20.8%;width:66.7%;height:auto;image-rendering:pixelated;pointer-events:none}
 .tile:focus-visible{outline:none}
 
 .tile[aria-current=true]{box-shadow:none}
@@ -615,6 +616,27 @@ const CLO=[
 const cx2=W2=>W2/2;
 const FX={
  dissolve(t,s){const p=tri(t),B=4;X.fillStyle=s.c||'#1a0f22';for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B)if(hash(x,y)<p*1.02)X.fillRect(x,y,B,B)},
+ atelier(t,s){ // 自己紹介：まん中からハートがはじけて新しい色が丸く広がる。そのあとアトリエの絵（イーゼル・パレット・筆立て）
+  const P2=ALL.find(w=>w.fx==='atelier'),lw=W>H,bg=P2.bg;
+  if(t<1){const cx=W/2,cy=H*.42,Rm=Math.hypot(W,H)*.62,R=Rm*ease(cl(t/.8,0,1));disc(cx,cy,R,bg);
+   const HT=['.h.h.','hhhhh','hhhhh','.hhh.','..h..'];
+   for(let i=0;i<26;i++){const a=hash(i,41)*6.28,rr=R+(hash(i,42)-.3)*H*.06;if(rr<4)continue;const x=Math.round(cx+Math.cos(a)*rr),y=Math.round(cy+Math.sin(a)*rr),c=i%3?'#ffb3c6':'#ffffff';
+    for(let r=0;r<5;r++)for(let k=0;k<5;k++)if(HT[r][k]==='h')rect(c,x+k-2,y+r-2,1,1)}
+   return}
+  if(!s.t0)s.t0=performance.now();const now=performance.now(),ap=i=>cl((now-s.t0-i*140)/260,0,1),hop=i=>Math.round(Math.sin(ap(i)*Math.PI)*3);
+  if(!SP._atl){const HR=['.hh...hh.','hhhh.hhhh','hhhhhhhhh','hhhhhhhhh','.hhhhhhh.','..hhhhh..','...hhh...','....h....'],E=['.........w.........','.........w.........','wwwwwwwwwwwwwwwwwww','w'+'c'.repeat(17)+'w'];
+   for(const r of HR)E.push('wcccc'+r.replace(/\./g,'c')+'ccccw');E.push('w'+'c'.repeat(17)+'w','w'.repeat(19));
+   for(let r=0;r<12;r++){const a=Array(19).fill('.');a[Math.max(0,4-(r>>2))]='w';a[9]='w';a[Math.min(18,14+(r>>2))]='w';if(r===5)for(let k=4;k<=14;k++)a[k]='w';E.push(a.join(''))}
+   const pad=(g,n)=>g.map(r=>r.padEnd(n,'.'));
+   SP._atl={E,PL:pad(['...pppppppp','.pppppppppppp','ppaappbbppppppp','ppaappbbppddppp','pppppppppddpp','pppp..ppppppp','ppppp.pppppp','.pppppppppp','...ppppppp'],15),
+    J:['..b...b..','..b..b...','..b..b..b','..b..b.b.','...b.bb..','...bbb...','jjjjjjjjj','jjjjjjjjj','jjjjjjjjj','jjjjjjjjj','jjjjjjjjj','jjjjjjjjj','.jjjjjjj.']}}
+  const A=SP._atl,C={w:mix('#d9b48a',bg,.45),c:mix('#ffffff',bg,.15),h:mix('#ff8fab',bg,.3),p:mix('#f1d6a6',bg,.35),a:mix('#ff8fab',bg,.2),b:mix('#8fc4ff',bg,.2),d:mix('#ffd86a',bg,.2),j:mix('#ffffff',bg,.45),f:mix('#ffffff',bg,.4)};
+  C.b2=C.b;const Jc={...C,b:mix('#e8c79a',bg,.3)};
+  const tot=19+4+15+3+9,x0=Math.round(lw?W*.97-tot:W/2-tot/2),by=Math.round(H*(lw?.88:.86));
+  if(ap(0))palePix(A.E,x0,by-A.E.length-hop(0),C);
+  if(ap(1))palePix(A.PL,x0+23,by-A.PL.length-hop(1),C);
+  if(ap(2))palePix(A.J,x0+41,by-A.J.length-hop(2),Jc);
+ },
  clash(t,s){ // 巨大なキングと将棋の駒の一騎打ち。そのあと駒の勢揃い
   const P2=ALL.find(w=>w.fx==='clash').pal,lw=W>H;X.imageSmoothingEnabled=false;
   if(t<1){
@@ -901,7 +923,7 @@ const EXTRA=[
  {id:'next',title:'何か/作っているかも/しれない。',short:'制作中',tag:'制作中',bg:'#3b2552',ink:'#fff3df',acc:'#f6b042',icon:'soon',soon:1,desc:'できたら/ここに/並ぶかも/しれない。'},
 ];
 /* 自己紹介（本人決定：輪の先頭。開いたときはここから） */
-const PROFILE={id:'saria',title:'さりあ',short:'さりあ',tag:'つくった人',bg:'#9d86e0',ink:'#3b2552',acc:'#f6b042',icon:'easel',profile:1,desc:'はじめまして、/さりあです。/プログラミング知識0で/色んなもの/作ってます。/遊んで暮らしたい。',
+const PROFILE={id:'saria',title:'さりあ',short:'さりあ',tag:'つくった人',bg:'#9d86e0',ink:'#3b2552',acc:'#f6b042',icon:'easel',profile:1,fx:'atelier',desc:'はじめまして、/さりあです。/プログラミング知識0で/色んなもの/作ってます。/遊んで暮らしたい。',
  /* クレジット（表示が不要なものも、記録のためにすべて載せる） */
  credits:[['企画・制作','さりあ'],['プログラム','Claude（Anthropic）'],['ロゴ','Muse'],['BGM','Suno'],['効果音','Claude（Lumina SFX をもとに調整）'],['書体','DotGothic16（Fontworks／SIL Open Font License 1.1、Google Fonts で配信）'],['点検','Muse'],['公開','GitHub Pages']]};
 const ALL=[PROFILE].concat(WORKS,EXTRA);
@@ -1053,8 +1075,10 @@ const SG={w:null,k:0,pan:null,next:0};
 function sigFor(w){
  if(SG.w===w)return;SG.w=w;SG.k=0;const now=performance.now();
  if(SG.pan&&!SG.pan.out)SG.pan.out=now;SG.next=now+700;
- for(let k=1;k<=(w.shots||0);k++)shot(`shots/${w.id}-${k}.webp`);
+ for(const u of shotsOf(w))shot(u);
 }
+/* 画面表示に出す画像。自己紹介では全作品のタイトル画面を順に */
+function shotsOf(w){if(w.profile)return WORKS.filter(v=>v.shots).map(v=>`shots/${v.id}-1.webp`);const a=[];for(let k=1;k<=(w.shots||0);k++)a.push(`shots/${w.id}-${k}.webp`);return a}
 /* 置き場所：パレット（ダイヤルと輪）には決して重ねない。文字もなるべく避け、入る中で一番大きくする */
 function sigSpot(){
  /* パレット＝輪の上のチップ全部と、正面の波紋が入る範囲 */
@@ -1075,7 +1099,7 @@ function sigSpot(){
  return null;
 }
 function sigStart(now){
- const w=SG.w;if(!w||!w.shots)return;const im=shot(`shots/${w.id}-${SG.k%w.shots+1}.webp`);
+ const w=SG.w,L=w?shotsOf(w):[];if(!L.length)return;const im=shot(L[SG.k%L.length]);
  if(!im.complete||!im.naturalWidth){SG.next=now+400;return}
  const b=sigSpot();if(!b){SG.next=now+1500;return}
  /* D：背景のドット1粒が、このキャンバスの何ピクセルか。光る四角・崩れるマス・のびる線はすべてこの粒で描く */
@@ -1100,7 +1124,7 @@ function sigStart(now){
 function sigDraw(now){
  const P2=SG.pan,w=curW;
  if(lib.classList.contains('intro'))return;
- if(!P2){if(SG.w&&SG.w.shots&&now>=SG.next)sigStart(now);return}
+ if(!P2){if(SG.w&&(SG.w.shots||SG.w.profile)&&now>=SG.next)sigStart(now);return}
  sx.clearRect(0,0,sig.width,sig.height);
  /* SPD：出る・消える演出の速さ（コマの並びはそのままで、全体を速める） */
  const SPD=1.6,tin=reduce?9:(now-P2.t0)/1000,HOLD=4.6,IN=.8/SPD,OUT=.8/SPD;
@@ -1142,7 +1166,12 @@ function sigDraw(now){
 
 /* 選んでいる作品のアイコンの中の絵を、コマ送りで動かす */
 const MC={};let mT=null,mK='',mT0=0;
-function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),x=t.querySelector('.cv').getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0);badgeDraw(x,ALL[+t.dataset.i])}
+/* 「NEW」の札（本人指定でここだけ文字）：チップと同じ1ドットの大きさで、右上の角から上へはみ出す。黄色の文字に濃い縁 */
+function newTag(t){if(t.querySelector('.nw')||badgeOf(ALL[+t.dataset.i])!=='new')return;const c=document.createElement('canvas');c.className='nw';c.width=16;c.height=7;c.setAttribute('aria-hidden','true');const x=c.getContext('2d');
+ const G=[['1..1','11.1','1.11','1..1','1..1'],['111','1..','111','1..','111'],['1...1','1...1','1.1.1','11.11','1...1']],px=[];let ox=1;
+ for(const g of G){for(let r=0;r<5;r++)for(let k=0;k<g[r].length;k++)if(g[r][k]==='1')px.push([ox+k,1+r]);ox+=g[0].length+1}
+ x.fillStyle='#4a2d5e';for(const[a,b]of px)x.fillRect(a-1,b-1,3,3);x.fillStyle='#ffd23e';for(const[a,b]of px)x.fillRect(a,b,1,1);t.append(c)}
+function chipPut(t,col,key){const id=col+key,c=CC[id]||(CC[id]=chipCv(col,key)),x=t.querySelector('.cv').getContext('2d');x.clearRect(0,0,24,24);x.drawImage(c,0,0);badgeDraw(x,ALL[+t.dataset.i]);newTag(t)}
 /* 新作・更新の印（文字は使わない）：始めて30日以内は黄色い星、更新して14日以内は赤い点。日付は WORKS の start/upd */
 function ago(d){return d?(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5:1e9}
 /* 新作：制作開始がいちばん新しい1作品だけ（制作中は除く）。更新：14日以内に更新したもの */
@@ -1150,10 +1179,7 @@ function ago(d){return d?(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5:1e9}
 var NEWID=null;function newest(){if(NEWID==null){let b=null;for(const w of WORKS)if(!w.soon&&w.start&&(!b||w.start>b.start))b=w;NEWID=b?b.id:''}return NEWID}
 function badgeOf(w){return !w||w.soon||w.profile?'':w.id===newest()?'new':ago(w.upd)<=14?'upd':''}
 function badgeDraw(x,w){const b=badgeOf(w);if(!b)return;
- if(b==='new'){/* 「NEW」（本人指定でここだけ文字）：黄色の文字に濃い縁、右上の角に小さく */
-  const G=[['1..1','11.1','1.11','1..1','1..1'],['111','1..','111','1..','111'],['1...1','1...1','1.1.1','11.11','1...1']],x0=9,y0=1,px=[];let ox=x0;
-  for(const g of G){for(let r=0;r<5;r++)for(let c=0;c<g[r].length;c++)if(g[r][c]==='1')px.push([ox+c,y0+r]);ox+=g[0].length+1}
-  x.fillStyle='#4a2d5e';for(const[a,c]of px)x.fillRect(a-1,c-1,3,3);x.fillStyle='#ffd23e';for(const[a,c]of px)x.fillRect(a,c,1,1);return}
+ if(b==='new')return;/* NEW はアイコンに重ねず、チップの上の縁から外へはみ出す札（newTag）にする */
  const P=b==='new'?[[20,1],[19,2],[20,2],[21,2],[18,3],[19,3],[20,3],[21,3],[22,3],[19,4],[20,4],[21,4],[19,5],[21,5]]:[[19,2],[20,2],[18,3],[19,3],[20,3],[21,3],[18,4],[19,4],[20,4],[21,4],[19,5],[20,5]];
  x.fillStyle='#4a2d5e';for(const[a,c]of P)x.fillRect(a-1,c-1,3,3);x.fillStyle=b==='new'?'#ffd23e':'#ff5c7a';for(const[a,c]of P)x.fillRect(a,c,1,1);x.fillStyle='#ffffff';x.fillRect(P[1][0],P[1][1],1,1)}
 function motif(now){
@@ -1322,7 +1348,7 @@ function picFit(now){const key=(rest&&rest.fn&&rest.fn.name||'')+W+'x'+H+(SHORT.
 /* ===== 描画ループ ===== */
 let cur=null;
 /* 演出は途中（end）で止め、その場面（rt の時点）を背景に残す */
-const KEEP={clash:[1,1],fry:[1,1],pudding:[1,1],flow:[1,1],chart:[1,1],book:[1,1],hp:[1,1]};let rest=null;
+const KEEP={atelier:[1,1],clash:[1,1],fry:[1,1],pudding:[1,1],flow:[1,1],chart:[1,1],book:[1,1],hp:[1,1]};let rest=null;
 /* 新しい配色に切り替える時点（ふつうは半分。からあげは泡が上まで届いてから） */
 const MIDT={fry:.96};
 /* 演出の長さ（ふつうは1600ms） */
