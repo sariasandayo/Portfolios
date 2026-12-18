@@ -99,10 +99,15 @@ img#mini{height:56px;image-rendering:pixelated}
 #mini{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mini.tapb{animation:tapb .18s steps(2)}
 @keyframes tapb{50%{transform:translateY(-4px) scale(1.04)}}
-#mini.boom{animation:boom .2s steps(2) both}
-@keyframes boom{0%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}}
+#mini.boom{visibility:hidden;animation:none}
 #mini.back{animation:mback .4s steps(5)}
 @keyframes mback{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:none}}
+#sitesh{all:unset;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;margin-left:auto}
+#sitesh canvas{width:36px;image-rendering:pixelated}@media(min-width:900px){#sitesh{width:64px;height:64px}#sitesh canvas{width:48px}}
+@media(hover:hover){#sitesh:hover{transform:translateY(-3px)}}#sitesh:focus-visible{outline:3px dashed var(--wacc);outline-offset:2px}
+#sitesh.tapb{animation:tapb .18s steps(2)}
+#toast{position:absolute;right:clamp(16px,4vw,40px);top:66px;margin:0;font-size:13px;color:var(--wink);text-shadow:1px 1px 0 var(--wbg),-1px -1px 0 var(--wbg),1px -1px 0 var(--wbg),-1px 1px 0 var(--wbg);pointer-events:none;max-width:70vw;word-break:break-all}
+@media(min-width:900px){#toast{top:auto;bottom:-6px}}
 #lgm{position:fixed;z-index:9;pointer-events:none;image-rendering:pixelated}
 /* ---- パレット案 ---- */
 :root{--it:calc(var(--D)*.16)}
@@ -174,7 +179,7 @@ img#mini{height:56px;image-rendering:pixelated}
   <canvas id="wall" aria-hidden="true"></canvas>
   <canvas id="bfx" aria-hidden="true"></canvas>
   <canvas id="sig" aria-hidden="true"></canvas>
-  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas></header>
+  <header class="top"><canvas id="mini" role="img" aria-label="SARIA"></canvas><button id="sitesh" type="button" aria-label="このサイトを共有"></button><p id="toast" aria-live="polite"></p></header>
   <div id="stage" class="stage">
     <div id="dial" class="dial" role="listbox" aria-label="作品えらび（←→で回せます）">
       <div class="plane">
@@ -882,7 +887,7 @@ const BTNC={};function btnImg(acc,ink){const k=acc+ink;if(BTNC[k])return BTNC[k]
  return BTNC[k]=`url(${c.toDataURL()})`}
 function paint(i){
  const w=ALL[i];ci=i;const pw=look(w);
- lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);{const L=h=>[1,3,5].reduce((a,k,j)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][j],0);lib.style.setProperty('--wbtn',btnImg(pw.acc,pw.ink));lib.style.setProperty('--wtsh',L(pw.ink)>L(pw.bg)?mix(pw.acc,'#000000',.45):pw.ink)}
+ lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);shIcon();{const L=h=>[1,3,5].reduce((a,k,j)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][j],0);lib.style.setProperty('--wbtn',btnImg(pw.acc,pw.ink));lib.style.setProperty('--wtsh',L(pw.ink)>L(pw.bg)?mix(pw.acc,'#000000',.45):pw.ink)}
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  infoSet(i);
@@ -1096,14 +1101,20 @@ detail.addEventListener('click',e=>{
 addEventListener('popstate',()=>{const m=location.hash.match(/^#([\w-]+)\/detail$/);if(m){const i=ALL.findIndex(w=>w.id===m[1]);if(i>=0&&dOpen!==i)openDetail(i,0)}else closeDetail(true)});
 /* 共有：作品ごとの案内ページ（w/<id>/）のアドレス。SNSに貼ると作品の画像と説明が出る */
 function copyOld(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.append(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
-async function share(w){if(!w)return;const url=new URL('w/'+w.id+'/',location.href.split('#')[0]).href,note=detail.querySelector('.note'),title=w.title.replaceAll('/','');
- const say=m=>{note.textContent=m;clearTimeout(share.t);share.t=setTimeout(()=>{if(note)note.textContent=''},2600)};
- /* 埋め込み表示（iframe）では共有シートもクリップボードも断られやすいので、押した直後にその場でコピーする */
+/* 共有シート → クリップボード → 古いコピーの順に試す。埋め込み表示（iframe）では共有シートもクリップボードも断られやすいので、押した直後にその場でコピーする */
+async function shareLink(url,title,note){
+ const say=m=>{note.textContent=m;clearTimeout(note._t);note._t=setTimeout(()=>{note.textContent=''},2600)};
  if(window.top!==window&&copyOld(url)){say('リンクをコピーしました');return}
  if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);say('リンクをコピーしました');return}catch(e){}
  if(copyOld(url)){say('リンクをコピーしました');return}
  note.textContent=url}
+function share(w){if(!w)return;shareLink(new URL('w/'+w.id+'/',location.href.split('#')[0]).href,w.title.replaceAll('/',''),detail.querySelector('.note'))}
+/* サイト全体の共有（右上） */
+function shareIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['.....kk.....','....kwwk....','...kwwwwk...','..kkkwwkkk..','....kwwk....','.kkkkwwkkkk.','.kwwkwwkwwk.','.kwk.kk.kwk.','.kwk....kwk.','.kwkkkkkkwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],wc=getComputedStyle(lib).getPropertyValue('--wink').trim()||'#fff';
+ A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':wc;x.fillRect(i,y,1,1)}));return c}
+const sitesh=$('#sitesh');function shIcon(){const b=document.getElementById('sitesh');if(b)b.replaceChildren(shareIcon())}shIcon();
+sitesh.addEventListener('click',()=>{sitesh.classList.remove('tapb');void sitesh.offsetWidth;sitesh.classList.add('tapb');shareLink(location.href.split('#')[0],'さりあのあとりえ',$('#toast'))});
 /* ===== ロゴを連打すると、イーゼルのハートがはじけて画面に散る ===== */
 let taps=[];const HEARTS=[];
 lib.querySelector('.top').addEventListener('click',e=>{const m=e.target.closest('#mini');if(!m||lib.classList.contains('intro')||LM)return;const n=performance.now();taps=taps.filter(t=>n-t<1600);taps.push(n);
