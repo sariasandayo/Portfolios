@@ -126,7 +126,7 @@ img#mini{height:56px;image-rendering:pixelated}
 .dial{perspective:calc(var(--D)*1.5)}
 .plane{transform-style:preserve-3d;transform:rotateX(var(--tx))}
 .ring,.hub,.pinw{transform-style:preserve-3d}
-.deck{inset:0 auto auto -12.5%;width:125%;height:120%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
+.deck{pointer-events:none;inset:0 auto auto -12.5%;width:125%;height:120%;transform:translateZ(calc(var(--D)*-.0045*var(--z,0)))}
 .sh{position:absolute;left:50%;top:50%;width:calc(var(--it)*.9);height:calc(var(--it)*.9);margin:calc(var(--it)*-.45) 0 0 calc(var(--it)*-.45);border-radius:50%;background:color-mix(in srgb,var(--wink) 22%,transparent);pointer-events:none}
 .ring{transform:none;transform-style:preserve-3d}
 .tile{transition:none}
@@ -915,7 +915,9 @@ dial.addEventListener('pointerdown',e=>{spring=false;rotV=0;if(spin){cancelAnima
 addEventListener('pointermove',e=>{if(!drag)return;let d=ang(e)-drag.a;d=((d%360)+540)%360-180;if(Math.abs(d)>4&&!drag.moved){drag.moved=1;dial.classList.add('drag');try{dial.setPointerCapture(drag.id)}catch{}}
  if(drag.moved){const n=performance.now(),dt=Math.max(1,n-drag.lt);drag.v=drag.v*.6+(d/dt)*.4;drag.lt=n;drag.a+=d;setRot(rot+d);mark()}});
 addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
- if(!d.moved){dial.classList.remove('drag');if(d.t)go(+d.t.dataset.i);return}
+ if(!d.moved){dial.classList.remove('drag');if(d.t){go(+d.t.dataset.i);return}
+  /* ダイヤルの四角い枠が「詳細」に重なる画面では、枠の空いた所を押したら詳細を開く */
+  const m=info.querySelector('.more'),r=m&&m.getBoundingClientRect();if(r&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)openDetail(+info.dataset.i,1);return}
  let v=performance.now()-d.lt>90?0:d.v;
  if(reduce||Math.abs(v)<.15){dial.classList.remove('drag');go(nearest());return}
  v=cl(v,-1.6,1.6);let last=performance.now();
