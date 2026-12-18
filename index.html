@@ -92,7 +92,8 @@ img#mini{height:56px;image-rendering:pixelated}
 @keyframes uiOut{to{transform:translateY(-16px);opacity:0}}@keyframes uiOutD{to{transform:translateY(16px);opacity:0}}@keyframes fOut{to{opacity:0}}@keyframes uiIn{from{transform:translateY(-16px);opacity:0}}@keyframes uiInD{from{transform:translateY(16px);opacity:0}}@keyframes fIn{from{opacity:0}}
 #detail .ph{display:inline-block}
 #detail.ty .ty{animation:tyIn .2s steps(4) both;animation-delay:var(--dl,0s)}
-@keyframes tyIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* iPhone では clip-path を多数の文字に動かすと描かれずに残る所が出るため、透明度とずれだけで出す */
+@keyframes tyIn{0%{opacity:0;transform:translateX(-6px)}50%{opacity:.5}100%{opacity:1;transform:none}}
 #detail.hid .big{visibility:hidden}
 #detail.out{animation:fOut .16s steps(2) both}
 #hero{position:fixed;left:0;top:0;z-index:9;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%}
