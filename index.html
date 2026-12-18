@@ -159,7 +159,7 @@ img#mini{height:56px;image-rendering:pixelated}
 :root{--D:min(74vh,560px,50vw,100vw - 500px)}
 .dial{margin:0 calc(var(--D)*.125)}
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){:root{--D:min(78vw,50vh)}.stage{gap:0}.dial{margin:calc(var(--D)*-.02) calc(var(--D)*.125) calc(var(--D)*-.1)}}
-.btn{border-radius:0;background:none;color:#fff;font-weight:700;letter-spacing:.06em;min-height:56px;padding:0 14px 6px;border:15px solid transparent;border-image:var(--wbtn) 15 fill/15px stretch;box-shadow:none;text-shadow:3px 3px 0 var(--wtsh,var(--wink))}
+.btn{border-radius:0;background:none;color:var(--wbt,#fff);font-weight:700;letter-spacing:.06em;min-height:56px;padding:0 14px 6px;border:15px solid transparent;border-image:var(--wbtn) 15 fill/15px stretch;box-shadow:none;text-shadow:2px 2px 0 var(--wtsh,var(--wink))}
 @media(hover:hover){.btn:not(.off):hover{transform:translateY(-3px)}}.btn:focus-visible{transform:translateY(-3px)}
 .tag{justify-self:start;background:var(--wink);color:var(--wbg);border-radius:999px;padding:0 12px}
 /* 横長の画面：文の列の幅に合わせて文字の大きさを決め、文節がはみ出さないようにする */
@@ -902,7 +902,7 @@ const BTNC={};function btnImg(acc,ink){const k=acc+ink;if(BTNC[k])return BTNC[k]
  return BTNC[k]=`url(${c.toDataURL()})`}
 function paint(i){
  const w=ALL[i];ci=i;const pw=look(w);
- lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);shIcon();{const L=h=>[1,3,5].reduce((a,k,j)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][j],0);lib.style.setProperty('--wbtn',btnImg(pw.acc,pw.ink));lib.style.setProperty('--wtsh',L(pw.ink)>L(pw.bg)?mix(pw.acc,'#000000',.45):pw.ink)}
+ lib.style.setProperty('--wbg',pw.bg);lib.style.setProperty('--wink',pw.ink);lib.style.setProperty('--wacc',pw.acc);shIcon();{const L=h=>[1,3,5].reduce((a,k,j)=>a+parseInt(h.slice(k,k+2),16)*[.3,.59,.11][j],0);lib.style.setProperty('--wbtn',btnImg(pw.acc,pw.ink));/* ボタンの文字：明るいボタン（黄色など）は濃い文字、暗いボタンは白い文字に濃い影 */const lt=L(pw.acc)>165;lib.style.setProperty('--wbt',lt?mix(pw.acc,'#000000',.74):'#ffffff');lib.style.setProperty('--wtsh',lt?mix(pw.acc,'#ffffff',.55):mix(pw.acc,'#000000',.5))}
  tiles.forEach((t,j)=>{t.setAttribute('aria-current',String(j===i));t.setAttribute('aria-selected',String(j===i))});
  hub.innerHTML=`<div class="stand"><canvas data-s="${w.icon}"></canvas></div>`;sprite(hub.querySelector('canvas'),w.icon);
  infoSet(i);
@@ -1092,7 +1092,7 @@ function motif(now){
 const detail=$('#detail');let dOpen=-1,dT0=0;
 const ymd=d=>{const[a,b,c]=d.split('-');return `${a}年${+b}月${+c}日`},ym=d=>{const[a,b]=d.split('-');return `${a}年${+b}月`};
 function backIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['....kk......','...kwk......','..kwwkkkkkk.','.kwwwwwwwwk.','kwwwwwwwwwk.','.kwwwwwwwwk.','..kwwkkkkkk.','...kwk......','....kk......'];
- A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':getComputedStyle(lib).getPropertyValue('--wink').trim()||'#fff';x.fillRect(i,y+1,1,1)}));return c}
+ A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':'#fffaf3';x.fillRect(i,y+1,1,1)}));return c}
 function openDetail(i,push){
  const w=ALL[i];if(!w||!w.start||DX)return;dOpen=i;dT0=performance.now();
  detail.innerHTML=`<button class="back" type="button" aria-label="もどる"></button><div class="dg"><canvas class="big" width="24" height="24" aria-hidden="true"></canvas><div class="tx"><p class="tag">${w.tag}</p><h1>${br(w.title)}</h1>${(w.about||w.desc||'').split('\n').map(t=>t?`<p class="desc">${brS(t)}</p>`:'').join('')}<dl class="facts"><dt>制作開始</dt><dd>${ym(w.start)}</dd><dt>最終更新</dt><dd>${ymd(w.upd)}</dd></dl><div class="acts"><a class="btn" href="${w.url}" target="_blank" rel="noopener">${w.btn||'あそぶ'} ▶</a><button class="btn share" type="button">共有</button></div><p class="note" aria-live="polite"></p></div></div>`;
@@ -1164,7 +1164,7 @@ async function shareLink(url,title,note){
  note.textContent=url}
 function share(w){if(!w)return;shareLink(new URL('w/'+w.id+'/',location.href.split('#')[0]).href,w.title.replaceAll('/',''),detail.querySelector('.note'))}
 /* サイト全体の共有（右上） */
-function shareIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['.....kk.....','....kwwk....','...kwwwwk...','..kkkwwkkk..','....kwwk....','.kkkkwwkkkk.','.kwwkwwkwwk.','.kwk.kk.kwk.','.kwk....kwk.','.kwkkkkkkwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],wc=getComputedStyle(lib).getPropertyValue('--wink').trim()||'#fff';
+function shareIcon(){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d'),A=['.....kk.....','....kwwk....','...kwwwwk...','..kkkwwkkk..','....kwwk....','.kkkkwwkkkk.','.kwwkwwkwwk.','.kwk.kk.kwk.','.kwk....kwk.','.kwkkkkkkwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],wc='#fffaf3';
  A.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?'#4a2d5e':wc;x.fillRect(i,y,1,1)}));return c}
 const sitesh=$('#sitesh');function shIcon(){const b=document.getElementById('sitesh');if(b)b.replaceChildren(shareIcon())}shIcon();
 sitesh.addEventListener('click',()=>{sitesh.classList.remove('tapb');void sitesh.offsetWidth;sitesh.classList.add('tapb');shareLink(location.href.split('#')[0],'さりあのあとりえ',$('#toast'))});
